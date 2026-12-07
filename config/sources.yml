@@ -15,3 +15,10 @@ indeed:
   cadence_hours: 20         # Hiring Lab refreshes weekly
   stale_after_hours: 336
   critical: false
+
+oews:
+  enabled: true
+  cadence_hours: 168        # annual release each spring; a weekly look is plenty
+  stale_after_hours: 10000  # about 14 months: the next May file should be out by then
+  critical: false
+  requires_env: LMM_USER_AGENT   # bls.gov file downloads want a contact User-Agent

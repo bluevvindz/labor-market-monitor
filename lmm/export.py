@@ -22,6 +22,11 @@ BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/de
        "license": "Public domain (U.S. government work)"}
 INDEED = {"name": "Indeed Hiring Lab", "url": "https://github.com/hiring-lab/data",
           "license": "CC BY 4.0", "attribution": "Job postings data: Indeed Hiring Lab"}
+OEWS = {"name": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics",
+        "url": "https://www.bls.gov/oes/", "license": "Public domain (U.S. government work)"}
+EXPOSURE = {"name": "Eloundou, Manning, Mishkin and Rock (2023), GPTs are GPTs",
+            "url": "https://github.com/openai/GPTs-are-GPTs", "license": "MIT",
+            "attribution": "AI exposure scores: Eloundou et al. (2023), MIT licence"}
 INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
              "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
 
@@ -61,6 +66,32 @@ DATASETS: list[dict[str, Any]] = [
      "source": BLS, "date_col": "month",
      "description": "National payrolls, JOLTS totals and CPS unemployment and participation rates.",
      "notes": ["October 2025 CPS rates were never published because of the federal shutdown."]},
+    {"name": "occupation_ai", "table": "fct_occupation_ai", "order": "occ_code",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Every detailed occupation: employment and median wage (OEWS, newest May and the year before) and its AI exposure score.",
+     "notes": ["exposure_human_beta: share of the occupation's tasks that people rated an LLM could speed up by at least half (Eloundou et al. 2023, 'beta'). It measures exposure, not job loss: an exposed task can be helped rather than replaced.",
+               "The scores were made in 2023 for GPT-4-era models and do not update.",
+               "OEWS covers wage and salary jobs; it leaves out the self-employed and farm workers.",
+               "exposure_quintile: 1 least to 5 most exposed fifth of all jobs, weighted by employment.",
+               "exposure_method: exact; broad_group or minor_group when OEWS publishes only an aggregate code (scored as the average of the SOC codes it contains); all_other_proxy for 'All Other' codes, scored from the few named specialties under them.",
+               "median_annual_wage is null where BLS suppresses it or tops it out ('#', above $239,200 in recent files).",
+               "OEWS pools three years of survey panels and BLS advises against using it as a time series; pct_1y is a rough guide only."]},
+    {"name": "ai_exposure_groups", "table": "fct_ai_exposure_groups", "order": "exposure_quintile",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Jobs grouped into fifths by AI exposure: employment and average median wage, newest OEWS year.",
+     "notes": ["exposure_human_beta: share of the occupation's tasks that people rated an LLM could speed up by at least half (Eloundou et al. 2023, 'beta'). It measures exposure, not job loss: an exposed task can be helped rather than replaced.",
+               "The scores were made in 2023 for GPT-4-era models and do not update.",
+               "OEWS covers wage and salary jobs; it leaves out the self-employed and farm workers.",
+               "Fifths are weighted by employment; an occupation straddling a cut point goes wholly to the upper fifth.",
+               "avg_median_wage leaves out jobs with no published median (pct_jobs_no_wage), including top-coded high earners."]},
+    {"name": "metro_ai", "table": "fct_metro_ai", "order": "area",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Each metro area: jobs in detailed occupations and how exposed they are to AI (employment-weighted).",
+     "notes": ["exposure_human_beta: share of the occupation's tasks that people rated an LLM could speed up by at least half (Eloundou et al. 2023, 'beta'). It measures exposure, not job loss: an exposed task can be helped rather than replaced.",
+               "The scores were made in 2023 for GPT-4-era models and do not update.",
+               "OEWS covers wage and salary jobs; it leaves out the self-employed and farm workers.",
+               "Metro areas only; nonmetropolitan areas are left out.",
+               "Employment counts only the cells BLS publishes; suppressed cells are missing, not zero."]},
     {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
      "source": BLS, "date_col": "quarter_start",
      "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100)."},
@@ -107,7 +138,8 @@ def records(df: pd.DataFrame) -> list[dict]:
 
 def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
     out = public_dir()
-    latest = _clean(pd.to_datetime(df[spec["date_col"]]).max()) if len(df) else None
+    dc = spec.get("date_col")
+    latest = (_clean(pd.to_datetime(df[dc]).max()) if dc else (f"{int(df['year'].max())}-05-01" if "year" in df else None)) if len(df) else None
     meta = {"name": spec["name"], "description": spec["description"], "source": spec["source"],
             "notes": spec.get("notes", []), "rows": len(df), "latest_period": latest,
             "generated_at": generated_at, "schema_version": SCHEMA_VERSION, "columns": list(df.columns)}

@@ -9,4 +9,6 @@ sources:
       - name: indeed_state
       - name: indeed_metro
       - name: indeed_ai
+      - name: oews_national
+      - name: oews_metro
       - name: pipeline_state
