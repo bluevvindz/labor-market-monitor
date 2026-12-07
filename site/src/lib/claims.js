@@ -1,0 +1,37 @@
+// Claim guards (playbook section 5). Every fixed sentence whose truth depends on the data is
+// registered here with a test. If the data stops supporting it, the pipeline does not publish and
+// site.yml does not deploy: the last good site stays live and an alert names the sentence.
+// Sentences assembled from the data itself (numbers, words picked from a value) need no entry.
+//
+//   id     stable name, used in alerts
+//   page   page file under src/pages whose source contains `quote` exactly
+//   quote  exact substring of that page; rewording a guarded sentence means updating it here
+//   check  (ctx) => { ok, detail }
+import { rows } from './data.js';
+
+export function context() {
+  return { national: rows('national_monthly'), dates: rows('data_dates') };
+}
+
+export const CLAIMS = [
+  {
+    id: 'data.no-october-2025-cps', page: 'data.astro',
+    quote: 'the 2025 shutdown left no October 2025 household survey',
+    check: (ctx) => {
+      const ur = (m) => ctx.national.find((r) => String(r.month).startsWith(m))?.unemployment_rate ?? null;
+      const ok = ur('2025-10') == null && ur('2025-09') != null && ur('2025-11') != null;
+      return { ok, detail: `unemployment rate Sep 2025 ${ur('2025-09')}, Oct 2025 ${ur('2025-10')}, Nov 2025 ${ur('2025-11')} (needs Oct missing, neighbours present)` };
+    },
+  },
+];
+
+export function evaluate(ctx = context()) {
+  return CLAIMS.map((c) => {
+    try {
+      const r = c.check(ctx);
+      return { id: c.id, page: c.page, quote: c.quote, status: r.ok ? 'pass' : 'fail', detail: r.detail };
+    } catch (e) {
+      return { id: c.id, page: c.page, quote: c.quote, status: 'fail', detail: `check crashed: ${e.message}` };
+    }
+  });
+}

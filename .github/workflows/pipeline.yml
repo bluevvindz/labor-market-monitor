@@ -80,10 +80,20 @@ jobs:
           if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
           python -m lmm run $ARGS
 
-      # Claim guards arrive with the site (site/src/lib/claims.js); until then nothing reads them.
+      # Every fixed sentence on the site whose truth depends on the data is guarded
+      # (site/src/lib/claims.js). If this run's data no longer supports one, nothing is published:
+      # the data branch and the site keep their last good versions, and the alert names the sentence.
+      - uses: actions/setup-node@v4
+        if: steps.run.outcome == 'success'
+        with: {node-version: 22, cache: npm, cache-dependency-path: site/package-lock.json}
+      - name: Claim guards
+        id: claims
+        if: steps.run.outcome == 'success'
+        continue-on-error: true
+        run: cd site && npm ci --ignore-scripts && LMM_DATA_DIR="$GITHUB_WORKSPACE/data" node scripts/check-claims.mjs "$RUNNER_TEMP/claims_report.json"
 
       - name: Commit data snapshot
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main' && steps.claims.outcome != 'failure'
         run: |
           cd data
           tail -n 2000 run_log.jsonl > run_log.tmp 2>/dev/null || true
@@ -121,6 +131,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
           PUBLISHED_MARKER: ${{ runner.temp }}/published
         run: python scripts/alert.py
 
@@ -138,7 +149,7 @@ jobs:
       - name: Ping Healthchecks (result)
         if: always() && env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
         run: |
-          if [ "${{ steps.run.outcome }}" = "success" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
           else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
 
       # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
@@ -154,5 +165,5 @@ jobs:
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
 
       - name: Fail the job when the run failed (triggers GitHub's own email)
-        if: steps.run.outcome != 'success'
+        if: steps.run.outcome != 'success' || steps.claims.outcome == 'failure'
         run: exit 1

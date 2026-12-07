@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { rows, metaOf, monthLabel, dayLabel, ym } from '../lib/data.js';
+import { u } from '../lib/url.js';
+
+const nat = rows('national_monthly');
+const lastWith = (k) => [...nat].reverse().find((r) => r[k] != null);
+const ago = (r, k, n) => { if (!r) return null; const d = new Date(r.month + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - n); const m = d.toISOString().slice(0, 7); return nat.find((x) => ym(x.month) === m)?.[k] ?? null; };
+const pay = lastWith('payrolls_k');
+const payChange = pay && ago(pay, 'payrolls_k', 12) != null ? pay.payrolls_k - ago(pay, 'payrolls_k', 12) : null;
+const ur = lastWith('unemployment_rate');
+const urYear = ur ? ago(ur, 'unemployment_rate', 12) : null;
+const jolts = rows('jolts_monthly').filter((r) => r.industry_code === '000000');
+const lastJ = (m) => [...jolts].reverse().find((r) => r.measure === m);
+const avg6 = (m) => { const xs = jolts.filter((r) => r.measure === m).slice(-6); return xs.length === 6 ? xs.reduce((a, r) => a + r.rate, 0) / 6 : null; };
+const hires = lastJ('hires_rate'), lay = lastJ('layoffs_rate');
+const hires6 = avg6('hires_rate'), lay6 = avg6('layoffs_rate');
+const post = rows('postings_national_daily').filter((r) => r.index_total != null).at(-1);
+
+const sectors = rows('industry_jobs_monthly').filter((r) => r.level === 2);
+const latestM = sectors.reduce((a, r) => (r.month > a ? r.month : a), '');
+const cur = sectors.filter((r) => r.month === latestM && r.pct_1y != null).sort((a, b) => b.pct_1y - a.pct_1y);
+const up = cur.slice(0, 5), down = cur.slice(-5).reverse();
+const word = (v, normal) => (v == null || normal == null ? '' : v < normal - 0.05 ? 'below' : v > normal + 0.05 ? 'above' : 'close to');
+const f1 = (v) => (v == null ? 'n/a' : v.toFixed(1));
+const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(d)}`);
+---
+<Base title="Labor Market Monitor">
+  <h1>Who is hiring, who is cutting, and what AI has to do with it</h1>
+  <p class="lede">A self-updating look at the US job market from government data and job postings. Pick an industry or a period and compare. Every number on the site comes from a public source and refreshes on its own.</p>
+
+  <section class="band grid4" aria-label="Latest readings">
+    <div class="tile"><div class="k">Payroll jobs, change over a year</div><div class="v">{payChange == null ? 'n/a' : `${signed(payChange / 1000, 2)}M`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
+    <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div></div>
+    <div class="tile"><div class="k">Hires, % of jobs a month</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">6-month average, {word(hires6, hires?.rate_2017_19)} the 2017-19 normal of {f1(hires?.rate_2017_19)}%</div></div>
+    <div class="tile"><div class="k">Layoffs, % of jobs a month</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">6-month average, {word(lay6, lay?.rate_2017_19)} the 2017-19 normal of {f1(lay?.rate_2017_19)}%</div></div>
+  </section>
+  <p class="source">BLS payrolls, household survey and JOLTS. JOLTS latest: {hires ? monthLabel(hires.month) : 'n/a'}. Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)} (February 2020 = 100)` : 'n/a'}; data from Indeed Hiring Lab.</p>
+
+  <section class="band grid2">
+    <div class="panel">
+      <h2>Adding jobs fastest</h2>
+      <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      <table><tbody>{up.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Losing jobs fastest</h2>
+      <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      <table><tbody>{down.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
+    </div>
+  </section>
+  <p class="source">BLS Current Employment Statistics, seasonally adjusted. <a href={u('/industries')}>Explore every industry</a>.</p>
+
+  <section class="band panel">
+    <h2>Coming next</h2>
+    <p>Your state or metro on a map, a live test of the claim that AI is hiring while everyone else is firing, how much growth still turns into jobs, and which warning signs called past downturns.</p>
+  </section>
+</Base>

@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { manifest, rows, dayLabel, monthLabel } from '../lib/data.js';
+const man = manifest();
+const dates = rows('data_dates');
+const LABEL = { ces: 'Payroll jobs by industry (CES)', jolts: 'Openings, hires, quits, layoffs (JOLTS, national)', jolts_state: 'JOLTS state estimates',
+  laus_state: 'State unemployment rates (LAUS)', cps: 'National unemployment and participation (CPS)', productivity: 'Output, hours and productivity',
+  postings_national: 'Indeed job postings, national', postings_sector: 'Indeed job postings by type of work', postings_state: 'Indeed job postings by state',
+  postings_metro: 'Indeed job postings by metro', ai_tracker: 'Indeed AI tracker' };
+const monthly = (d) => d.source === 'bls';
+const files = man.datasets.filter((d) => d.name !== 'data_dates');
+const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
+const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
+const stateLag = stJ && natJ && stJ < natJ ? `Right now the state openings, hires and layoffs estimates end in ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}.` : '';
+---
+<Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
+  <h1>Data dates and downloads</h1>
+  <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it. {stateLag}</p>
+  <div class="scroll band"><table>
+    <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Series</th></tr></thead>
+    <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{monthly(d) ? monthLabel(d.latest_period) : dayLabel(d.latest_period)}</td><td class="n">{d.series}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2 class="band">Downloads</h2>
+  <p>Each dataset as JSON (with source and notes) and CSV. Pipeline run: {dayLabel(man.generated_at)}.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dataset</th><th>What it is</th><th class="n">Rows</th><th>Files</th></tr></thead>
+    <tbody>{files.map((d) => <tr><td>{d.name}</td><td>{d.description}<br /><span class="small mute">{d.source}</span></td><td class="n">{d.rows.toLocaleString('en-US')}</td>
+      <td><a href={`https://raw.githubusercontent.com/bluevvindz/labor-market-monitor/data/public/v1/${d.name}.csv`}>CSV</a> · <a href={`https://raw.githubusercontent.com/bluevvindz/labor-market-monitor/data/public/v1/${d.name}.json`}>JSON</a></td></tr>)}</tbody>
+  </table></div>
+
+  <h2 class="band">Sources and terms</h2>
+  <p>U.S. Bureau of Labor Statistics: public domain. Indeed Hiring Lab job postings index and AI tracker: <a href="https://github.com/hiring-lab/data">CC BY 4.0</a>, credited on every chart that uses them. Recession dates: NBER. The eras (pre-pandemic, pandemic, hot market, rate hikes, AI era) and the industry tags are our own groupings, listed in the eras file.</p>
+</Base>

@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '../styles/global.css';
+import { manifest, dayLabel } from '../lib/data.js';
+import { u, stripBase } from '../lib/url.js';
+const { title, description = 'Who is hiring, who is cutting, and what the data says about AI and jobs. Built from BLS and Indeed data and updated on its own.' } = Astro.props;
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
+const nav = [['/', 'Overview'], ['/industries', 'Industries'], ['/data', 'Data']];
+const updated = dayLabel(manifest().generated_at);
+const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who is hiring, who is cutting' : `${title} · Labor Market Monitor`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Labor Market Monitor" />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>try { const t = localStorage.getItem('lmm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={u('/')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="var(--ink)"/><path d="M5 16l4-5 4 3 6-8" stroke="var(--brick)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Labor Market Monitor</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <button class="theme" id="theme" type="button">Dark mode</button>
+      </div>
+    </header>
+    <main><div class="wrap"><slot /></div></main>
+    <footer>
+      <div class="wrap">
+        <p>Data updated {updated}. Sources: U.S. Bureau of Labor Statistics (public domain). Job postings data: Indeed Hiring Lab (CC BY 4.0). No forecasts: this site shows what the data says so far.</p>
+        <p>Runs on its own, built by Kevin. <a href={u('/data')}>Data and downloads</a> · <a href="https://github.com/bluevvindz/labor-market-monitor">Code</a> · Contact: contact@secondorderdata.com</p>
+      </div>
+    </footer>
+    <script is:inline>
+      (() => {
+        const b = document.getElementById('theme'), root = document.documentElement;
+        const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const label = () => { b.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+        label();
+        b.addEventListener('click', () => { root.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('lmm-theme', root.dataset.theme); } catch (e) {} label(); window.dispatchEvent(new Event('themechange')); });
+      })();
+    </script>
+  </body>
+</html>

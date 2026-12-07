@@ -1,0 +1,115 @@
+name: site
+
+# Builds the public site from the latest data snapshot and deploys it to GitHub Pages.
+# Runs after every pipeline run, and when the site code changes on main.
+on:
+  # pipeline.yml dispatches this at the end of every run on main. (workflow_run would miss
+  # runs started by GITHUB_TOKEN, which is every heartbeat run.)
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check out the data snapshot into ./data
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add data FETCH_HEAD
+          else
+            echo "No data branch yet: the pipeline has not completed a run." && exit 1
+          fi
+
+      - name: Require published data
+        run: test -f data/public/v1/manifest.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      # Guarded wording must still match the data (site/src/lib/claims.js). A failure stops the
+      # build, so the last good site stays live, and the alert job below opens an issue.
+      - name: Claim guards
+        working-directory: site
+        env:
+          LMM_DATA_DIR: ${{ github.workspace }}/data
+        run: node scripts/check-claims.mjs
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        working-directory: site
+        env:
+          LMM_DATA_DIR: ${{ github.workspace }}/data
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+        run: npm ci && npm run build
+
+      # Wording that reads as machine-written (site/scripts/copy-lint-rules.json) fails the build,
+      # including text generated from data, so the last good site stays live and the alert opens.
+      # Each hit is one line: page, rule, phrase.
+      - name: Copy lint
+        working-directory: site
+        run: node scripts/copy-lint.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:   # only the deploy job may mint an identity token
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # A failed build (claim guard or anything else) leaves the last good site live. Say so in one
+  # issue, closed again by the next successful build.
+  alert:
+    needs: [build, deploy]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      FAILED: ${{ needs.build.result == 'failure' || needs.deploy.result == 'failure' }}
+      DEPLOYED: ${{ needs.deploy.result == 'success' }}
+    steps:
+      - run: |
+          gh api -X POST "repos/$REPO/labels" -f name=site-alert -f color=d73a4a >/dev/null 2>&1 || true
+          open=$(gh api "repos/$REPO/issues?labels=site-alert&state=open" --jq '.[0].number // empty')
+          if [ "$FAILED" = "true" ]; then
+            body="The site build or deploy failed, so the last good site is still live. If the failing step is **Claim guards**, a guarded sentence is no longer supported by the data: see the job log for which one (site/src/lib/claims.js). Run: $RUN_URL"
+            if [ -z "$open" ]; then gh api -X POST "repos/$REPO/issues" -f title="Site not updated: build failed" -f body="$body" -f 'labels[]=site-alert' >/dev/null
+            else gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Still failing: $RUN_URL" >/dev/null; fi
+          elif [ "$DEPLOYED" = "true" ] && [ -n "$open" ]; then
+            gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Recovered: $RUN_URL deployed. Closing." >/dev/null
+            gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
+          fi
