@@ -1,0 +1,33 @@
+name: lmm
+version: "0.1.0"
+config-version: 2
+profile: lmm
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  lmm:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  lmm:
+    +schema: reference
+    bls_series:
+      +column_types: {series_id: varchar, industry_code: varchar, ai_group: varchar, level: integer, start_year: integer}
+    states:
+      +column_types: {fips: varchar, abbr: varchar}
+    eras:
+      +column_types: {start_month: date, end_month: date}
+
+data_tests:
+  +store_failures: false

@@ -1,0 +1,3187 @@
+date,jobcountry,indeed_job_postings_index,variable,display_name
+2025-06-01,US,119.03,total postings,Construction
+2025-06-01,US,102.85,new postings,Construction
+2025-06-02,US,119.18,total postings,Construction
+2025-06-02,US,103.43,new postings,Construction
+2025-06-03,US,119.6,total postings,Construction
+2025-06-03,US,108.5,new postings,Construction
+2025-06-04,US,120.03,total postings,Construction
+2025-06-04,US,112.87,new postings,Construction
+2025-06-05,US,120.36,total postings,Construction
+2025-06-05,US,113.57,new postings,Construction
+2025-06-06,US,120.8,total postings,Construction
+2025-06-06,US,113.84,new postings,Construction
+2025-06-07,US,121.18,total postings,Construction
+2025-06-07,US,113.5,new postings,Construction
+2025-06-08,US,121.4,total postings,Construction
+2025-06-08,US,113.58,new postings,Construction
+2025-06-09,US,121.66,total postings,Construction
+2025-06-09,US,113.79,new postings,Construction
+2025-06-10,US,121.79,total postings,Construction
+2025-06-10,US,111.48,new postings,Construction
+2025-06-11,US,121.87,total postings,Construction
+2025-06-11,US,110.41,new postings,Construction
+2025-06-12,US,121.55,total postings,Construction
+2025-06-12,US,108.62,new postings,Construction
+2025-06-13,US,121.35,total postings,Construction
+2025-06-13,US,107.86,new postings,Construction
+2025-06-14,US,120.86,total postings,Construction
+2025-06-14,US,106.67,new postings,Construction
+2025-06-15,US,120.72,total postings,Construction
+2025-06-15,US,105.94,new postings,Construction
+2025-06-16,US,120.54,total postings,Construction
+2025-06-16,US,105.5,new postings,Construction
+2025-06-17,US,120.27,total postings,Construction
+2025-06-17,US,104.94,new postings,Construction
+2025-06-18,US,119.94,total postings,Construction
+2025-06-18,US,104.09,new postings,Construction
+2025-06-19,US,120.17,total postings,Construction
+2025-06-19,US,105.29,new postings,Construction
+2025-06-20,US,120.27,total postings,Construction
+2025-06-20,US,105.88,new postings,Construction
+2025-06-21,US,120.59,total postings,Construction
+2025-06-21,US,106.79,new postings,Construction
+2025-06-22,US,120.59,total postings,Construction
+2025-06-22,US,106.78,new postings,Construction
+2025-06-23,US,120.59,total postings,Construction
+2025-06-23,US,106.56,new postings,Construction
+2025-06-24,US,120.64,total postings,Construction
+2025-06-24,US,106.73,new postings,Construction
+2025-06-25,US,120.8,total postings,Construction
+2025-06-25,US,106.94,new postings,Construction
+2025-06-26,US,120.83,total postings,Construction
+2025-06-26,US,105.87,new postings,Construction
+2025-06-27,US,120.86,total postings,Construction
+2025-06-27,US,104.59,new postings,Construction
+2025-06-28,US,120.88,total postings,Construction
+2025-06-28,US,103.86,new postings,Construction
+2025-06-29,US,121.0,total postings,Construction
+2025-06-29,US,103.52,new postings,Construction
+2025-06-30,US,121.16,total postings,Construction
+2025-06-30,US,103.68,new postings,Construction
+2025-07-01,US,121.23,total postings,Construction
+2025-07-01,US,103.53,new postings,Construction
+2025-07-02,US,121.22,total postings,Construction
+2025-07-02,US,103.64,new postings,Construction
+2025-07-03,US,121.31,total postings,Construction
+2025-07-03,US,105.12,new postings,Construction
+2025-07-04,US,121.4,total postings,Construction
+2025-07-04,US,107.19,new postings,Construction
+2025-07-05,US,121.52,total postings,Construction
+2025-07-05,US,108.74,new postings,Construction
+2025-07-06,US,121.63,total postings,Construction
+2025-07-06,US,110.28,new postings,Construction
+2025-07-07,US,121.61,total postings,Construction
+2025-07-07,US,111.33,new postings,Construction
+2025-07-08,US,121.54,total postings,Construction
+2025-07-08,US,112.68,new postings,Construction
+2025-07-09,US,121.61,total postings,Construction
+2025-07-09,US,113.58,new postings,Construction
+2025-07-10,US,121.55,total postings,Construction
+2025-07-10,US,113.36,new postings,Construction
+2025-07-11,US,121.59,total postings,Construction
+2025-07-11,US,112.44,new postings,Construction
+2025-07-12,US,121.59,total postings,Construction
+2025-07-12,US,111.22,new postings,Construction
+2025-07-13,US,121.5,total postings,Construction
+2025-07-13,US,109.9,new postings,Construction
+2025-07-14,US,121.42,total postings,Construction
+2025-07-14,US,108.68,new postings,Construction
+2025-07-15,US,121.49,total postings,Construction
+2025-07-15,US,107.43,new postings,Construction
+2025-07-16,US,121.39,total postings,Construction
+2025-07-16,US,106.09,new postings,Construction
+2025-07-17,US,121.38,total postings,Construction
+2025-07-17,US,105.2,new postings,Construction
+2025-07-18,US,121.25,total postings,Construction
+2025-07-18,US,104.23,new postings,Construction
+2025-07-19,US,121.01,total postings,Construction
+2025-07-19,US,103.58,new postings,Construction
+2025-07-20,US,121.03,total postings,Construction
+2025-07-20,US,103.07,new postings,Construction
+2025-07-21,US,121.07,total postings,Construction
+2025-07-21,US,102.59,new postings,Construction
+2025-07-22,US,121.19,total postings,Construction
+2025-07-22,US,102.42,new postings,Construction
+2025-07-23,US,121.42,total postings,Construction
+2025-07-23,US,103.02,new postings,Construction
+2025-07-24,US,121.64,total postings,Construction
+2025-07-24,US,103.56,new postings,Construction
+2025-07-25,US,121.89,total postings,Construction
+2025-07-25,US,104.59,new postings,Construction
+2025-07-26,US,122.3,total postings,Construction
+2025-07-26,US,105.6,new postings,Construction
+2025-07-27,US,122.43,total postings,Construction
+2025-07-27,US,106.02,new postings,Construction
+2025-07-28,US,122.63,total postings,Construction
+2025-07-28,US,106.72,new postings,Construction
+2025-07-29,US,122.71,total postings,Construction
+2025-07-29,US,106.63,new postings,Construction
+2025-07-30,US,122.7,total postings,Construction
+2025-07-30,US,106.12,new postings,Construction
+2025-07-31,US,122.59,total postings,Construction
+2025-07-31,US,105.14,new postings,Construction
+2025-08-01,US,122.36,total postings,Construction
+2025-08-01,US,103.79,new postings,Construction
+2025-08-02,US,122.22,total postings,Construction
+2025-08-02,US,103.17,new postings,Construction
+2025-08-03,US,122.12,total postings,Construction
+2025-08-03,US,103.01,new postings,Construction
+2025-08-04,US,121.98,total postings,Construction
+2025-08-04,US,102.57,new postings,Construction
+2025-08-05,US,121.79,total postings,Construction
+2025-08-05,US,102.81,new postings,Construction
+2025-08-06,US,121.69,total postings,Construction
+2025-08-06,US,103.36,new postings,Construction
+2025-08-07,US,121.6,total postings,Construction
+2025-08-07,US,104.48,new postings,Construction
+2025-08-08,US,121.62,total postings,Construction
+2025-08-08,US,106.11,new postings,Construction
+2025-08-09,US,121.56,total postings,Construction
+2025-08-09,US,107.02,new postings,Construction
+2025-08-10,US,121.6,total postings,Construction
+2025-08-10,US,107.67,new postings,Construction
+2025-08-11,US,121.61,total postings,Construction
+2025-08-11,US,108.3,new postings,Construction
+2025-08-12,US,121.72,total postings,Construction
+2025-08-12,US,108.62,new postings,Construction
+2025-08-13,US,121.87,total postings,Construction
+2025-08-13,US,108.76,new postings,Construction
+2025-08-14,US,122.05,total postings,Construction
+2025-08-14,US,108.9,new postings,Construction
+2025-08-15,US,122.2,total postings,Construction
+2025-08-15,US,109.14,new postings,Construction
+2025-08-16,US,122.31,total postings,Construction
+2025-08-16,US,109.02,new postings,Construction
+2025-08-17,US,122.31,total postings,Construction
+2025-08-17,US,108.88,new postings,Construction
+2025-08-18,US,122.43,total postings,Construction
+2025-08-18,US,108.93,new postings,Construction
+2025-08-19,US,122.52,total postings,Construction
+2025-08-19,US,108.83,new postings,Construction
+2025-08-20,US,122.7,total postings,Construction
+2025-08-20,US,108.72,new postings,Construction
+2025-08-21,US,122.91,total postings,Construction
+2025-08-21,US,109.44,new postings,Construction
+2025-08-22,US,123.17,total postings,Construction
+2025-08-22,US,109.7,new postings,Construction
+2025-08-23,US,123.35,total postings,Construction
+2025-08-23,US,109.94,new postings,Construction
+2025-08-24,US,123.56,total postings,Construction
+2025-08-24,US,110.29,new postings,Construction
+2025-08-25,US,123.71,total postings,Construction
+2025-08-25,US,110.54,new postings,Construction
+2025-08-26,US,123.78,total postings,Construction
+2025-08-26,US,110.68,new postings,Construction
+2025-08-27,US,123.75,total postings,Construction
+2025-08-27,US,110.45,new postings,Construction
+2025-08-28,US,123.7,total postings,Construction
+2025-08-28,US,108.73,new postings,Construction
+2025-08-29,US,123.57,total postings,Construction
+2025-08-29,US,107.62,new postings,Construction
+2025-08-30,US,123.49,total postings,Construction
+2025-08-30,US,106.95,new postings,Construction
+2025-08-31,US,123.45,total postings,Construction
+2025-08-31,US,106.3,new postings,Construction
+2025-09-01,US,123.42,total postings,Construction
+2025-09-01,US,105.94,new postings,Construction
+2025-09-02,US,123.4,total postings,Construction
+2025-09-02,US,103.36,new postings,Construction
+2025-09-03,US,123.36,total postings,Construction
+2025-09-03,US,100.3,new postings,Construction
+2025-09-04,US,123.4,total postings,Construction
+2025-09-04,US,98.03,new postings,Construction
+2025-09-05,US,123.44,total postings,Construction
+2025-09-05,US,98.24,new postings,Construction
+2025-09-06,US,123.58,total postings,Construction
+2025-09-06,US,98.54,new postings,Construction
+2025-09-07,US,123.64,total postings,Construction
+2025-09-07,US,98.97,new postings,Construction
+2025-09-08,US,123.69,total postings,Construction
+2025-09-08,US,99.75,new postings,Construction
+2025-09-09,US,123.83,total postings,Construction
+2025-09-09,US,105.11,new postings,Construction
+2025-09-10,US,123.95,total postings,Construction
+2025-09-10,US,110.57,new postings,Construction
+2025-09-11,US,123.99,total postings,Construction
+2025-09-11,US,115.34,new postings,Construction
+2025-09-12,US,124.03,total postings,Construction
+2025-09-12,US,116.24,new postings,Construction
+2025-09-13,US,124.01,total postings,Construction
+2025-09-13,US,116.23,new postings,Construction
+2025-09-14,US,123.88,total postings,Construction
+2025-09-14,US,115.56,new postings,Construction
+2025-09-15,US,123.76,total postings,Construction
+2025-09-15,US,113.82,new postings,Construction
+2025-09-16,US,123.49,total postings,Construction
+2025-09-16,US,110.22,new postings,Construction
+2025-09-17,US,123.3,total postings,Construction
+2025-09-17,US,107.08,new postings,Construction
+2025-09-18,US,122.97,total postings,Construction
+2025-09-18,US,104.34,new postings,Construction
+2025-09-19,US,122.65,total postings,Construction
+2025-09-19,US,102.55,new postings,Construction
+2025-09-20,US,122.4,total postings,Construction
+2025-09-20,US,101.58,new postings,Construction
+2025-09-21,US,122.21,total postings,Construction
+2025-09-21,US,101.07,new postings,Construction
+2025-09-22,US,121.97,total postings,Construction
+2025-09-22,US,101.04,new postings,Construction
+2025-09-23,US,121.8,total postings,Construction
+2025-09-23,US,100.89,new postings,Construction
+2025-09-24,US,121.64,total postings,Construction
+2025-09-24,US,101.0,new postings,Construction
+2025-09-25,US,121.55,total postings,Construction
+2025-09-25,US,101.18,new postings,Construction
+2025-09-26,US,121.48,total postings,Construction
+2025-09-26,US,101.59,new postings,Construction
+2025-09-27,US,121.36,total postings,Construction
+2025-09-27,US,102.19,new postings,Construction
+2025-09-28,US,121.4,total postings,Construction
+2025-09-28,US,103.25,new postings,Construction
+2025-09-29,US,121.47,total postings,Construction
+2025-09-29,US,104.25,new postings,Construction
+2025-09-30,US,121.56,total postings,Construction
+2025-09-30,US,104.86,new postings,Construction
+2025-10-01,US,121.6,total postings,Construction
+2025-10-01,US,105.21,new postings,Construction
+2025-10-02,US,121.6,total postings,Construction
+2025-10-02,US,105.28,new postings,Construction
+2025-10-03,US,121.69,total postings,Construction
+2025-10-03,US,105.4,new postings,Construction
+2025-10-04,US,121.73,total postings,Construction
+2025-10-04,US,105.26,new postings,Construction
+2025-10-05,US,121.71,total postings,Construction
+2025-10-05,US,105.01,new postings,Construction
+2025-10-06,US,121.69,total postings,Construction
+2025-10-06,US,104.85,new postings,Construction
+2025-10-07,US,121.63,total postings,Construction
+2025-10-07,US,105.2,new postings,Construction
+2025-10-08,US,121.48,total postings,Construction
+2025-10-08,US,105.57,new postings,Construction
+2025-10-09,US,121.36,total postings,Construction
+2025-10-09,US,106.38,new postings,Construction
+2025-10-10,US,121.15,total postings,Construction
+2025-10-10,US,106.76,new postings,Construction
+2025-10-11,US,121.03,total postings,Construction
+2025-10-11,US,107.48,new postings,Construction
+2025-10-12,US,120.8,total postings,Construction
+2025-10-12,US,107.36,new postings,Construction
+2025-10-13,US,120.63,total postings,Construction
+2025-10-13,US,107.21,new postings,Construction
+2025-10-14,US,120.56,total postings,Construction
+2025-10-14,US,106.9,new postings,Construction
+2025-10-15,US,120.66,total postings,Construction
+2025-10-15,US,106.81,new postings,Construction
+2025-10-16,US,120.4,total postings,Construction
+2025-10-16,US,106.55,new postings,Construction
+2025-10-17,US,120.62,total postings,Construction
+2025-10-17,US,106.66,new postings,Construction
+2025-10-18,US,120.69,total postings,Construction
+2025-10-18,US,106.62,new postings,Construction
+2025-10-19,US,120.97,total postings,Construction
+2025-10-19,US,107.15,new postings,Construction
+2025-10-20,US,121.18,total postings,Construction
+2025-10-20,US,107.61,new postings,Construction
+2025-10-21,US,121.14,total postings,Construction
+2025-10-21,US,107.34,new postings,Construction
+2025-10-22,US,121.3,total postings,Construction
+2025-10-22,US,107.62,new postings,Construction
+2025-10-23,US,121.78,total postings,Construction
+2025-10-23,US,107.75,new postings,Construction
+2025-10-24,US,121.85,total postings,Construction
+2025-10-24,US,107.77,new postings,Construction
+2025-10-25,US,121.98,total postings,Construction
+2025-10-25,US,107.93,new postings,Construction
+2025-10-26,US,121.94,total postings,Construction
+2025-10-26,US,107.85,new postings,Construction
+2025-10-27,US,122.06,total postings,Construction
+2025-10-27,US,108.22,new postings,Construction
+2025-10-28,US,122.44,total postings,Construction
+2025-10-28,US,109.7,new postings,Construction
+2025-10-29,US,122.52,total postings,Construction
+2025-10-29,US,110.07,new postings,Construction
+2025-10-30,US,122.69,total postings,Construction
+2025-10-30,US,110.69,new postings,Construction
+2025-10-31,US,122.61,total postings,Construction
+2025-10-31,US,110.69,new postings,Construction
+2025-11-01,US,122.6,total postings,Construction
+2025-11-01,US,110.59,new postings,Construction
+2025-11-02,US,123.07,total postings,Construction
+2025-11-02,US,112.83,new postings,Construction
+2025-11-03,US,123.32,total postings,Construction
+2025-11-03,US,113.87,new postings,Construction
+2025-11-04,US,123.58,total postings,Construction
+2025-11-04,US,114.89,new postings,Construction
+2025-11-05,US,123.89,total postings,Construction
+2025-11-05,US,116.28,new postings,Construction
+2025-11-06,US,124.18,total postings,Construction
+2025-11-06,US,117.59,new postings,Construction
+2025-11-07,US,124.63,total postings,Construction
+2025-11-07,US,119.37,new postings,Construction
+2025-11-08,US,125.15,total postings,Construction
+2025-11-08,US,119.16,new postings,Construction
+2025-11-09,US,125.22,total postings,Construction
+2025-11-09,US,116.72,new postings,Construction
+2025-11-10,US,125.17,total postings,Construction
+2025-11-10,US,114.57,new postings,Construction
+2025-11-11,US,125.18,total postings,Construction
+2025-11-11,US,111.27,new postings,Construction
+2025-11-12,US,125.37,total postings,Construction
+2025-11-12,US,110.02,new postings,Construction
+2025-11-13,US,125.48,total postings,Construction
+2025-11-13,US,108.65,new postings,Construction
+2025-11-14,US,125.52,total postings,Construction
+2025-11-14,US,107.43,new postings,Construction
+2025-11-15,US,125.82,total postings,Construction
+2025-11-15,US,108.68,new postings,Construction
+2025-11-16,US,126.02,total postings,Construction
+2025-11-16,US,109.9,new postings,Construction
+2025-11-17,US,126.35,total postings,Construction
+2025-11-17,US,110.97,new postings,Construction
+2025-11-18,US,126.71,total postings,Construction
+2025-11-18,US,112.85,new postings,Construction
+2025-11-19,US,126.76,total postings,Construction
+2025-11-19,US,111.54,new postings,Construction
+2025-11-20,US,127.03,total postings,Construction
+2025-11-20,US,110.41,new postings,Construction
+2025-11-21,US,127.29,total postings,Construction
+2025-11-21,US,109.2,new postings,Construction
+2025-11-22,US,127.47,total postings,Construction
+2025-11-22,US,108.33,new postings,Construction
+2025-11-23,US,127.62,total postings,Construction
+2025-11-23,US,107.52,new postings,Construction
+2025-11-24,US,127.86,total postings,Construction
+2025-11-24,US,107.2,new postings,Construction
+2025-11-25,US,127.99,total postings,Construction
+2025-11-25,US,106.43,new postings,Construction
+2025-11-26,US,128.31,total postings,Construction
+2025-11-26,US,108.9,new postings,Construction
+2025-11-27,US,128.54,total postings,Construction
+2025-11-27,US,112.32,new postings,Construction
+2025-11-28,US,128.78,total postings,Construction
+2025-11-28,US,113.58,new postings,Construction
+2025-11-29,US,128.82,total postings,Construction
+2025-11-29,US,113.72,new postings,Construction
+2025-11-30,US,129.0,total postings,Construction
+2025-11-30,US,113.96,new postings,Construction
+2025-12-01,US,128.83,total postings,Construction
+2025-12-01,US,111.69,new postings,Construction
+2025-12-02,US,128.9,total postings,Construction
+2025-12-02,US,111.79,new postings,Construction
+2025-12-03,US,128.82,total postings,Construction
+2025-12-03,US,107.43,new postings,Construction
+2025-12-04,US,128.79,total postings,Construction
+2025-12-04,US,103.0,new postings,Construction
+2025-12-05,US,128.77,total postings,Construction
+2025-12-05,US,102.64,new postings,Construction
+2025-12-06,US,128.86,total postings,Construction
+2025-12-06,US,104.32,new postings,Construction
+2025-12-07,US,128.77,total postings,Construction
+2025-12-07,US,105.65,new postings,Construction
+2025-12-08,US,128.99,total postings,Construction
+2025-12-08,US,109.36,new postings,Construction
+2025-12-09,US,128.92,total postings,Construction
+2025-12-09,US,109.5,new postings,Construction
+2025-12-10,US,128.9,total postings,Construction
+2025-12-10,US,111.83,new postings,Construction
+2025-12-11,US,128.82,total postings,Construction
+2025-12-11,US,113.11,new postings,Construction
+2025-12-12,US,128.86,total postings,Construction
+2025-12-12,US,112.47,new postings,Construction
+2025-12-13,US,128.93,total postings,Construction
+2025-12-13,US,110.52,new postings,Construction
+2025-12-14,US,129.06,total postings,Construction
+2025-12-14,US,108.69,new postings,Construction
+2025-12-15,US,129.14,total postings,Construction
+2025-12-15,US,106.46,new postings,Construction
+2025-12-16,US,129.27,total postings,Construction
+2025-12-16,US,105.77,new postings,Construction
+2025-12-17,US,130.21,total postings,Construction
+2025-12-17,US,105.6,new postings,Construction
+2025-12-18,US,132.07,total postings,Construction
+2025-12-18,US,106.67,new postings,Construction
+2025-12-19,US,133.7,total postings,Construction
+2025-12-19,US,107.88,new postings,Construction
+2025-12-20,US,135.22,total postings,Construction
+2025-12-20,US,109.21,new postings,Construction
+2025-12-21,US,135.57,total postings,Construction
+2025-12-21,US,110.58,new postings,Construction
+2025-12-22,US,137.24,total postings,Construction
+2025-12-22,US,112.56,new postings,Construction
+2025-12-23,US,138.85,total postings,Construction
+2025-12-23,US,114.51,new postings,Construction
+2025-12-24,US,139.78,total postings,Construction
+2025-12-24,US,116.68,new postings,Construction
+2025-12-25,US,139.67,total postings,Construction
+2025-12-25,US,117.0,new postings,Construction
+2025-12-26,US,139.43,total postings,Construction
+2025-12-26,US,116.22,new postings,Construction
+2025-12-27,US,139.21,total postings,Construction
+2025-12-27,US,115.09,new postings,Construction
+2025-12-28,US,140.17,total postings,Construction
+2025-12-28,US,114.01,new postings,Construction
+2025-12-29,US,139.89,total postings,Construction
+2025-12-29,US,111.61,new postings,Construction
+2025-12-30,US,139.74,total postings,Construction
+2025-12-30,US,108.07,new postings,Construction
+2025-12-31,US,139.44,total postings,Construction
+2025-12-31,US,105.21,new postings,Construction
+2026-01-01,US,139.11,total postings,Construction
+2026-01-01,US,106.83,new postings,Construction
+2026-01-02,US,139.09,total postings,Construction
+2026-01-02,US,108.98,new postings,Construction
+2026-01-03,US,138.99,total postings,Construction
+2026-01-03,US,111.42,new postings,Construction
+2026-01-04,US,138.7,total postings,Construction
+2026-01-04,US,111.89,new postings,Construction
+2026-01-05,US,138.27,total postings,Construction
+2026-01-05,US,113.23,new postings,Construction
+2026-01-06,US,137.96,total postings,Construction
+2026-01-06,US,117.93,new postings,Construction
+2026-01-07,US,137.87,total postings,Construction
+2026-01-07,US,120.71,new postings,Construction
+2026-01-08,US,137.97,total postings,Construction
+2026-01-08,US,118.57,new postings,Construction
+2026-01-09,US,137.71,total postings,Construction
+2026-01-09,US,117.42,new postings,Construction
+2026-01-10,US,137.64,total postings,Construction
+2026-01-10,US,115.86,new postings,Construction
+2026-01-11,US,137.74,total postings,Construction
+2026-01-11,US,117.67,new postings,Construction
+2026-01-12,US,137.75,total postings,Construction
+2026-01-12,US,119.65,new postings,Construction
+2026-01-13,US,137.79,total postings,Construction
+2026-01-13,US,118.91,new postings,Construction
+2026-01-14,US,137.81,total postings,Construction
+2026-01-14,US,119.04,new postings,Construction
+2026-01-15,US,137.91,total postings,Construction
+2026-01-15,US,119.87,new postings,Construction
+2026-01-16,US,138.49,total postings,Construction
+2026-01-16,US,120.4,new postings,Construction
+2026-01-17,US,139.11,total postings,Construction
+2026-01-17,US,121.2,new postings,Construction
+2026-01-18,US,139.76,total postings,Construction
+2026-01-18,US,119.33,new postings,Construction
+2026-01-19,US,140.52,total postings,Construction
+2026-01-19,US,117.55,new postings,Construction
+2026-01-20,US,141.09,total postings,Construction
+2026-01-20,US,115.66,new postings,Construction
+2026-01-21,US,141.59,total postings,Construction
+2026-01-21,US,113.65,new postings,Construction
+2026-01-22,US,141.97,total postings,Construction
+2026-01-22,US,111.91,new postings,Construction
+2026-01-23,US,142.02,total postings,Construction
+2026-01-23,US,109.48,new postings,Construction
+2026-01-24,US,141.86,total postings,Construction
+2026-01-24,US,107.0,new postings,Construction
+2026-01-25,US,141.55,total postings,Construction
+2026-01-25,US,105.94,new postings,Construction
+2026-01-26,US,141.05,total postings,Construction
+2026-01-26,US,104.84,new postings,Construction
+2026-01-27,US,140.25,total postings,Construction
+2026-01-27,US,104.22,new postings,Construction
+2026-01-28,US,139.29,total postings,Construction
+2026-01-28,US,103.12,new postings,Construction
+2026-01-29,US,138.28,total postings,Construction
+2026-01-29,US,101.58,new postings,Construction
+2026-01-30,US,137.44,total postings,Construction
+2026-01-30,US,100.6,new postings,Construction
+2026-01-31,US,136.66,total postings,Construction
+2026-01-31,US,101.02,new postings,Construction
+2026-02-01,US,135.94,total postings,Construction
+2026-02-01,US,100.77,new postings,Construction
+2026-02-02,US,135.33,total postings,Construction
+2026-02-02,US,101.0,new postings,Construction
+2026-02-03,US,135.01,total postings,Construction
+2026-02-03,US,101.64,new postings,Construction
+2026-02-04,US,134.78,total postings,Construction
+2026-02-04,US,102.68,new postings,Construction
+2026-02-05,US,134.61,total postings,Construction
+2026-02-05,US,104.48,new postings,Construction
+2026-02-06,US,134.68,total postings,Construction
+2026-02-06,US,106.27,new postings,Construction
+2026-02-07,US,134.68,total postings,Construction
+2026-02-07,US,105.16,new postings,Construction
+2026-02-08,US,134.7,total postings,Construction
+2026-02-08,US,104.64,new postings,Construction
+2026-02-09,US,134.7,total postings,Construction
+2026-02-09,US,103.41,new postings,Construction
+2026-02-10,US,134.9,total postings,Construction
+2026-02-10,US,102.27,new postings,Construction
+2026-02-11,US,134.95,total postings,Construction
+2026-02-11,US,101.39,new postings,Construction
+2026-02-12,US,135.14,total postings,Construction
+2026-02-12,US,100.84,new postings,Construction
+2026-02-13,US,135.28,total postings,Construction
+2026-02-13,US,100.53,new postings,Construction
+2026-02-14,US,135.52,total postings,Construction
+2026-02-14,US,101.53,new postings,Construction
+2026-02-15,US,135.78,total postings,Construction
+2026-02-15,US,102.57,new postings,Construction
+2026-02-16,US,136.08,total postings,Construction
+2026-02-16,US,103.93,new postings,Construction
+2026-02-17,US,136.2,total postings,Construction
+2026-02-17,US,104.47,new postings,Construction
+2026-02-18,US,136.63,total postings,Construction
+2026-02-18,US,104.7,new postings,Construction
+2026-02-19,US,136.83,total postings,Construction
+2026-02-19,US,104.27,new postings,Construction
+2026-02-20,US,137.02,total postings,Construction
+2026-02-20,US,103.62,new postings,Construction
+2026-02-21,US,137.05,total postings,Construction
+2026-02-21,US,102.69,new postings,Construction
+2026-02-22,US,137.07,total postings,Construction
+2026-02-22,US,101.62,new postings,Construction
+2026-02-23,US,136.92,total postings,Construction
+2026-02-23,US,100.31,new postings,Construction
+2026-02-24,US,136.93,total postings,Construction
+2026-02-24,US,100.38,new postings,Construction
+2026-02-25,US,136.82,total postings,Construction
+2026-02-25,US,100.54,new postings,Construction
+2026-02-26,US,136.79,total postings,Construction
+2026-02-26,US,100.96,new postings,Construction
+2026-02-27,US,136.7,total postings,Construction
+2026-02-27,US,101.07,new postings,Construction
+2026-02-28,US,136.59,total postings,Construction
+2026-02-28,US,101.43,new postings,Construction
+2026-03-01,US,136.5,total postings,Construction
+2026-03-01,US,102.22,new postings,Construction
+2026-03-02,US,136.12,total postings,Construction
+2026-03-02,US,102.13,new postings,Construction
+2026-03-03,US,135.49,total postings,Construction
+2026-03-03,US,101.0,new postings,Construction
+2026-03-04,US,134.91,total postings,Construction
+2026-03-04,US,100.36,new postings,Construction
+2026-03-05,US,134.45,total postings,Construction
+2026-03-05,US,99.97,new postings,Construction
+2026-03-06,US,133.79,total postings,Construction
+2026-03-06,US,99.6,new postings,Construction
+2026-03-07,US,133.06,total postings,Construction
+2026-03-07,US,99.43,new postings,Construction
+2026-03-08,US,132.23,total postings,Construction
+2026-03-08,US,98.72,new postings,Construction
+2026-03-09,US,131.79,total postings,Construction
+2026-03-09,US,99.14,new postings,Construction
+2026-03-10,US,131.54,total postings,Construction
+2026-03-10,US,100.13,new postings,Construction
+2026-03-11,US,130.87,total postings,Construction
+2026-03-11,US,100.2,new postings,Construction
+2026-03-12,US,129.86,total postings,Construction
+2026-03-12,US,100.13,new postings,Construction
+2026-03-13,US,129.01,total postings,Construction
+2026-03-13,US,100.45,new postings,Construction
+2026-03-14,US,128.22,total postings,Construction
+2026-03-14,US,100.4,new postings,Construction
+2026-03-15,US,127.44,total postings,Construction
+2026-03-15,US,100.5,new postings,Construction
+2026-03-16,US,126.86,total postings,Construction
+2026-03-16,US,100.74,new postings,Construction
+2026-03-17,US,126.1,total postings,Construction
+2026-03-17,US,100.65,new postings,Construction
+2026-03-18,US,125.88,total postings,Construction
+2026-03-18,US,100.78,new postings,Construction
+2026-03-19,US,125.79,total postings,Construction
+2026-03-19,US,100.12,new postings,Construction
+2026-03-20,US,125.69,total postings,Construction
+2026-03-20,US,99.23,new postings,Construction
+2026-03-21,US,125.5,total postings,Construction
+2026-03-21,US,98.27,new postings,Construction
+2026-03-22,US,125.33,total postings,Construction
+2026-03-22,US,97.39,new postings,Construction
+2026-03-23,US,125.08,total postings,Construction
+2026-03-23,US,96.38,new postings,Construction
+2026-03-24,US,124.41,total postings,Construction
+2026-03-24,US,95.09,new postings,Construction
+2026-03-25,US,123.72,total postings,Construction
+2026-03-25,US,94.46,new postings,Construction
+2026-03-26,US,123.17,total postings,Construction
+2026-03-26,US,94.49,new postings,Construction
+2026-03-27,US,122.49,total postings,Construction
+2026-03-27,US,94.59,new postings,Construction
+2026-03-28,US,122.06,total postings,Construction
+2026-03-28,US,95.05,new postings,Construction
+2026-03-29,US,121.72,total postings,Construction
+2026-03-29,US,95.49,new postings,Construction
+2026-03-30,US,121.45,total postings,Construction
+2026-03-30,US,96.38,new postings,Construction
+2026-03-31,US,121.66,total postings,Construction
+2026-03-31,US,97.54,new postings,Construction
+2026-04-01,US,121.71,total postings,Construction
+2026-04-01,US,97.96,new postings,Construction
+2026-04-02,US,121.59,total postings,Construction
+2026-04-02,US,99.07,new postings,Construction
+2026-04-03,US,121.82,total postings,Construction
+2026-04-03,US,100.64,new postings,Construction
+2026-04-04,US,121.88,total postings,Construction
+2026-04-04,US,101.35,new postings,Construction
+2026-04-05,US,121.92,total postings,Construction
+2026-04-05,US,101.77,new postings,Construction
+2026-04-06,US,121.91,total postings,Construction
+2026-04-06,US,101.55,new postings,Construction
+2026-04-07,US,121.88,total postings,Construction
+2026-04-07,US,101.31,new postings,Construction
+2026-04-08,US,121.82,total postings,Construction
+2026-04-08,US,101.7,new postings,Construction
+2026-04-09,US,121.97,total postings,Construction
+2026-04-09,US,101.2,new postings,Construction
+2026-04-10,US,121.91,total postings,Construction
+2026-04-10,US,100.21,new postings,Construction
+2026-04-11,US,121.81,total postings,Construction
+2026-04-11,US,100.08,new postings,Construction
+2026-04-12,US,121.86,total postings,Construction
+2026-04-12,US,100.33,new postings,Construction
+2026-04-13,US,121.77,total postings,Construction
+2026-04-13,US,100.54,new postings,Construction
+2026-04-14,US,121.76,total postings,Construction
+2026-04-14,US,100.76,new postings,Construction
+2026-04-15,US,121.89,total postings,Construction
+2026-04-15,US,100.51,new postings,Construction
+2026-04-16,US,121.84,total postings,Construction
+2026-04-16,US,100.46,new postings,Construction
+2026-04-17,US,121.75,total postings,Construction
+2026-04-17,US,100.32,new postings,Construction
+2026-04-18,US,121.79,total postings,Construction
+2026-04-18,US,99.88,new postings,Construction
+2026-04-19,US,121.69,total postings,Construction
+2026-04-19,US,99.43,new postings,Construction
+2026-04-20,US,121.63,total postings,Construction
+2026-04-20,US,99.05,new postings,Construction
+2026-04-21,US,121.63,total postings,Construction
+2026-04-21,US,98.43,new postings,Construction
+2026-04-22,US,121.48,total postings,Construction
+2026-04-22,US,97.79,new postings,Construction
+2026-04-23,US,121.29,total postings,Construction
+2026-04-23,US,97.18,new postings,Construction
+2026-04-24,US,121.17,total postings,Construction
+2026-04-24,US,96.65,new postings,Construction
+2026-04-25,US,120.9,total postings,Construction
+2026-04-25,US,96.0,new postings,Construction
+2026-04-26,US,120.64,total postings,Construction
+2026-04-26,US,95.44,new postings,Construction
+2026-04-27,US,120.48,total postings,Construction
+2026-04-27,US,95.02,new postings,Construction
+2026-04-28,US,120.18,total postings,Construction
+2026-04-28,US,94.89,new postings,Construction
+2026-04-29,US,119.97,total postings,Construction
+2026-04-29,US,94.97,new postings,Construction
+2026-04-30,US,119.86,total postings,Construction
+2026-04-30,US,95.26,new postings,Construction
+2026-05-01,US,119.69,total postings,Construction
+2026-05-01,US,95.61,new postings,Construction
+2026-05-02,US,119.65,total postings,Construction
+2026-05-02,US,95.99,new postings,Construction
+2026-05-03,US,119.61,total postings,Construction
+2026-05-03,US,96.15,new postings,Construction
+2026-05-04,US,119.53,total postings,Construction
+2026-05-04,US,95.98,new postings,Construction
+2026-05-05,US,119.58,total postings,Construction
+2026-05-05,US,95.93,new postings,Construction
+2026-05-06,US,119.54,total postings,Construction
+2026-05-06,US,96.32,new postings,Construction
+2026-05-07,US,119.52,total postings,Construction
+2026-05-07,US,96.78,new postings,Construction
+2026-05-08,US,119.6,total postings,Construction
+2026-05-08,US,97.64,new postings,Construction
+2026-05-09,US,119.68,total postings,Construction
+2026-05-09,US,98.8,new postings,Construction
+2026-05-10,US,119.61,total postings,Construction
+2026-05-10,US,99.82,new postings,Construction
+2026-05-11,US,119.61,total postings,Construction
+2026-05-11,US,101.23,new postings,Construction
+2026-05-12,US,119.54,total postings,Construction
+2026-05-12,US,102.66,new postings,Construction
+2026-05-13,US,119.54,total postings,Construction
+2026-05-13,US,103.46,new postings,Construction
+2026-05-14,US,119.5,total postings,Construction
+2026-05-14,US,103.71,new postings,Construction
+2026-05-15,US,119.35,total postings,Construction
+2026-05-15,US,102.93,new postings,Construction
+2026-05-16,US,119.24,total postings,Construction
+2026-05-16,US,102.0,new postings,Construction
+2026-05-17,US,119.37,total postings,Construction
+2026-05-17,US,101.07,new postings,Construction
+2026-05-18,US,119.61,total postings,Construction
+2026-05-18,US,100.48,new postings,Construction
+2026-05-19,US,119.94,total postings,Construction
+2026-05-19,US,99.64,new postings,Construction
+2026-05-20,US,120.12,total postings,Construction
+2026-05-20,US,98.93,new postings,Construction
+2026-05-21,US,120.08,total postings,Construction
+2026-05-21,US,97.7,new postings,Construction
+2026-05-22,US,120.21,total postings,Construction
+2026-05-22,US,96.87,new postings,Construction
+2026-05-23,US,120.37,total postings,Construction
+2026-05-23,US,95.84,new postings,Construction
+2026-05-24,US,120.41,total postings,Construction
+2026-05-24,US,95.09,new postings,Construction
+2026-05-25,US,120.31,total postings,Construction
+2026-05-25,US,93.96,new postings,Construction
+2026-05-26,US,119.73,total postings,Construction
+2026-05-26,US,90.61,new postings,Construction
+2026-05-27,US,119.24,total postings,Construction
+2026-05-27,US,87.27,new postings,Construction
+2026-05-28,US,119.04,total postings,Construction
+2026-05-28,US,84.85,new postings,Construction
+2026-05-29,US,118.65,total postings,Construction
+2026-05-29,US,85.1,new postings,Construction
+2026-05-30,US,118.26,total postings,Construction
+2026-05-30,US,85.88,new postings,Construction
+2026-05-31,US,117.9,total postings,Construction
+2026-05-31,US,86.52,new postings,Construction
+2026-06-01,US,117.37,total postings,Construction
+2026-06-01,US,86.86,new postings,Construction
+2026-06-02,US,117.21,total postings,Construction
+2026-06-02,US,91.98,new postings,Construction
+2026-06-03,US,117.19,total postings,Construction
+2026-06-03,US,97.3,new postings,Construction
+2026-06-04,US,117.1,total postings,Construction
+2026-06-04,US,101.43,new postings,Construction
+2026-06-05,US,117.22,total postings,Construction
+2026-06-05,US,102.52,new postings,Construction
+2026-06-06,US,117.39,total postings,Construction
+2026-06-06,US,102.98,new postings,Construction
+2026-06-07,US,117.5,total postings,Construction
+2026-06-07,US,102.98,new postings,Construction
+2026-06-08,US,117.52,total postings,Construction
+2026-06-08,US,103.5,new postings,Construction
+2026-06-09,US,117.6,total postings,Construction
+2026-06-09,US,101.09,new postings,Construction
+2026-06-10,US,117.62,total postings,Construction
+2026-06-10,US,98.42,new postings,Construction
+2026-06-11,US,117.6,total postings,Construction
+2026-06-11,US,96.71,new postings,Construction
+2026-06-12,US,117.52,total postings,Construction
+2026-06-12,US,96.04,new postings,Construction
+2026-06-13,US,117.54,total postings,Construction
+2026-06-13,US,95.73,new postings,Construction
+2026-06-14,US,117.54,total postings,Construction
+2026-06-14,US,95.91,new postings,Construction
+2026-06-15,US,117.74,total postings,Construction
+2026-06-15,US,95.97,new postings,Construction
+2026-06-16,US,117.77,total postings,Construction
+2026-06-16,US,96.15,new postings,Construction
+2026-06-17,US,117.84,total postings,Construction
+2026-06-17,US,96.49,new postings,Construction
+2026-06-18,US,118.05,total postings,Construction
+2026-06-18,US,96.96,new postings,Construction
+2026-06-19,US,118.31,total postings,Construction
+2026-06-19,US,96.98,new postings,Construction
+2026-06-20,US,118.47,total postings,Construction
+2026-06-20,US,96.79,new postings,Construction
+2026-06-21,US,118.68,total postings,Construction
+2026-06-21,US,96.67,new postings,Construction
+2026-06-22,US,118.81,total postings,Construction
+2026-06-22,US,96.2,new postings,Construction
+2026-06-23,US,118.84,total postings,Construction
+2026-06-23,US,95.63,new postings,Construction
+2026-06-24,US,118.94,total postings,Construction
+2026-06-24,US,95.16,new postings,Construction
+2026-06-25,US,118.94,total postings,Construction
+2026-06-25,US,94.42,new postings,Construction
+2026-06-26,US,118.81,total postings,Construction
+2026-06-26,US,93.7,new postings,Construction
+2026-06-27,US,118.71,total postings,Construction
+2026-06-27,US,93.44,new postings,Construction
+2026-06-28,US,118.64,total postings,Construction
+2026-06-28,US,92.87,new postings,Construction
+2026-06-29,US,118.27,total postings,Construction
+2026-06-29,US,92.38,new postings,Construction
+2026-06-30,US,118.07,total postings,Construction
+2026-06-30,US,92.3,new postings,Construction
+2026-07-01,US,117.66,total postings,Construction
+2026-07-01,US,91.77,new postings,Construction
+2026-07-02,US,117.28,total postings,Construction
+2026-07-02,US,91.88,new postings,Construction
+2026-07-03,US,117.16,total postings,Construction
+2026-07-03,US,92.1,new postings,Construction
+2026-07-04,US,116.83,total postings,Construction
+2026-07-04,US,90.45,new postings,Construction
+2026-07-05,US,116.65,total postings,Construction
+2026-07-05,US,90.36,new postings,Construction
+2026-07-06,US,116.84,total postings,Construction
+2026-07-06,US,90.78,new postings,Construction
+2026-07-07,US,117.04,total postings,Construction
+2026-07-07,US,91.34,new postings,Construction
+2026-07-08,US,117.33,total postings,Construction
+2026-07-08,US,92.63,new postings,Construction
+2026-07-09,US,117.65,total postings,Construction
+2026-07-09,US,93.78,new postings,Construction
+2026-07-10,US,117.79,total postings,Construction
+2026-07-10,US,94.99,new postings,Construction
+2026-07-11,US,118.17,total postings,Construction
+2026-07-11,US,99.48,new postings,Construction
+2026-07-12,US,118.4,total postings,Construction
+2026-07-12,US,100.65,new postings,Construction
+2026-07-13,US,118.42,total postings,Construction
+2026-07-13,US,101.26,new postings,Construction
+2026-07-14,US,118.69,total postings,Construction
+2026-07-14,US,101.6,new postings,Construction
+2026-07-15,US,118.91,total postings,Construction
+2026-07-15,US,101.44,new postings,Construction
+2026-07-16,US,119.19,total postings,Construction
+2026-07-16,US,101.23,new postings,Construction
+2026-07-17,US,119.54,total postings,Construction
+2026-07-17,US,100.79,new postings,Construction
+2026-07-18,US,119.9,total postings,Construction
+2026-07-18,US,98.35,new postings,Construction
+2026-07-19,US,120.25,total postings,Construction
+2026-07-19,US,97.74,new postings,Construction
+2026-07-20,US,120.74,total postings,Construction
+2026-07-20,US,97.16,new postings,Construction
+2026-07-21,US,120.92,total postings,Construction
+2026-07-21,US,96.71,new postings,Construction
+2026-07-22,US,121.23,total postings,Construction
+2026-07-22,US,96.67,new postings,Construction
+2026-07-23,US,121.44,total postings,Construction
+2026-07-23,US,96.33,new postings,Construction
+2026-07-24,US,121.48,total postings,Construction
+2026-07-24,US,95.81,new postings,Construction
+2026-07-25,US,121.55,total postings,Construction
+2026-07-25,US,95.83,new postings,Construction
+2026-07-26,US,121.63,total postings,Construction
+2026-07-26,US,96.01,new postings,Construction
+2026-07-27,US,121.66,total postings,Construction
+2026-07-27,US,96.32,new postings,Construction
+2026-07-28,US,121.71,total postings,Construction
+2026-07-28,US,96.36,new postings,Construction
+2026-07-29,US,121.7,total postings,Construction
+2026-07-29,US,96.14,new postings,Construction
+2026-07-30,US,121.51,total postings,Construction
+2026-07-30,US,95.87,new postings,Construction
+2026-07-31,US,121.48,total postings,Construction
+2026-07-31,US,95.8,new postings,Construction
+2026-08-01,US,121.38,total postings,Construction
+2026-08-01,US,95.16,new postings,Construction
+2026-08-02,US,121.33,total postings,Construction
+2026-08-02,US,94.47,new postings,Construction
+2026-08-03,US,121.23,total postings,Construction
+2026-08-03,US,93.57,new postings,Construction
+2026-08-04,US,121.15,total postings,Construction
+2026-08-04,US,93.19,new postings,Construction
+2026-08-05,US,121.01,total postings,Construction
+2026-08-05,US,92.79,new postings,Construction
+2026-08-06,US,121.04,total postings,Construction
+2026-08-06,US,92.78,new postings,Construction
+2026-08-07,US,120.77,total postings,Construction
+2026-08-07,US,92.99,new postings,Construction
+2026-08-08,US,120.72,total postings,Construction
+2026-08-08,US,93.83,new postings,Construction
+2026-08-09,US,120.57,total postings,Construction
+2026-08-09,US,94.68,new postings,Construction
+2026-08-10,US,120.57,total postings,Construction
+2026-08-10,US,95.81,new postings,Construction
+2026-08-11,US,120.63,total postings,Construction
+2026-08-11,US,96.62,new postings,Construction
+2026-08-12,US,120.64,total postings,Construction
+2026-08-12,US,97.13,new postings,Construction
+2026-08-13,US,120.79,total postings,Construction
+2026-08-13,US,97.29,new postings,Construction
+2026-08-14,US,121.16,total postings,Construction
+2026-08-14,US,97.51,new postings,Construction
+2026-08-15,US,121.33,total postings,Construction
+2026-08-15,US,97.71,new postings,Construction
+2026-08-16,US,121.55,total postings,Construction
+2026-08-16,US,97.97,new postings,Construction
+2026-08-17,US,121.68,total postings,Construction
+2026-08-17,US,97.88,new postings,Construction
+2026-08-18,US,121.86,total postings,Construction
+2026-08-18,US,97.64,new postings,Construction
+2026-08-19,US,122.23,total postings,Construction
+2026-08-19,US,97.93,new postings,Construction
+2026-08-20,US,122.43,total postings,Construction
+2026-08-20,US,97.89,new postings,Construction
+2026-08-21,US,122.54,total postings,Construction
+2026-08-21,US,97.54,new postings,Construction
+2026-08-22,US,122.73,total postings,Construction
+2026-08-22,US,97.01,new postings,Construction
+2026-08-23,US,122.96,total postings,Construction
+2026-08-23,US,96.33,new postings,Construction
+2026-08-24,US,123.18,total postings,Construction
+2026-08-24,US,95.85,new postings,Construction
+2026-08-25,US,123.35,total postings,Construction
+2026-08-25,US,95.66,new postings,Construction
+2026-08-26,US,123.3,total postings,Construction
+2026-08-26,US,95.25,new postings,Construction
+2026-08-27,US,123.35,total postings,Construction
+2026-08-27,US,95.48,new postings,Construction
+2026-08-28,US,123.29,total postings,Construction
+2026-08-28,US,95.44,new postings,Construction
+2026-08-29,US,123.28,total postings,Construction
+2026-08-29,US,95.6,new postings,Construction
+2026-08-30,US,123.21,total postings,Construction
+2026-08-30,US,95.9,new postings,Construction
+2026-08-31,US,123.22,total postings,Construction
+2026-08-31,US,96.24,new postings,Construction
+2026-09-01,US,123.23,total postings,Construction
+2026-09-01,US,96.58,new postings,Construction
+2026-09-02,US,123.31,total postings,Construction
+2026-09-02,US,96.72,new postings,Construction
+2026-09-03,US,123.45,total postings,Construction
+2026-09-03,US,96.21,new postings,Construction
+2026-09-04,US,123.75,total postings,Construction
+2026-09-04,US,96.51,new postings,Construction
+2026-09-05,US,123.97,total postings,Construction
+2026-09-05,US,98.24,new postings,Construction
+2026-09-06,US,124.19,total postings,Construction
+2026-09-06,US,99.68,new postings,Construction
+2026-09-07,US,124.64,total postings,Construction
+2026-09-07,US,101.62,new postings,Construction
+2026-09-08,US,124.66,total postings,Construction
+2026-09-08,US,100.83,new postings,Construction
+2026-09-09,US,124.59,total postings,Construction
+2026-09-09,US,99.83,new postings,Construction
+2026-09-10,US,124.45,total postings,Construction
+2026-09-10,US,98.76,new postings,Construction
+2026-09-11,US,124.41,total postings,Construction
+2026-09-11,US,97.28,new postings,Construction
+2026-09-12,US,124.38,total postings,Construction
+2026-09-12,US,94.06,new postings,Construction
+2026-09-13,US,124.29,total postings,Construction
+2026-09-13,US,90.73,new postings,Construction
+2026-09-14,US,124.04,total postings,Construction
+2026-09-14,US,86.57,new postings,Construction
+2026-09-15,US,124.26,total postings,Construction
+2026-09-15,US,86.82,new postings,Construction
+2026-09-16,US,124.58,total postings,Construction
+2026-09-16,US,88.25,new postings,Construction
+2026-09-17,US,124.88,total postings,Construction
+2026-09-17,US,90.13,new postings,Construction
+2026-09-18,US,125.15,total postings,Construction
+2026-09-18,US,92.01,new postings,Construction
+2026-09-19,US,125.41,total postings,Construction
+2026-09-19,US,94.16,new postings,Construction
+2026-09-20,US,126.23,total postings,Construction
+2026-09-20,US,97.15,new postings,Construction
+2026-09-21,US,126.89,total postings,Construction
+2026-09-21,US,100.36,new postings,Construction
+2026-09-22,US,127.51,total postings,Construction
+2026-09-22,US,101.1,new postings,Construction
+2026-09-23,US,128.09,total postings,Construction
+2026-09-23,US,101.14,new postings,Construction
+2026-09-24,US,128.52,total postings,Construction
+2026-09-24,US,100.72,new postings,Construction
+2026-09-25,US,128.95,total postings,Construction
+2026-09-25,US,100.24,new postings,Construction
+2026-09-26,US,129.42,total postings,Construction
+2026-09-26,US,99.7,new postings,Construction
+2026-09-27,US,129.42,total postings,Construction
+2026-09-27,US,98.57,new postings,Construction
+2026-09-28,US,129.41,total postings,Construction
+2026-09-28,US,97.82,new postings,Construction
+2026-09-29,US,129.46,total postings,Construction
+2026-09-29,US,98.01,new postings,Construction
+2026-09-30,US,129.5,total postings,Construction
+2026-09-30,US,98.27,new postings,Construction
+2026-10-01,US,129.63,total postings,Construction
+2026-10-01,US,99.16,new postings,Construction
+2026-10-02,US,129.8,total postings,Construction
+2026-10-02,US,99.8,new postings,Construction
+2026-10-03,US,129.84,total postings,Construction
+2026-10-03,US,100.05,new postings,Construction
+2026-10-04,US,129.92,total postings,Construction
+2026-10-04,US,100.35,new postings,Construction
+2026-10-05,US,129.92,total postings,Construction
+2026-10-05,US,99.76,new postings,Construction
+2026-10-06,US,129.88,total postings,Construction
+2026-10-06,US,98.59,new postings,Construction
+2026-10-07,US,129.8,total postings,Construction
+2026-10-07,US,97.5,new postings,Construction
+2026-10-08,US,129.52,total postings,Construction
+2026-10-08,US,96.23,new postings,Construction
+2026-10-09,US,129.14,total postings,Construction
+2026-10-09,US,95.6,new postings,Construction
+2026-10-10,US,128.89,total postings,Construction
+2026-10-10,US,95.27,new postings,Construction
+2026-10-11,US,128.52,total postings,Construction
+2026-10-11,US,95.03,new postings,Construction
+2026-10-12,US,128.27,total postings,Construction
+2026-10-12,US,95.61,new postings,Construction
+2026-10-13,US,128.06,total postings,Construction
+2026-10-13,US,96.7,new postings,Construction
+2026-10-14,US,127.96,total postings,Construction
+2026-10-14,US,97.51,new postings,Construction
+2026-10-15,US,128.22,total postings,Construction
+2026-10-15,US,98.5,new postings,Construction
+2026-10-16,US,128.39,total postings,Construction
+2026-10-16,US,98.94,new postings,Construction
+2026-10-17,US,128.59,total postings,Construction
+2026-10-17,US,99.08,new postings,Construction
+2026-10-18,US,128.87,total postings,Construction
+2026-10-18,US,99.23,new postings,Construction
+2026-10-19,US,129.17,total postings,Construction
+2026-10-19,US,99.04,new postings,Construction
+2026-10-20,US,129.35,total postings,Construction
+2026-10-20,US,98.58,new postings,Construction
+2026-10-21,US,129.27,total postings,Construction
+2026-10-21,US,97.68,new postings,Construction
+2026-10-22,US,129.16,total postings,Construction
+2026-10-22,US,97.73,new postings,Construction
+2026-10-23,US,129.21,total postings,Construction
+2026-10-23,US,97.99,new postings,Construction
+2026-10-24,US,129.11,total postings,Construction
+2026-10-24,US,98.53,new postings,Construction
+2026-10-25,US,129.04,total postings,Construction
+2026-10-25,US,98.97,new postings,Construction
+2026-10-26,US,128.87,total postings,Construction
+2026-10-26,US,99.36,new postings,Construction
+2026-10-27,US,128.79,total postings,Construction
+2026-10-27,US,99.47,new postings,Construction
+2026-10-28,US,128.94,total postings,Construction
+2026-10-28,US,100.19,new postings,Construction
+2026-10-29,US,128.94,total postings,Construction
+2026-10-29,US,99.13,new postings,Construction
+2026-10-30,US,128.91,total postings,Construction
+2026-10-30,US,98.13,new postings,Construction
+2026-10-31,US,128.87,total postings,Construction
+2026-10-31,US,97.59,new postings,Construction
+2026-11-01,US,128.84,total postings,Construction
+2026-11-01,US,97.13,new postings,Construction
+2026-11-02,US,128.93,total postings,Construction
+2026-11-02,US,96.47,new postings,Construction
+2026-11-03,US,128.94,total postings,Construction
+2026-11-03,US,96.4,new postings,Construction
+2026-11-04,US,129.1,total postings,Construction
+2026-11-04,US,96.22,new postings,Construction
+2026-11-05,US,129.32,total postings,Construction
+2026-11-05,US,96.63,new postings,Construction
+2026-11-06,US,129.69,total postings,Construction
+2026-11-06,US,97.0,new postings,Construction
+2026-11-07,US,130.11,total postings,Construction
+2026-11-07,US,96.45,new postings,Construction
+2026-11-08,US,130.57,total postings,Construction
+2026-11-08,US,96.02,new postings,Construction
+2026-11-09,US,130.98,total postings,Construction
+2026-11-09,US,96.14,new postings,Construction
+2026-11-10,US,131.37,total postings,Construction
+2026-11-10,US,95.67,new postings,Construction
+2026-11-11,US,131.68,total postings,Construction
+2026-11-11,US,95.11,new postings,Construction
+2026-11-12,US,131.96,total postings,Construction
+2026-11-12,US,94.46,new postings,Construction
+2026-11-13,US,132.14,total postings,Construction
+2026-11-13,US,93.52,new postings,Construction
+2025-06-01,US,116.13,total postings,Nursing
+2025-06-01,US,120.69,new postings,Nursing
+2025-06-02,US,116.03,total postings,Nursing
+2025-06-02,US,121.29,new postings,Nursing
+2025-06-03,US,115.99,total postings,Nursing
+2025-06-03,US,125.72,new postings,Nursing
+2025-06-04,US,115.93,total postings,Nursing
+2025-06-04,US,128.94,new postings,Nursing
+2025-06-05,US,115.86,total postings,Nursing
+2025-06-05,US,131.17,new postings,Nursing
+2025-06-06,US,115.92,total postings,Nursing
+2025-06-06,US,131.15,new postings,Nursing
+2025-06-07,US,115.88,total postings,Nursing
+2025-06-07,US,131.88,new postings,Nursing
+2025-06-08,US,115.78,total postings,Nursing
+2025-06-08,US,131.48,new postings,Nursing
+2025-06-09,US,115.71,total postings,Nursing
+2025-06-09,US,130.3,new postings,Nursing
+2025-06-10,US,115.72,total postings,Nursing
+2025-06-10,US,126.93,new postings,Nursing
+2025-06-11,US,115.76,total postings,Nursing
+2025-06-11,US,124.19,new postings,Nursing
+2025-06-12,US,115.71,total postings,Nursing
+2025-06-12,US,122.33,new postings,Nursing
+2025-06-13,US,115.64,total postings,Nursing
+2025-06-13,US,122.23,new postings,Nursing
+2025-06-14,US,115.49,total postings,Nursing
+2025-06-14,US,121.83,new postings,Nursing
+2025-06-15,US,115.53,total postings,Nursing
+2025-06-15,US,122.22,new postings,Nursing
+2025-06-16,US,115.47,total postings,Nursing
+2025-06-16,US,123.37,new postings,Nursing
+2025-06-17,US,115.21,total postings,Nursing
+2025-06-17,US,124.54,new postings,Nursing
+2025-06-18,US,115.06,total postings,Nursing
+2025-06-18,US,125.58,new postings,Nursing
+2025-06-19,US,114.99,total postings,Nursing
+2025-06-19,US,126.67,new postings,Nursing
+2025-06-20,US,115.01,total postings,Nursing
+2025-06-20,US,126.46,new postings,Nursing
+2025-06-21,US,115.15,total postings,Nursing
+2025-06-21,US,125.63,new postings,Nursing
+2025-06-22,US,115.12,total postings,Nursing
+2025-06-22,US,124.36,new postings,Nursing
+2025-06-23,US,115.16,total postings,Nursing
+2025-06-23,US,123.1,new postings,Nursing
+2025-06-24,US,115.36,total postings,Nursing
+2025-06-24,US,121.73,new postings,Nursing
+2025-06-25,US,115.5,total postings,Nursing
+2025-06-25,US,120.33,new postings,Nursing
+2025-06-26,US,115.6,total postings,Nursing
+2025-06-26,US,119.18,new postings,Nursing
+2025-06-27,US,115.7,total postings,Nursing
+2025-06-27,US,118.8,new postings,Nursing
+2025-06-28,US,115.69,total postings,Nursing
+2025-06-28,US,119.11,new postings,Nursing
+2025-06-29,US,115.72,total postings,Nursing
+2025-06-29,US,119.84,new postings,Nursing
+2025-06-30,US,115.73,total postings,Nursing
+2025-06-30,US,120.42,new postings,Nursing
+2025-07-01,US,115.63,total postings,Nursing
+2025-07-01,US,121.07,new postings,Nursing
+2025-07-02,US,115.45,total postings,Nursing
+2025-07-02,US,121.72,new postings,Nursing
+2025-07-03,US,115.43,total postings,Nursing
+2025-07-03,US,122.67,new postings,Nursing
+2025-07-04,US,115.39,total postings,Nursing
+2025-07-04,US,123.73,new postings,Nursing
+2025-07-05,US,115.47,total postings,Nursing
+2025-07-05,US,124.51,new postings,Nursing
+2025-07-06,US,115.49,total postings,Nursing
+2025-07-06,US,125.32,new postings,Nursing
+2025-07-07,US,115.51,total postings,Nursing
+2025-07-07,US,126.06,new postings,Nursing
+2025-07-08,US,115.45,total postings,Nursing
+2025-07-08,US,126.62,new postings,Nursing
+2025-07-09,US,115.54,total postings,Nursing
+2025-07-09,US,126.75,new postings,Nursing
+2025-07-10,US,115.47,total postings,Nursing
+2025-07-10,US,125.52,new postings,Nursing
+2025-07-11,US,115.4,total postings,Nursing
+2025-07-11,US,123.72,new postings,Nursing
+2025-07-12,US,115.14,total postings,Nursing
+2025-07-12,US,123.28,new postings,Nursing
+2025-07-13,US,114.95,total postings,Nursing
+2025-07-13,US,122.26,new postings,Nursing
+2025-07-14,US,114.83,total postings,Nursing
+2025-07-14,US,121.95,new postings,Nursing
+2025-07-15,US,114.78,total postings,Nursing
+2025-07-15,US,121.82,new postings,Nursing
+2025-07-16,US,114.74,total postings,Nursing
+2025-07-16,US,122.02,new postings,Nursing
+2025-07-17,US,114.72,total postings,Nursing
+2025-07-17,US,123.09,new postings,Nursing
+2025-07-18,US,114.68,total postings,Nursing
+2025-07-18,US,124.32,new postings,Nursing
+2025-07-19,US,114.73,total postings,Nursing
+2025-07-19,US,124.21,new postings,Nursing
+2025-07-20,US,114.92,total postings,Nursing
+2025-07-20,US,124.69,new postings,Nursing
+2025-07-21,US,115.04,total postings,Nursing
+2025-07-21,US,123.94,new postings,Nursing
+2025-07-22,US,115.16,total postings,Nursing
+2025-07-22,US,122.78,new postings,Nursing
+2025-07-23,US,115.21,total postings,Nursing
+2025-07-23,US,121.59,new postings,Nursing
+2025-07-24,US,115.23,total postings,Nursing
+2025-07-24,US,120.2,new postings,Nursing
+2025-07-25,US,115.36,total postings,Nursing
+2025-07-25,US,119.63,new postings,Nursing
+2025-07-26,US,115.58,total postings,Nursing
+2025-07-26,US,119.44,new postings,Nursing
+2025-07-27,US,115.58,total postings,Nursing
+2025-07-27,US,119.23,new postings,Nursing
+2025-07-28,US,115.58,total postings,Nursing
+2025-07-28,US,120.01,new postings,Nursing
+2025-07-29,US,115.54,total postings,Nursing
+2025-07-29,US,120.99,new postings,Nursing
+2025-07-30,US,115.46,total postings,Nursing
+2025-07-30,US,122.52,new postings,Nursing
+2025-07-31,US,115.52,total postings,Nursing
+2025-07-31,US,124.24,new postings,Nursing
+2025-08-01,US,115.41,total postings,Nursing
+2025-08-01,US,125.08,new postings,Nursing
+2025-08-02,US,115.33,total postings,Nursing
+2025-08-02,US,125.63,new postings,Nursing
+2025-08-03,US,115.31,total postings,Nursing
+2025-08-03,US,125.74,new postings,Nursing
+2025-08-04,US,115.33,total postings,Nursing
+2025-08-04,US,125.0,new postings,Nursing
+2025-08-05,US,115.33,total postings,Nursing
+2025-08-05,US,124.54,new postings,Nursing
+2025-08-06,US,115.34,total postings,Nursing
+2025-08-06,US,123.16,new postings,Nursing
+2025-08-07,US,115.37,total postings,Nursing
+2025-08-07,US,121.82,new postings,Nursing
+2025-08-08,US,115.46,total postings,Nursing
+2025-08-08,US,120.9,new postings,Nursing
+2025-08-09,US,115.48,total postings,Nursing
+2025-08-09,US,119.82,new postings,Nursing
+2025-08-10,US,115.56,total postings,Nursing
+2025-08-10,US,119.31,new postings,Nursing
+2025-08-11,US,115.49,total postings,Nursing
+2025-08-11,US,119.27,new postings,Nursing
+2025-08-12,US,115.53,total postings,Nursing
+2025-08-12,US,119.33,new postings,Nursing
+2025-08-13,US,115.59,total postings,Nursing
+2025-08-13,US,119.82,new postings,Nursing
+2025-08-14,US,115.58,total postings,Nursing
+2025-08-14,US,120.41,new postings,Nursing
+2025-08-15,US,115.51,total postings,Nursing
+2025-08-15,US,121.16,new postings,Nursing
+2025-08-16,US,115.5,total postings,Nursing
+2025-08-16,US,121.91,new postings,Nursing
+2025-08-17,US,115.43,total postings,Nursing
+2025-08-17,US,122.53,new postings,Nursing
+2025-08-18,US,115.45,total postings,Nursing
+2025-08-18,US,123.06,new postings,Nursing
+2025-08-19,US,115.44,total postings,Nursing
+2025-08-19,US,123.51,new postings,Nursing
+2025-08-20,US,115.44,total postings,Nursing
+2025-08-20,US,123.85,new postings,Nursing
+2025-08-21,US,115.36,total postings,Nursing
+2025-08-21,US,123.32,new postings,Nursing
+2025-08-22,US,115.38,total postings,Nursing
+2025-08-22,US,122.41,new postings,Nursing
+2025-08-23,US,115.28,total postings,Nursing
+2025-08-23,US,121.69,new postings,Nursing
+2025-08-24,US,115.22,total postings,Nursing
+2025-08-24,US,121.13,new postings,Nursing
+2025-08-25,US,115.2,total postings,Nursing
+2025-08-25,US,120.89,new postings,Nursing
+2025-08-26,US,115.2,total postings,Nursing
+2025-08-26,US,120.49,new postings,Nursing
+2025-08-27,US,115.22,total postings,Nursing
+2025-08-27,US,120.23,new postings,Nursing
+2025-08-28,US,115.33,total postings,Nursing
+2025-08-28,US,121.15,new postings,Nursing
+2025-08-29,US,115.34,total postings,Nursing
+2025-08-29,US,122.54,new postings,Nursing
+2025-08-30,US,115.44,total postings,Nursing
+2025-08-30,US,123.76,new postings,Nursing
+2025-08-31,US,115.41,total postings,Nursing
+2025-08-31,US,124.4,new postings,Nursing
+2025-09-01,US,115.42,total postings,Nursing
+2025-09-01,US,124.57,new postings,Nursing
+2025-09-02,US,115.37,total postings,Nursing
+2025-09-02,US,123.39,new postings,Nursing
+2025-09-03,US,115.29,total postings,Nursing
+2025-09-03,US,121.32,new postings,Nursing
+2025-09-04,US,115.21,total postings,Nursing
+2025-09-04,US,118.43,new postings,Nursing
+2025-09-05,US,115.17,total postings,Nursing
+2025-09-05,US,117.1,new postings,Nursing
+2025-09-06,US,115.13,total postings,Nursing
+2025-09-06,US,115.72,new postings,Nursing
+2025-09-07,US,115.12,total postings,Nursing
+2025-09-07,US,114.89,new postings,Nursing
+2025-09-08,US,115.1,total postings,Nursing
+2025-09-08,US,114.22,new postings,Nursing
+2025-09-09,US,115.1,total postings,Nursing
+2025-09-09,US,116.98,new postings,Nursing
+2025-09-10,US,115.02,total postings,Nursing
+2025-09-10,US,120.39,new postings,Nursing
+2025-09-11,US,114.92,total postings,Nursing
+2025-09-11,US,123.89,new postings,Nursing
+2025-09-12,US,114.85,total postings,Nursing
+2025-09-12,US,125.22,new postings,Nursing
+2025-09-13,US,114.71,total postings,Nursing
+2025-09-13,US,126.09,new postings,Nursing
+2025-09-14,US,114.58,total postings,Nursing
+2025-09-14,US,126.74,new postings,Nursing
+2025-09-15,US,114.46,total postings,Nursing
+2025-09-15,US,127.77,new postings,Nursing
+2025-09-16,US,114.31,total postings,Nursing
+2025-09-16,US,126.35,new postings,Nursing
+2025-09-17,US,114.19,total postings,Nursing
+2025-09-17,US,124.56,new postings,Nursing
+2025-09-18,US,114.08,total postings,Nursing
+2025-09-18,US,122.6,new postings,Nursing
+2025-09-19,US,113.93,total postings,Nursing
+2025-09-19,US,121.11,new postings,Nursing
+2025-09-20,US,113.84,total postings,Nursing
+2025-09-20,US,120.24,new postings,Nursing
+2025-09-21,US,113.76,total postings,Nursing
+2025-09-21,US,119.04,new postings,Nursing
+2025-09-22,US,113.65,total postings,Nursing
+2025-09-22,US,117.61,new postings,Nursing
+2025-09-23,US,113.55,total postings,Nursing
+2025-09-23,US,116.61,new postings,Nursing
+2025-09-24,US,113.38,total postings,Nursing
+2025-09-24,US,116.33,new postings,Nursing
+2025-09-25,US,113.18,total postings,Nursing
+2025-09-25,US,116.63,new postings,Nursing
+2025-09-26,US,113.03,total postings,Nursing
+2025-09-26,US,117.01,new postings,Nursing
+2025-09-27,US,112.92,total postings,Nursing
+2025-09-27,US,117.59,new postings,Nursing
+2025-09-28,US,112.85,total postings,Nursing
+2025-09-28,US,118.42,new postings,Nursing
+2025-09-29,US,112.81,total postings,Nursing
+2025-09-29,US,119.22,new postings,Nursing
+2025-09-30,US,112.8,total postings,Nursing
+2025-09-30,US,119.87,new postings,Nursing
+2025-10-01,US,112.85,total postings,Nursing
+2025-10-01,US,120.16,new postings,Nursing
+2025-10-02,US,112.9,total postings,Nursing
+2025-10-02,US,120.43,new postings,Nursing
+2025-10-03,US,112.89,total postings,Nursing
+2025-10-03,US,120.1,new postings,Nursing
+2025-10-04,US,112.9,total postings,Nursing
+2025-10-04,US,119.32,new postings,Nursing
+2025-10-05,US,112.82,total postings,Nursing
+2025-10-05,US,118.47,new postings,Nursing
+2025-10-06,US,112.73,total postings,Nursing
+2025-10-06,US,117.73,new postings,Nursing
+2025-10-07,US,112.61,total postings,Nursing
+2025-10-07,US,116.97,new postings,Nursing
+2025-10-08,US,112.53,total postings,Nursing
+2025-10-08,US,116.58,new postings,Nursing
+2025-10-09,US,112.5,total postings,Nursing
+2025-10-09,US,115.34,new postings,Nursing
+2025-10-10,US,112.5,total postings,Nursing
+2025-10-10,US,114.75,new postings,Nursing
+2025-10-11,US,112.39,total postings,Nursing
+2025-10-11,US,114.36,new postings,Nursing
+2025-10-12,US,112.38,total postings,Nursing
+2025-10-12,US,114.65,new postings,Nursing
+2025-10-13,US,112.32,total postings,Nursing
+2025-10-13,US,114.57,new postings,Nursing
+2025-10-14,US,112.34,total postings,Nursing
+2025-10-14,US,114.38,new postings,Nursing
+2025-10-15,US,112.42,total postings,Nursing
+2025-10-15,US,114.71,new postings,Nursing
+2025-10-16,US,112.47,total postings,Nursing
+2025-10-16,US,115.99,new postings,Nursing
+2025-10-17,US,112.5,total postings,Nursing
+2025-10-17,US,117.01,new postings,Nursing
+2025-10-18,US,112.48,total postings,Nursing
+2025-10-18,US,117.56,new postings,Nursing
+2025-10-19,US,112.61,total postings,Nursing
+2025-10-19,US,117.29,new postings,Nursing
+2025-10-20,US,112.7,total postings,Nursing
+2025-10-20,US,117.11,new postings,Nursing
+2025-10-21,US,112.5,total postings,Nursing
+2025-10-21,US,116.76,new postings,Nursing
+2025-10-22,US,112.59,total postings,Nursing
+2025-10-22,US,116.01,new postings,Nursing
+2025-10-23,US,112.56,total postings,Nursing
+2025-10-23,US,114.8,new postings,Nursing
+2025-10-24,US,112.59,total postings,Nursing
+2025-10-24,US,113.48,new postings,Nursing
+2025-10-25,US,112.71,total postings,Nursing
+2025-10-25,US,112.68,new postings,Nursing
+2025-10-26,US,112.59,total postings,Nursing
+2025-10-26,US,112.42,new postings,Nursing
+2025-10-27,US,112.56,total postings,Nursing
+2025-10-27,US,112.9,new postings,Nursing
+2025-10-28,US,112.83,total postings,Nursing
+2025-10-28,US,113.84,new postings,Nursing
+2025-10-29,US,112.66,total postings,Nursing
+2025-10-29,US,114.43,new postings,Nursing
+2025-10-30,US,112.63,total postings,Nursing
+2025-10-30,US,115.35,new postings,Nursing
+2025-10-31,US,112.52,total postings,Nursing
+2025-10-31,US,116.15,new postings,Nursing
+2025-11-01,US,112.16,total postings,Nursing
+2025-11-01,US,114.75,new postings,Nursing
+2025-11-02,US,112.16,total postings,Nursing
+2025-11-02,US,115.58,new postings,Nursing
+2025-11-03,US,112.12,total postings,Nursing
+2025-11-03,US,115.55,new postings,Nursing
+2025-11-04,US,111.96,total postings,Nursing
+2025-11-04,US,115.05,new postings,Nursing
+2025-11-05,US,111.93,total postings,Nursing
+2025-11-05,US,114.48,new postings,Nursing
+2025-11-06,US,111.85,total postings,Nursing
+2025-11-06,US,113.95,new postings,Nursing
+2025-11-07,US,111.77,total postings,Nursing
+2025-11-07,US,113.51,new postings,Nursing
+2025-11-08,US,111.88,total postings,Nursing
+2025-11-08,US,115.0,new postings,Nursing
+2025-11-09,US,111.77,total postings,Nursing
+2025-11-09,US,114.8,new postings,Nursing
+2025-11-10,US,111.31,total postings,Nursing
+2025-11-10,US,114.18,new postings,Nursing
+2025-11-11,US,111.06,total postings,Nursing
+2025-11-11,US,114.0,new postings,Nursing
+2025-11-12,US,110.81,total postings,Nursing
+2025-11-12,US,113.61,new postings,Nursing
+2025-11-13,US,110.61,total postings,Nursing
+2025-11-13,US,112.91,new postings,Nursing
+2025-11-14,US,110.3,total postings,Nursing
+2025-11-14,US,112.06,new postings,Nursing
+2025-11-15,US,110.41,total postings,Nursing
+2025-11-15,US,112.8,new postings,Nursing
+2025-11-16,US,110.34,total postings,Nursing
+2025-11-16,US,112.2,new postings,Nursing
+2025-11-17,US,110.41,total postings,Nursing
+2025-11-17,US,111.36,new postings,Nursing
+2025-11-18,US,110.39,total postings,Nursing
+2025-11-18,US,110.68,new postings,Nursing
+2025-11-19,US,110.25,total postings,Nursing
+2025-11-19,US,110.26,new postings,Nursing
+2025-11-20,US,110.24,total postings,Nursing
+2025-11-20,US,110.06,new postings,Nursing
+2025-11-21,US,110.26,total postings,Nursing
+2025-11-21,US,109.93,new postings,Nursing
+2025-11-22,US,110.17,total postings,Nursing
+2025-11-22,US,108.59,new postings,Nursing
+2025-11-23,US,110.06,total postings,Nursing
+2025-11-23,US,108.01,new postings,Nursing
+2025-11-24,US,110.12,total postings,Nursing
+2025-11-24,US,108.25,new postings,Nursing
+2025-11-25,US,110.25,total postings,Nursing
+2025-11-25,US,109.88,new postings,Nursing
+2025-11-26,US,110.41,total postings,Nursing
+2025-11-26,US,113.95,new postings,Nursing
+2025-11-27,US,110.56,total postings,Nursing
+2025-11-27,US,117.74,new postings,Nursing
+2025-11-28,US,110.7,total postings,Nursing
+2025-11-28,US,120.27,new postings,Nursing
+2025-11-29,US,110.73,total postings,Nursing
+2025-11-29,US,121.52,new postings,Nursing
+2025-11-30,US,110.83,total postings,Nursing
+2025-11-30,US,122.63,new postings,Nursing
+2025-12-01,US,110.77,total postings,Nursing
+2025-12-01,US,121.36,new postings,Nursing
+2025-12-02,US,110.72,total postings,Nursing
+2025-12-02,US,118.53,new postings,Nursing
+2025-12-03,US,110.65,total postings,Nursing
+2025-12-03,US,109.99,new postings,Nursing
+2025-12-04,US,110.61,total postings,Nursing
+2025-12-04,US,103.81,new postings,Nursing
+2025-12-05,US,110.56,total postings,Nursing
+2025-12-05,US,100.29,new postings,Nursing
+2025-12-06,US,110.64,total postings,Nursing
+2025-12-06,US,99.98,new postings,Nursing
+2025-12-07,US,110.58,total postings,Nursing
+2025-12-07,US,99.78,new postings,Nursing
+2025-12-08,US,110.71,total postings,Nursing
+2025-12-08,US,101.88,new postings,Nursing
+2025-12-09,US,110.62,total postings,Nursing
+2025-12-09,US,103.5,new postings,Nursing
+2025-12-10,US,110.63,total postings,Nursing
+2025-12-10,US,108.36,new postings,Nursing
+2025-12-11,US,110.44,total postings,Nursing
+2025-12-11,US,110.61,new postings,Nursing
+2025-12-12,US,110.35,total postings,Nursing
+2025-12-12,US,111.54,new postings,Nursing
+2025-12-13,US,110.13,total postings,Nursing
+2025-12-13,US,110.56,new postings,Nursing
+2025-12-14,US,110.04,total postings,Nursing
+2025-12-14,US,109.34,new postings,Nursing
+2025-12-15,US,109.68,total postings,Nursing
+2025-12-15,US,107.52,new postings,Nursing
+2025-12-16,US,109.56,total postings,Nursing
+2025-12-16,US,106.65,new postings,Nursing
+2025-12-17,US,109.53,total postings,Nursing
+2025-12-17,US,106.24,new postings,Nursing
+2025-12-18,US,109.61,total postings,Nursing
+2025-12-18,US,106.44,new postings,Nursing
+2025-12-19,US,109.64,total postings,Nursing
+2025-12-19,US,107.11,new postings,Nursing
+2025-12-20,US,109.74,total postings,Nursing
+2025-12-20,US,108.7,new postings,Nursing
+2025-12-21,US,109.72,total postings,Nursing
+2025-12-21,US,110.11,new postings,Nursing
+2025-12-22,US,110.0,total postings,Nursing
+2025-12-22,US,112.75,new postings,Nursing
+2025-12-23,US,110.13,total postings,Nursing
+2025-12-23,US,115.22,new postings,Nursing
+2025-12-24,US,110.34,total postings,Nursing
+2025-12-24,US,117.35,new postings,Nursing
+2025-12-25,US,110.53,total postings,Nursing
+2025-12-25,US,119.3,new postings,Nursing
+2025-12-26,US,110.52,total postings,Nursing
+2025-12-26,US,119.84,new postings,Nursing
+2025-12-27,US,110.43,total postings,Nursing
+2025-12-27,US,119.56,new postings,Nursing
+2025-12-28,US,110.47,total postings,Nursing
+2025-12-28,US,119.57,new postings,Nursing
+2025-12-29,US,110.25,total postings,Nursing
+2025-12-29,US,117.32,new postings,Nursing
+2025-12-30,US,110.23,total postings,Nursing
+2025-12-30,US,114.37,new postings,Nursing
+2025-12-31,US,109.98,total postings,Nursing
+2025-12-31,US,111.86,new postings,Nursing
+2026-01-01,US,109.76,total postings,Nursing
+2026-01-01,US,108.85,new postings,Nursing
+2026-01-02,US,109.62,total postings,Nursing
+2026-01-02,US,106.5,new postings,Nursing
+2026-01-03,US,109.5,total postings,Nursing
+2026-01-03,US,104.64,new postings,Nursing
+2026-01-04,US,109.23,total postings,Nursing
+2026-01-04,US,102.25,new postings,Nursing
+2026-01-05,US,109.2,total postings,Nursing
+2026-01-05,US,101.43,new postings,Nursing
+2026-01-06,US,109.12,total postings,Nursing
+2026-01-06,US,102.32,new postings,Nursing
+2026-01-07,US,109.06,total postings,Nursing
+2026-01-07,US,102.83,new postings,Nursing
+2026-01-08,US,108.93,total postings,Nursing
+2026-01-08,US,104.15,new postings,Nursing
+2026-01-09,US,108.87,total postings,Nursing
+2026-01-09,US,106.29,new postings,Nursing
+2026-01-10,US,108.93,total postings,Nursing
+2026-01-10,US,108.43,new postings,Nursing
+2026-01-11,US,109.17,total postings,Nursing
+2026-01-11,US,111.05,new postings,Nursing
+2026-01-12,US,109.23,total postings,Nursing
+2026-01-12,US,112.99,new postings,Nursing
+2026-01-13,US,109.25,total postings,Nursing
+2026-01-13,US,113.08,new postings,Nursing
+2026-01-14,US,109.16,total postings,Nursing
+2026-01-14,US,112.6,new postings,Nursing
+2026-01-15,US,109.12,total postings,Nursing
+2026-01-15,US,111.81,new postings,Nursing
+2026-01-16,US,109.03,total postings,Nursing
+2026-01-16,US,111.22,new postings,Nursing
+2026-01-17,US,108.91,total postings,Nursing
+2026-01-17,US,110.23,new postings,Nursing
+2026-01-18,US,108.75,total postings,Nursing
+2026-01-18,US,109.8,new postings,Nursing
+2026-01-19,US,108.73,total postings,Nursing
+2026-01-19,US,110.4,new postings,Nursing
+2026-01-20,US,108.66,total postings,Nursing
+2026-01-20,US,110.91,new postings,Nursing
+2026-01-21,US,108.65,total postings,Nursing
+2026-01-21,US,111.88,new postings,Nursing
+2026-01-22,US,108.62,total postings,Nursing
+2026-01-22,US,112.36,new postings,Nursing
+2026-01-23,US,108.77,total postings,Nursing
+2026-01-23,US,111.7,new postings,Nursing
+2026-01-24,US,108.81,total postings,Nursing
+2026-01-24,US,110.99,new postings,Nursing
+2026-01-25,US,108.89,total postings,Nursing
+2026-01-25,US,109.67,new postings,Nursing
+2026-01-26,US,108.97,total postings,Nursing
+2026-01-26,US,107.62,new postings,Nursing
+2026-01-27,US,109.06,total postings,Nursing
+2026-01-27,US,107.0,new postings,Nursing
+2026-01-28,US,109.2,total postings,Nursing
+2026-01-28,US,106.13,new postings,Nursing
+2026-01-29,US,109.3,total postings,Nursing
+2026-01-29,US,105.39,new postings,Nursing
+2026-01-30,US,109.19,total postings,Nursing
+2026-01-30,US,105.35,new postings,Nursing
+2026-01-31,US,109.24,total postings,Nursing
+2026-01-31,US,105.74,new postings,Nursing
+2026-02-01,US,109.29,total postings,Nursing
+2026-02-01,US,106.18,new postings,Nursing
+2026-02-02,US,109.23,total postings,Nursing
+2026-02-02,US,107.17,new postings,Nursing
+2026-02-03,US,109.14,total postings,Nursing
+2026-02-03,US,107.6,new postings,Nursing
+2026-02-04,US,109.03,total postings,Nursing
+2026-02-04,US,108.39,new postings,Nursing
+2026-02-05,US,108.8,total postings,Nursing
+2026-02-05,US,109.73,new postings,Nursing
+2026-02-06,US,108.91,total postings,Nursing
+2026-02-06,US,111.07,new postings,Nursing
+2026-02-07,US,108.87,total postings,Nursing
+2026-02-07,US,111.82,new postings,Nursing
+2026-02-08,US,108.85,total postings,Nursing
+2026-02-08,US,112.46,new postings,Nursing
+2026-02-09,US,108.85,total postings,Nursing
+2026-02-09,US,112.55,new postings,Nursing
+2026-02-10,US,108.9,total postings,Nursing
+2026-02-10,US,112.48,new postings,Nursing
+2026-02-11,US,108.83,total postings,Nursing
+2026-02-11,US,112.49,new postings,Nursing
+2026-02-12,US,109.15,total postings,Nursing
+2026-02-12,US,111.99,new postings,Nursing
+2026-02-13,US,109.19,total postings,Nursing
+2026-02-13,US,111.29,new postings,Nursing
+2026-02-14,US,109.27,total postings,Nursing
+2026-02-14,US,110.86,new postings,Nursing
+2026-02-15,US,109.33,total postings,Nursing
+2026-02-15,US,110.86,new postings,Nursing
+2026-02-16,US,109.41,total postings,Nursing
+2026-02-16,US,111.88,new postings,Nursing
+2026-02-17,US,109.36,total postings,Nursing
+2026-02-17,US,114.87,new postings,Nursing
+2026-02-18,US,109.52,total postings,Nursing
+2026-02-18,US,116.89,new postings,Nursing
+2026-02-19,US,109.38,total postings,Nursing
+2026-02-19,US,118.83,new postings,Nursing
+2026-02-20,US,109.42,total postings,Nursing
+2026-02-20,US,121.0,new postings,Nursing
+2026-02-21,US,109.41,total postings,Nursing
+2026-02-21,US,123.21,new postings,Nursing
+2026-02-22,US,109.4,total postings,Nursing
+2026-02-22,US,125.05,new postings,Nursing
+2026-02-23,US,109.19,total postings,Nursing
+2026-02-23,US,125.21,new postings,Nursing
+2026-02-24,US,109.01,total postings,Nursing
+2026-02-24,US,122.35,new postings,Nursing
+2026-02-25,US,108.78,total postings,Nursing
+2026-02-25,US,120.51,new postings,Nursing
+2026-02-26,US,108.72,total postings,Nursing
+2026-02-26,US,119.03,new postings,Nursing
+2026-02-27,US,108.54,total postings,Nursing
+2026-02-27,US,117.41,new postings,Nursing
+2026-02-28,US,108.33,total postings,Nursing
+2026-02-28,US,115.64,new postings,Nursing
+2026-03-01,US,108.14,total postings,Nursing
+2026-03-01,US,114.2,new postings,Nursing
+2026-03-02,US,107.93,total postings,Nursing
+2026-03-02,US,113.31,new postings,Nursing
+2026-03-03,US,107.69,total postings,Nursing
+2026-03-03,US,114.25,new postings,Nursing
+2026-03-04,US,107.7,total postings,Nursing
+2026-03-04,US,115.19,new postings,Nursing
+2026-03-05,US,107.55,total postings,Nursing
+2026-03-05,US,116.12,new postings,Nursing
+2026-03-06,US,107.4,total postings,Nursing
+2026-03-06,US,116.83,new postings,Nursing
+2026-03-07,US,107.27,total postings,Nursing
+2026-03-07,US,117.58,new postings,Nursing
+2026-03-08,US,107.14,total postings,Nursing
+2026-03-08,US,118.2,new postings,Nursing
+2026-03-09,US,107.08,total postings,Nursing
+2026-03-09,US,118.74,new postings,Nursing
+2026-03-10,US,107.23,total postings,Nursing
+2026-03-10,US,118.12,new postings,Nursing
+2026-03-11,US,106.75,total postings,Nursing
+2026-03-11,US,116.18,new postings,Nursing
+2026-03-12,US,106.36,total postings,Nursing
+2026-03-12,US,114.04,new postings,Nursing
+2026-03-13,US,106.18,total postings,Nursing
+2026-03-13,US,112.6,new postings,Nursing
+2026-03-14,US,105.99,total postings,Nursing
+2026-03-14,US,110.5,new postings,Nursing
+2026-03-15,US,105.65,total postings,Nursing
+2026-03-15,US,108.46,new postings,Nursing
+2026-03-16,US,105.59,total postings,Nursing
+2026-03-16,US,107.51,new postings,Nursing
+2026-03-17,US,105.05,total postings,Nursing
+2026-03-17,US,106.89,new postings,Nursing
+2026-03-18,US,105.13,total postings,Nursing
+2026-03-18,US,107.66,new postings,Nursing
+2026-03-19,US,105.15,total postings,Nursing
+2026-03-19,US,108.51,new postings,Nursing
+2026-03-20,US,105.03,total postings,Nursing
+2026-03-20,US,109.0,new postings,Nursing
+2026-03-21,US,104.76,total postings,Nursing
+2026-03-21,US,110.07,new postings,Nursing
+2026-03-22,US,104.68,total postings,Nursing
+2026-03-22,US,111.3,new postings,Nursing
+2026-03-23,US,104.5,total postings,Nursing
+2026-03-23,US,112.02,new postings,Nursing
+2026-03-24,US,104.39,total postings,Nursing
+2026-03-24,US,112.62,new postings,Nursing
+2026-03-25,US,104.26,total postings,Nursing
+2026-03-25,US,113.46,new postings,Nursing
+2026-03-26,US,104.18,total postings,Nursing
+2026-03-26,US,114.29,new postings,Nursing
+2026-03-27,US,103.85,total postings,Nursing
+2026-03-27,US,114.86,new postings,Nursing
+2026-03-28,US,103.92,total postings,Nursing
+2026-03-28,US,115.21,new postings,Nursing
+2026-03-29,US,103.92,total postings,Nursing
+2026-03-29,US,114.89,new postings,Nursing
+2026-03-30,US,103.98,total postings,Nursing
+2026-03-30,US,115.19,new postings,Nursing
+2026-03-31,US,104.27,total postings,Nursing
+2026-03-31,US,115.76,new postings,Nursing
+2026-04-01,US,104.26,total postings,Nursing
+2026-04-01,US,115.8,new postings,Nursing
+2026-04-02,US,104.13,total postings,Nursing
+2026-04-02,US,116.44,new postings,Nursing
+2026-04-03,US,104.48,total postings,Nursing
+2026-04-03,US,117.42,new postings,Nursing
+2026-04-04,US,104.51,total postings,Nursing
+2026-04-04,US,118.29,new postings,Nursing
+2026-04-05,US,104.55,total postings,Nursing
+2026-04-05,US,119.17,new postings,Nursing
+2026-04-06,US,104.47,total postings,Nursing
+2026-04-06,US,119.24,new postings,Nursing
+2026-04-07,US,104.5,total postings,Nursing
+2026-04-07,US,119.0,new postings,Nursing
+2026-04-08,US,104.49,total postings,Nursing
+2026-04-08,US,118.64,new postings,Nursing
+2026-04-09,US,104.67,total postings,Nursing
+2026-04-09,US,117.3,new postings,Nursing
+2026-04-10,US,104.5,total postings,Nursing
+2026-04-10,US,115.54,new postings,Nursing
+2026-04-11,US,104.43,total postings,Nursing
+2026-04-11,US,114.49,new postings,Nursing
+2026-04-12,US,104.41,total postings,Nursing
+2026-04-12,US,113.7,new postings,Nursing
+2026-04-13,US,104.24,total postings,Nursing
+2026-04-13,US,112.94,new postings,Nursing
+2026-04-14,US,104.04,total postings,Nursing
+2026-04-14,US,112.11,new postings,Nursing
+2026-04-15,US,104.13,total postings,Nursing
+2026-04-15,US,111.59,new postings,Nursing
+2026-04-16,US,103.99,total postings,Nursing
+2026-04-16,US,111.74,new postings,Nursing
+2026-04-17,US,103.95,total postings,Nursing
+2026-04-17,US,112.31,new postings,Nursing
+2026-04-18,US,103.9,total postings,Nursing
+2026-04-18,US,112.52,new postings,Nursing
+2026-04-19,US,103.8,total postings,Nursing
+2026-04-19,US,113.03,new postings,Nursing
+2026-04-20,US,103.8,total postings,Nursing
+2026-04-20,US,113.88,new postings,Nursing
+2026-04-21,US,104.0,total postings,Nursing
+2026-04-21,US,115.03,new postings,Nursing
+2026-04-22,US,104.02,total postings,Nursing
+2026-04-22,US,116.34,new postings,Nursing
+2026-04-23,US,104.13,total postings,Nursing
+2026-04-23,US,117.04,new postings,Nursing
+2026-04-24,US,104.2,total postings,Nursing
+2026-04-24,US,117.54,new postings,Nursing
+2026-04-25,US,104.02,total postings,Nursing
+2026-04-25,US,117.36,new postings,Nursing
+2026-04-26,US,103.87,total postings,Nursing
+2026-04-26,US,116.65,new postings,Nursing
+2026-04-27,US,103.9,total postings,Nursing
+2026-04-27,US,115.94,new postings,Nursing
+2026-04-28,US,103.62,total postings,Nursing
+2026-04-28,US,115.14,new postings,Nursing
+2026-04-29,US,103.36,total postings,Nursing
+2026-04-29,US,113.9,new postings,Nursing
+2026-04-30,US,103.08,total postings,Nursing
+2026-04-30,US,112.99,new postings,Nursing
+2026-05-01,US,102.86,total postings,Nursing
+2026-05-01,US,111.81,new postings,Nursing
+2026-05-02,US,102.72,total postings,Nursing
+2026-05-02,US,111.15,new postings,Nursing
+2026-05-03,US,102.6,total postings,Nursing
+2026-05-03,US,110.62,new postings,Nursing
+2026-05-04,US,102.36,total postings,Nursing
+2026-05-04,US,109.49,new postings,Nursing
+2026-05-05,US,102.38,total postings,Nursing
+2026-05-05,US,108.74,new postings,Nursing
+2026-05-06,US,102.32,total postings,Nursing
+2026-05-06,US,108.42,new postings,Nursing
+2026-05-07,US,102.28,total postings,Nursing
+2026-05-07,US,107.92,new postings,Nursing
+2026-05-08,US,102.1,total postings,Nursing
+2026-05-08,US,107.62,new postings,Nursing
+2026-05-09,US,102.15,total postings,Nursing
+2026-05-09,US,107.31,new postings,Nursing
+2026-05-10,US,102.1,total postings,Nursing
+2026-05-10,US,107.13,new postings,Nursing
+2026-05-11,US,102.07,total postings,Nursing
+2026-05-11,US,107.72,new postings,Nursing
+2026-05-12,US,101.86,total postings,Nursing
+2026-05-12,US,108.23,new postings,Nursing
+2026-05-13,US,101.74,total postings,Nursing
+2026-05-13,US,108.75,new postings,Nursing
+2026-05-14,US,101.57,total postings,Nursing
+2026-05-14,US,109.42,new postings,Nursing
+2026-05-15,US,101.51,total postings,Nursing
+2026-05-15,US,110.3,new postings,Nursing
+2026-05-16,US,101.47,total postings,Nursing
+2026-05-16,US,111.48,new postings,Nursing
+2026-05-17,US,101.58,total postings,Nursing
+2026-05-17,US,112.68,new postings,Nursing
+2026-05-18,US,101.52,total postings,Nursing
+2026-05-18,US,112.87,new postings,Nursing
+2026-05-19,US,101.75,total postings,Nursing
+2026-05-19,US,112.92,new postings,Nursing
+2026-05-20,US,101.89,total postings,Nursing
+2026-05-20,US,112.24,new postings,Nursing
+2026-05-21,US,101.89,total postings,Nursing
+2026-05-21,US,111.62,new postings,Nursing
+2026-05-22,US,101.96,total postings,Nursing
+2026-05-22,US,110.73,new postings,Nursing
+2026-05-23,US,101.98,total postings,Nursing
+2026-05-23,US,109.62,new postings,Nursing
+2026-05-24,US,101.92,total postings,Nursing
+2026-05-24,US,108.54,new postings,Nursing
+2026-05-25,US,101.87,total postings,Nursing
+2026-05-25,US,108.42,new postings,Nursing
+2026-05-26,US,101.38,total postings,Nursing
+2026-05-26,US,106.3,new postings,Nursing
+2026-05-27,US,100.98,total postings,Nursing
+2026-05-27,US,104.78,new postings,Nursing
+2026-05-28,US,100.85,total postings,Nursing
+2026-05-28,US,103.98,new postings,Nursing
+2026-05-29,US,100.59,total postings,Nursing
+2026-05-29,US,103.49,new postings,Nursing
+2026-05-30,US,100.49,total postings,Nursing
+2026-05-30,US,104.05,new postings,Nursing
+2026-05-31,US,100.44,total postings,Nursing
+2026-05-31,US,104.42,new postings,Nursing
+2026-06-01,US,100.19,total postings,Nursing
+2026-06-01,US,104.0,new postings,Nursing
+2026-06-02,US,100.22,total postings,Nursing
+2026-06-02,US,107.53,new postings,Nursing
+2026-06-03,US,100.35,total postings,Nursing
+2026-06-03,US,110.99,new postings,Nursing
+2026-06-04,US,100.42,total postings,Nursing
+2026-06-04,US,113.54,new postings,Nursing
+2026-06-05,US,100.64,total postings,Nursing
+2026-06-05,US,115.52,new postings,Nursing
+2026-06-06,US,100.8,total postings,Nursing
+2026-06-06,US,115.53,new postings,Nursing
+2026-06-07,US,100.91,total postings,Nursing
+2026-06-07,US,116.05,new postings,Nursing
+2026-06-08,US,100.94,total postings,Nursing
+2026-06-08,US,116.15,new postings,Nursing
+2026-06-09,US,101.05,total postings,Nursing
+2026-06-09,US,113.85,new postings,Nursing
+2026-06-10,US,101.09,total postings,Nursing
+2026-06-10,US,111.81,new postings,Nursing
+2026-06-11,US,101.13,total postings,Nursing
+2026-06-11,US,109.81,new postings,Nursing
+2026-06-12,US,101.2,total postings,Nursing
+2026-06-12,US,108.36,new postings,Nursing
+2026-06-13,US,101.26,total postings,Nursing
+2026-06-13,US,107.69,new postings,Nursing
+2026-06-14,US,101.41,total postings,Nursing
+2026-06-14,US,106.86,new postings,Nursing
+2026-06-15,US,101.67,total postings,Nursing
+2026-06-15,US,106.48,new postings,Nursing
+2026-06-16,US,101.75,total postings,Nursing
+2026-06-16,US,106.18,new postings,Nursing
+2026-06-17,US,101.83,total postings,Nursing
+2026-06-17,US,105.49,new postings,Nursing
+2026-06-18,US,102.15,total postings,Nursing
+2026-06-18,US,105.1,new postings,Nursing
+2026-06-19,US,102.48,total postings,Nursing
+2026-06-19,US,104.65,new postings,Nursing
+2026-06-20,US,102.74,total postings,Nursing
+2026-06-20,US,104.31,new postings,Nursing
+2026-06-21,US,102.91,total postings,Nursing
+2026-06-21,US,103.66,new postings,Nursing
+2026-06-22,US,103.14,total postings,Nursing
+2026-06-22,US,103.21,new postings,Nursing
+2026-06-23,US,103.08,total postings,Nursing
+2026-06-23,US,102.63,new postings,Nursing
+2026-06-24,US,103.05,total postings,Nursing
+2026-06-24,US,102.07,new postings,Nursing
+2026-06-25,US,102.81,total postings,Nursing
+2026-06-25,US,101.42,new postings,Nursing
+2026-06-26,US,102.38,total postings,Nursing
+2026-06-26,US,100.75,new postings,Nursing
+2026-06-27,US,102.07,total postings,Nursing
+2026-06-27,US,100.39,new postings,Nursing
+2026-06-28,US,101.77,total postings,Nursing
+2026-06-28,US,100.1,new postings,Nursing
+2026-06-29,US,101.35,total postings,Nursing
+2026-06-29,US,99.88,new postings,Nursing
+2026-06-30,US,101.34,total postings,Nursing
+2026-06-30,US,100.1,new postings,Nursing
+2026-07-01,US,101.23,total postings,Nursing
+2026-07-01,US,100.67,new postings,Nursing
+2026-07-02,US,101.19,total postings,Nursing
+2026-07-02,US,101.77,new postings,Nursing
+2026-07-03,US,101.48,total postings,Nursing
+2026-07-03,US,103.18,new postings,Nursing
+2026-07-04,US,101.51,total postings,Nursing
+2026-07-04,US,102.64,new postings,Nursing
+2026-07-05,US,101.59,total postings,Nursing
+2026-07-05,US,103.34,new postings,Nursing
+2026-07-06,US,101.69,total postings,Nursing
+2026-07-06,US,104.35,new postings,Nursing
+2026-07-07,US,101.79,total postings,Nursing
+2026-07-07,US,105.37,new postings,Nursing
+2026-07-08,US,101.93,total postings,Nursing
+2026-07-08,US,106.36,new postings,Nursing
+2026-07-09,US,102.11,total postings,Nursing
+2026-07-09,US,106.66,new postings,Nursing
+2026-07-10,US,101.99,total postings,Nursing
+2026-07-10,US,106.65,new postings,Nursing
+2026-07-11,US,102.11,total postings,Nursing
+2026-07-11,US,110.03,new postings,Nursing
+2026-07-12,US,102.2,total postings,Nursing
+2026-07-12,US,111.33,new postings,Nursing
+2026-07-13,US,102.23,total postings,Nursing
+2026-07-13,US,111.77,new postings,Nursing
+2026-07-14,US,102.29,total postings,Nursing
+2026-07-14,US,111.8,new postings,Nursing
+2026-07-15,US,102.39,total postings,Nursing
+2026-07-15,US,111.4,new postings,Nursing
+2026-07-16,US,102.37,total postings,Nursing
+2026-07-16,US,110.69,new postings,Nursing
+2026-07-17,US,102.42,total postings,Nursing
+2026-07-17,US,109.76,new postings,Nursing
+2026-07-18,US,102.43,total postings,Nursing
+2026-07-18,US,106.94,new postings,Nursing
+2026-07-19,US,102.49,total postings,Nursing
+2026-07-19,US,104.95,new postings,Nursing
+2026-07-20,US,102.66,total postings,Nursing
+2026-07-20,US,103.57,new postings,Nursing
+2026-07-21,US,102.79,total postings,Nursing
+2026-07-21,US,103.11,new postings,Nursing
+2026-07-22,US,102.99,total postings,Nursing
+2026-07-22,US,102.96,new postings,Nursing
+2026-07-23,US,103.13,total postings,Nursing
+2026-07-23,US,103.2,new postings,Nursing
+2026-07-24,US,103.25,total postings,Nursing
+2026-07-24,US,103.84,new postings,Nursing
+2026-07-25,US,103.38,total postings,Nursing
+2026-07-25,US,104.85,new postings,Nursing
+2026-07-26,US,103.43,total postings,Nursing
+2026-07-26,US,105.85,new postings,Nursing
+2026-07-27,US,103.59,total postings,Nursing
+2026-07-27,US,107.48,new postings,Nursing
+2026-07-28,US,103.75,total postings,Nursing
+2026-07-28,US,108.12,new postings,Nursing
+2026-07-29,US,103.84,total postings,Nursing
+2026-07-29,US,108.51,new postings,Nursing
+2026-07-30,US,103.9,total postings,Nursing
+2026-07-30,US,108.94,new postings,Nursing
+2026-07-31,US,103.93,total postings,Nursing
+2026-07-31,US,108.89,new postings,Nursing
+2026-08-01,US,103.93,total postings,Nursing
+2026-08-01,US,108.24,new postings,Nursing
+2026-08-02,US,103.97,total postings,Nursing
+2026-08-02,US,107.5,new postings,Nursing
+2026-08-03,US,103.87,total postings,Nursing
+2026-08-03,US,106.09,new postings,Nursing
+2026-08-04,US,103.9,total postings,Nursing
+2026-08-04,US,105.67,new postings,Nursing
+2026-08-05,US,103.85,total postings,Nursing
+2026-08-05,US,105.54,new postings,Nursing
+2026-08-06,US,103.9,total postings,Nursing
+2026-08-06,US,105.4,new postings,Nursing
+2026-08-07,US,103.98,total postings,Nursing
+2026-08-07,US,105.7,new postings,Nursing
+2026-08-08,US,104.11,total postings,Nursing
+2026-08-08,US,106.54,new postings,Nursing
+2026-08-09,US,104.21,total postings,Nursing
+2026-08-09,US,107.71,new postings,Nursing
+2026-08-10,US,104.33,total postings,Nursing
+2026-08-10,US,108.72,new postings,Nursing
+2026-08-11,US,104.25,total postings,Nursing
+2026-08-11,US,108.39,new postings,Nursing
+2026-08-12,US,104.18,total postings,Nursing
+2026-08-12,US,107.65,new postings,Nursing
+2026-08-13,US,104.1,total postings,Nursing
+2026-08-13,US,106.69,new postings,Nursing
+2026-08-14,US,104.03,total postings,Nursing
+2026-08-14,US,105.61,new postings,Nursing
+2026-08-15,US,103.96,total postings,Nursing
+2026-08-15,US,104.76,new postings,Nursing
+2026-08-16,US,103.91,total postings,Nursing
+2026-08-16,US,103.64,new postings,Nursing
+2026-08-17,US,103.85,total postings,Nursing
+2026-08-17,US,102.68,new postings,Nursing
+2026-08-18,US,103.84,total postings,Nursing
+2026-08-18,US,102.85,new postings,Nursing
+2026-08-19,US,103.91,total postings,Nursing
+2026-08-19,US,103.58,new postings,Nursing
+2026-08-20,US,104.0,total postings,Nursing
+2026-08-20,US,104.56,new postings,Nursing
+2026-08-21,US,104.13,total postings,Nursing
+2026-08-21,US,105.72,new postings,Nursing
+2026-08-22,US,104.23,total postings,Nursing
+2026-08-22,US,106.39,new postings,Nursing
+2026-08-23,US,104.34,total postings,Nursing
+2026-08-23,US,107.15,new postings,Nursing
+2026-08-24,US,104.43,total postings,Nursing
+2026-08-24,US,107.97,new postings,Nursing
+2026-08-25,US,104.61,total postings,Nursing
+2026-08-25,US,108.7,new postings,Nursing
+2026-08-26,US,104.62,total postings,Nursing
+2026-08-26,US,108.76,new postings,Nursing
+2026-08-27,US,104.69,total postings,Nursing
+2026-08-27,US,108.63,new postings,Nursing
+2026-08-28,US,104.62,total postings,Nursing
+2026-08-28,US,108.28,new postings,Nursing
+2026-08-29,US,104.64,total postings,Nursing
+2026-08-29,US,108.11,new postings,Nursing
+2026-08-30,US,104.61,total postings,Nursing
+2026-08-30,US,107.86,new postings,Nursing
+2026-08-31,US,104.53,total postings,Nursing
+2026-08-31,US,107.49,new postings,Nursing
+2026-09-01,US,104.48,total postings,Nursing
+2026-09-01,US,107.12,new postings,Nursing
+2026-09-02,US,104.64,total postings,Nursing
+2026-09-02,US,107.47,new postings,Nursing
+2026-09-03,US,104.77,total postings,Nursing
+2026-09-03,US,107.9,new postings,Nursing
+2026-09-04,US,104.97,total postings,Nursing
+2026-09-04,US,108.03,new postings,Nursing
+2026-09-05,US,105.12,total postings,Nursing
+2026-09-05,US,110.33,new postings,Nursing
+2026-09-06,US,105.33,total postings,Nursing
+2026-09-06,US,112.51,new postings,Nursing
+2026-09-07,US,105.88,total postings,Nursing
+2026-09-07,US,115.21,new postings,Nursing
+2026-09-08,US,106.07,total postings,Nursing
+2026-09-08,US,114.53,new postings,Nursing
+2026-09-09,US,106.05,total postings,Nursing
+2026-09-09,US,112.67,new postings,Nursing
+2026-09-10,US,106.09,total postings,Nursing
+2026-09-10,US,110.69,new postings,Nursing
+2026-09-11,US,106.44,total postings,Nursing
+2026-09-11,US,109.22,new postings,Nursing
+2026-09-12,US,106.74,total postings,Nursing
+2026-09-12,US,105.57,new postings,Nursing
+2026-09-13,US,107.04,total postings,Nursing
+2026-09-13,US,102.13,new postings,Nursing
+2026-09-14,US,107.19,total postings,Nursing
+2026-09-14,US,98.17,new postings,Nursing
+2026-09-15,US,107.72,total postings,Nursing
+2026-09-15,US,99.85,new postings,Nursing
+2026-09-16,US,108.35,total postings,Nursing
+2026-09-16,US,102.35,new postings,Nursing
+2026-09-17,US,108.95,total postings,Nursing
+2026-09-17,US,104.74,new postings,Nursing
+2026-09-18,US,109.27,total postings,Nursing
+2026-09-18,US,106.64,new postings,Nursing
+2026-09-19,US,109.66,total postings,Nursing
+2026-09-19,US,108.91,new postings,Nursing
+2026-09-20,US,110.02,total postings,Nursing
+2026-09-20,US,110.82,new postings,Nursing
+2026-09-21,US,110.23,total postings,Nursing
+2026-09-21,US,112.78,new postings,Nursing
+2026-09-22,US,110.2,total postings,Nursing
+2026-09-22,US,111.87,new postings,Nursing
+2026-09-23,US,110.2,total postings,Nursing
+2026-09-23,US,111.13,new postings,Nursing
+2026-09-24,US,110.01,total postings,Nursing
+2026-09-24,US,110.83,new postings,Nursing
+2026-09-25,US,109.83,total postings,Nursing
+2026-09-25,US,111.11,new postings,Nursing
+2026-09-26,US,109.64,total postings,Nursing
+2026-09-26,US,111.09,new postings,Nursing
+2026-09-27,US,109.48,total postings,Nursing
+2026-09-27,US,111.34,new postings,Nursing
+2026-09-28,US,109.33,total postings,Nursing
+2026-09-28,US,111.45,new postings,Nursing
+2026-09-29,US,109.57,total postings,Nursing
+2026-09-29,US,112.95,new postings,Nursing
+2026-09-30,US,109.77,total postings,Nursing
+2026-09-30,US,114.19,new postings,Nursing
+2026-10-01,US,110.05,total postings,Nursing
+2026-10-01,US,115.12,new postings,Nursing
+2026-10-02,US,110.41,total postings,Nursing
+2026-10-02,US,116.07,new postings,Nursing
+2026-10-03,US,110.76,total postings,Nursing
+2026-10-03,US,117.1,new postings,Nursing
+2026-10-04,US,111.14,total postings,Nursing
+2026-10-04,US,118.12,new postings,Nursing
+2026-10-05,US,111.55,total postings,Nursing
+2026-10-05,US,118.97,new postings,Nursing
+2026-10-06,US,111.72,total postings,Nursing
+2026-10-06,US,117.9,new postings,Nursing
+2026-10-07,US,111.84,total postings,Nursing
+2026-10-07,US,116.99,new postings,Nursing
+2026-10-08,US,112.01,total postings,Nursing
+2026-10-08,US,116.77,new postings,Nursing
+2026-10-09,US,112.07,total postings,Nursing
+2026-10-09,US,115.93,new postings,Nursing
+2026-10-10,US,112.09,total postings,Nursing
+2026-10-10,US,114.9,new postings,Nursing
+2026-10-11,US,112.08,total postings,Nursing
+2026-10-11,US,113.72,new postings,Nursing
+2026-10-12,US,112.02,total postings,Nursing
+2026-10-12,US,112.96,new postings,Nursing
+2026-10-13,US,112.0,total postings,Nursing
+2026-10-13,US,113.27,new postings,Nursing
+2026-10-14,US,112.1,total postings,Nursing
+2026-10-14,US,113.29,new postings,Nursing
+2026-10-15,US,111.75,total postings,Nursing
+2026-10-15,US,112.59,new postings,Nursing
+2026-10-16,US,111.36,total postings,Nursing
+2026-10-16,US,111.87,new postings,Nursing
+2026-10-17,US,111.07,total postings,Nursing
+2026-10-17,US,111.42,new postings,Nursing
+2026-10-18,US,110.81,total postings,Nursing
+2026-10-18,US,111.32,new postings,Nursing
+2026-10-19,US,110.6,total postings,Nursing
+2026-10-19,US,111.09,new postings,Nursing
+2026-10-20,US,110.35,total postings,Nursing
+2026-10-20,US,110.39,new postings,Nursing
+2026-10-21,US,110.11,total postings,Nursing
+2026-10-21,US,109.71,new postings,Nursing
+2026-10-22,US,110.35,total postings,Nursing
+2026-10-22,US,109.3,new postings,Nursing
+2026-10-23,US,110.61,total postings,Nursing
+2026-10-23,US,109.28,new postings,Nursing
+2026-10-24,US,110.79,total postings,Nursing
+2026-10-24,US,108.78,new postings,Nursing
+2026-10-25,US,110.93,total postings,Nursing
+2026-10-25,US,108.06,new postings,Nursing
+2026-10-26,US,110.97,total postings,Nursing
+2026-10-26,US,107.45,new postings,Nursing
+2026-10-27,US,111.06,total postings,Nursing
+2026-10-27,US,107.54,new postings,Nursing
+2026-10-28,US,111.13,total postings,Nursing
+2026-10-28,US,107.84,new postings,Nursing
+2026-10-29,US,111.12,total postings,Nursing
+2026-10-29,US,108.01,new postings,Nursing
+2026-10-30,US,111.13,total postings,Nursing
+2026-10-30,US,107.93,new postings,Nursing
+2026-10-31,US,111.12,total postings,Nursing
+2026-10-31,US,108.24,new postings,Nursing
+2026-11-01,US,111.04,total postings,Nursing
+2026-11-01,US,108.5,new postings,Nursing
+2026-11-02,US,111.01,total postings,Nursing
+2026-11-02,US,109.08,new postings,Nursing
+2026-11-03,US,111.04,total postings,Nursing
+2026-11-03,US,109.65,new postings,Nursing
+2026-11-04,US,111.02,total postings,Nursing
+2026-11-04,US,110.26,new postings,Nursing
+2026-11-05,US,111.07,total postings,Nursing
+2026-11-05,US,110.49,new postings,Nursing
+2026-11-06,US,111.1,total postings,Nursing
+2026-11-06,US,111.18,new postings,Nursing
+2026-11-07,US,111.18,total postings,Nursing
+2026-11-07,US,111.86,new postings,Nursing
+2026-11-08,US,111.35,total postings,Nursing
+2026-11-08,US,112.94,new postings,Nursing
+2026-11-09,US,111.74,total postings,Nursing
+2026-11-09,US,113.53,new postings,Nursing
+2026-11-10,US,111.82,total postings,Nursing
+2026-11-10,US,111.67,new postings,Nursing
+2026-11-11,US,111.9,total postings,Nursing
+2026-11-11,US,109.6,new postings,Nursing
+2026-11-12,US,111.92,total postings,Nursing
+2026-11-12,US,107.69,new postings,Nursing
+2026-11-13,US,111.94,total postings,Nursing
+2026-11-13,US,105.15,new postings,Nursing
+2025-06-01,US,64.08,total postings,Software Development
+2025-06-01,US,78.37,new postings,Software Development
+2025-06-02,US,64.18,total postings,Software Development
+2025-06-02,US,79.84,new postings,Software Development
+2025-06-03,US,64.36,total postings,Software Development
+2025-06-03,US,84.65,new postings,Software Development
+2025-06-04,US,64.65,total postings,Software Development
+2025-06-04,US,89.54,new postings,Software Development
+2025-06-05,US,64.91,total postings,Software Development
+2025-06-05,US,92.95,new postings,Software Development
+2025-06-06,US,65.07,total postings,Software Development
+2025-06-06,US,93.94,new postings,Software Development
+2025-06-07,US,65.27,total postings,Software Development
+2025-06-07,US,94.85,new postings,Software Development
+2025-06-08,US,65.39,total postings,Software Development
+2025-06-08,US,95.03,new postings,Software Development
+2025-06-09,US,65.45,total postings,Software Development
+2025-06-09,US,94.92,new postings,Software Development
+2025-06-10,US,65.47,total postings,Software Development
+2025-06-10,US,92.73,new postings,Software Development
+2025-06-11,US,65.54,total postings,Software Development
+2025-06-11,US,90.28,new postings,Software Development
+2025-06-12,US,65.51,total postings,Software Development
+2025-06-12,US,88.12,new postings,Software Development
+2025-06-13,US,65.5,total postings,Software Development
+2025-06-13,US,86.94,new postings,Software Development
+2025-06-14,US,65.32,total postings,Software Development
+2025-06-14,US,84.9,new postings,Software Development
+2025-06-15,US,65.35,total postings,Software Development
+2025-06-15,US,83.5,new postings,Software Development
+2025-06-16,US,65.4,total postings,Software Development
+2025-06-16,US,82.54,new postings,Software Development
+2025-06-17,US,65.39,total postings,Software Development
+2025-06-17,US,81.98,new postings,Software Development
+2025-06-18,US,65.45,total postings,Software Development
+2025-06-18,US,81.71,new postings,Software Development
+2025-06-19,US,65.52,total postings,Software Development
+2025-06-19,US,82.12,new postings,Software Development
+2025-06-20,US,65.6,total postings,Software Development
+2025-06-20,US,82.18,new postings,Software Development
+2025-06-21,US,65.79,total postings,Software Development
+2025-06-21,US,82.23,new postings,Software Development
+2025-06-22,US,65.79,total postings,Software Development
+2025-06-22,US,81.59,new postings,Software Development
+2025-06-23,US,65.83,total postings,Software Development
+2025-06-23,US,80.66,new postings,Software Development
+2025-06-24,US,65.9,total postings,Software Development
+2025-06-24,US,79.53,new postings,Software Development
+2025-06-25,US,65.84,total postings,Software Development
+2025-06-25,US,78.27,new postings,Software Development
+2025-06-26,US,65.74,total postings,Software Development
+2025-06-26,US,76.41,new postings,Software Development
+2025-06-27,US,65.7,total postings,Software Development
+2025-06-27,US,75.63,new postings,Software Development
+2025-06-28,US,65.66,total postings,Software Development
+2025-06-28,US,75.16,new postings,Software Development
+2025-06-29,US,65.64,total postings,Software Development
+2025-06-29,US,75.45,new postings,Software Development
+2025-06-30,US,65.53,total postings,Software Development
+2025-06-30,US,76.14,new postings,Software Development
+2025-07-01,US,65.35,total postings,Software Development
+2025-07-01,US,76.85,new postings,Software Development
+2025-07-02,US,65.16,total postings,Software Development
+2025-07-02,US,77.68,new postings,Software Development
+2025-07-03,US,65.01,total postings,Software Development
+2025-07-03,US,78.86,new postings,Software Development
+2025-07-04,US,64.84,total postings,Software Development
+2025-07-04,US,80.06,new postings,Software Development
+2025-07-05,US,64.73,total postings,Software Development
+2025-07-05,US,80.99,new postings,Software Development
+2025-07-06,US,64.56,total postings,Software Development
+2025-07-06,US,82.39,new postings,Software Development
+2025-07-07,US,64.5,total postings,Software Development
+2025-07-07,US,83.62,new postings,Software Development
+2025-07-08,US,64.53,total postings,Software Development
+2025-07-08,US,84.94,new postings,Software Development
+2025-07-09,US,64.59,total postings,Software Development
+2025-07-09,US,85.89,new postings,Software Development
+2025-07-10,US,64.73,total postings,Software Development
+2025-07-10,US,86.83,new postings,Software Development
+2025-07-11,US,64.88,total postings,Software Development
+2025-07-11,US,87.03,new postings,Software Development
+2025-07-12,US,64.96,total postings,Software Development
+2025-07-12,US,87.33,new postings,Software Development
+2025-07-13,US,65.1,total postings,Software Development
+2025-07-13,US,86.19,new postings,Software Development
+2025-07-14,US,65.16,total postings,Software Development
+2025-07-14,US,84.63,new postings,Software Development
+2025-07-15,US,65.29,total postings,Software Development
+2025-07-15,US,83.29,new postings,Software Development
+2025-07-16,US,65.45,total postings,Software Development
+2025-07-16,US,82.46,new postings,Software Development
+2025-07-17,US,65.58,total postings,Software Development
+2025-07-17,US,81.65,new postings,Software Development
+2025-07-18,US,65.67,total postings,Software Development
+2025-07-18,US,81.1,new postings,Software Development
+2025-07-19,US,65.67,total postings,Software Development
+2025-07-19,US,80.33,new postings,Software Development
+2025-07-20,US,65.84,total postings,Software Development
+2025-07-20,US,80.78,new postings,Software Development
+2025-07-21,US,65.99,total postings,Software Development
+2025-07-21,US,81.62,new postings,Software Development
+2025-07-22,US,66.13,total postings,Software Development
+2025-07-22,US,82.8,new postings,Software Development
+2025-07-23,US,66.16,total postings,Software Development
+2025-07-23,US,83.32,new postings,Software Development
+2025-07-24,US,66.19,total postings,Software Development
+2025-07-24,US,84.12,new postings,Software Development
+2025-07-25,US,66.14,total postings,Software Development
+2025-07-25,US,84.13,new postings,Software Development
+2025-07-26,US,66.18,total postings,Software Development
+2025-07-26,US,84.19,new postings,Software Development
+2025-07-27,US,66.1,total postings,Software Development
+2025-07-27,US,83.82,new postings,Software Development
+2025-07-28,US,66.11,total postings,Software Development
+2025-07-28,US,83.29,new postings,Software Development
+2025-07-29,US,66.08,total postings,Software Development
+2025-07-29,US,82.23,new postings,Software Development
+2025-07-30,US,66.07,total postings,Software Development
+2025-07-30,US,81.72,new postings,Software Development
+2025-07-31,US,66.01,total postings,Software Development
+2025-07-31,US,80.84,new postings,Software Development
+2025-08-01,US,66.19,total postings,Software Development
+2025-08-01,US,81.05,new postings,Software Development
+2025-08-02,US,66.25,total postings,Software Development
+2025-08-02,US,81.41,new postings,Software Development
+2025-08-03,US,66.26,total postings,Software Development
+2025-08-03,US,81.44,new postings,Software Development
+2025-08-04,US,66.21,total postings,Software Development
+2025-08-04,US,81.56,new postings,Software Development
+2025-08-05,US,66.18,total postings,Software Development
+2025-08-05,US,81.64,new postings,Software Development
+2025-08-06,US,66.18,total postings,Software Development
+2025-08-06,US,81.66,new postings,Software Development
+2025-08-07,US,66.17,total postings,Software Development
+2025-08-07,US,81.75,new postings,Software Development
+2025-08-08,US,66.01,total postings,Software Development
+2025-08-08,US,81.91,new postings,Software Development
+2025-08-09,US,65.96,total postings,Software Development
+2025-08-09,US,81.86,new postings,Software Development
+2025-08-10,US,66.03,total postings,Software Development
+2025-08-10,US,81.98,new postings,Software Development
+2025-08-11,US,66.11,total postings,Software Development
+2025-08-11,US,82.24,new postings,Software Development
+2025-08-12,US,65.99,total postings,Software Development
+2025-08-12,US,82.21,new postings,Software Development
+2025-08-13,US,65.98,total postings,Software Development
+2025-08-13,US,83.1,new postings,Software Development
+2025-08-14,US,65.98,total postings,Software Development
+2025-08-14,US,84.02,new postings,Software Development
+2025-08-15,US,66.04,total postings,Software Development
+2025-08-15,US,84.36,new postings,Software Development
+2025-08-16,US,66.16,total postings,Software Development
+2025-08-16,US,85.22,new postings,Software Development
+2025-08-17,US,66.16,total postings,Software Development
+2025-08-17,US,86.28,new postings,Software Development
+2025-08-18,US,66.23,total postings,Software Development
+2025-08-18,US,87.18,new postings,Software Development
+2025-08-19,US,66.41,total postings,Software Development
+2025-08-19,US,88.4,new postings,Software Development
+2025-08-20,US,66.49,total postings,Software Development
+2025-08-20,US,87.91,new postings,Software Development
+2025-08-21,US,66.56,total postings,Software Development
+2025-08-21,US,87.15,new postings,Software Development
+2025-08-22,US,66.54,total postings,Software Development
+2025-08-22,US,86.14,new postings,Software Development
+2025-08-23,US,66.44,total postings,Software Development
+2025-08-23,US,84.72,new postings,Software Development
+2025-08-24,US,66.4,total postings,Software Development
+2025-08-24,US,83.4,new postings,Software Development
+2025-08-25,US,66.23,total postings,Software Development
+2025-08-25,US,82.1,new postings,Software Development
+2025-08-26,US,66.14,total postings,Software Development
+2025-08-26,US,80.35,new postings,Software Development
+2025-08-27,US,66.07,total postings,Software Development
+2025-08-27,US,79.38,new postings,Software Development
+2025-08-28,US,66.03,total postings,Software Development
+2025-08-28,US,78.6,new postings,Software Development
+2025-08-29,US,65.69,total postings,Software Development
+2025-08-29,US,77.57,new postings,Software Development
+2025-08-30,US,65.48,total postings,Software Development
+2025-08-30,US,77.12,new postings,Software Development
+2025-08-31,US,65.21,total postings,Software Development
+2025-08-31,US,76.77,new postings,Software Development
+2025-09-01,US,65.02,total postings,Software Development
+2025-09-01,US,76.43,new postings,Software Development
+2025-09-02,US,64.77,total postings,Software Development
+2025-09-02,US,75.0,new postings,Software Development
+2025-09-03,US,64.52,total postings,Software Development
+2025-09-03,US,74.26,new postings,Software Development
+2025-09-04,US,64.41,total postings,Software Development
+2025-09-04,US,75.27,new postings,Software Development
+2025-09-05,US,64.57,total postings,Software Development
+2025-09-05,US,76.53,new postings,Software Development
+2025-09-06,US,64.71,total postings,Software Development
+2025-09-06,US,78.11,new postings,Software Development
+2025-09-07,US,64.88,total postings,Software Development
+2025-09-07,US,79.59,new postings,Software Development
+2025-09-08,US,65.05,total postings,Software Development
+2025-09-08,US,81.22,new postings,Software Development
+2025-09-09,US,65.22,total postings,Software Development
+2025-09-09,US,85.42,new postings,Software Development
+2025-09-10,US,65.41,total postings,Software Development
+2025-09-10,US,88.8,new postings,Software Development
+2025-09-11,US,65.42,total postings,Software Development
+2025-09-11,US,90.01,new postings,Software Development
+2025-09-12,US,65.49,total postings,Software Development
+2025-09-12,US,90.98,new postings,Software Development
+2025-09-13,US,65.43,total postings,Software Development
+2025-09-13,US,90.21,new postings,Software Development
+2025-09-14,US,65.28,total postings,Software Development
+2025-09-14,US,89.23,new postings,Software Development
+2025-09-15,US,65.13,total postings,Software Development
+2025-09-15,US,88.24,new postings,Software Development
+2025-09-16,US,65.03,total postings,Software Development
+2025-09-16,US,85.69,new postings,Software Development
+2025-09-17,US,64.94,total postings,Software Development
+2025-09-17,US,82.97,new postings,Software Development
+2025-09-18,US,64.85,total postings,Software Development
+2025-09-18,US,80.65,new postings,Software Development
+2025-09-19,US,64.7,total postings,Software Development
+2025-09-19,US,78.6,new postings,Software Development
+2025-09-20,US,64.69,total postings,Software Development
+2025-09-20,US,77.61,new postings,Software Development
+2025-09-21,US,64.65,total postings,Software Development
+2025-09-21,US,76.57,new postings,Software Development
+2025-09-22,US,64.57,total postings,Software Development
+2025-09-22,US,75.23,new postings,Software Development
+2025-09-23,US,64.44,total postings,Software Development
+2025-09-23,US,74.22,new postings,Software Development
+2025-09-24,US,64.32,total postings,Software Development
+2025-09-24,US,73.09,new postings,Software Development
+2025-09-25,US,64.22,total postings,Software Development
+2025-09-25,US,72.46,new postings,Software Development
+2025-09-26,US,64.15,total postings,Software Development
+2025-09-26,US,72.41,new postings,Software Development
+2025-09-27,US,64.07,total postings,Software Development
+2025-09-27,US,72.85,new postings,Software Development
+2025-09-28,US,64.09,total postings,Software Development
+2025-09-28,US,72.99,new postings,Software Development
+2025-09-29,US,64.14,total postings,Software Development
+2025-09-29,US,73.3,new postings,Software Development
+2025-09-30,US,64.27,total postings,Software Development
+2025-09-30,US,73.96,new postings,Software Development
+2025-10-01,US,64.28,total postings,Software Development
+2025-10-01,US,74.99,new postings,Software Development
+2025-10-02,US,64.28,total postings,Software Development
+2025-10-02,US,75.42,new postings,Software Development
+2025-10-03,US,64.33,total postings,Software Development
+2025-10-03,US,75.38,new postings,Software Development
+2025-10-04,US,64.37,total postings,Software Development
+2025-10-04,US,74.93,new postings,Software Development
+2025-10-05,US,64.34,total postings,Software Development
+2025-10-05,US,74.7,new postings,Software Development
+2025-10-06,US,64.35,total postings,Software Development
+2025-10-06,US,74.58,new postings,Software Development
+2025-10-07,US,64.29,total postings,Software Development
+2025-10-07,US,74.29,new postings,Software Development
+2025-10-08,US,64.27,total postings,Software Development
+2025-10-08,US,74.42,new postings,Software Development
+2025-10-09,US,64.28,total postings,Software Development
+2025-10-09,US,75.13,new postings,Software Development
+2025-10-10,US,64.35,total postings,Software Development
+2025-10-10,US,76.17,new postings,Software Development
+2025-10-11,US,64.39,total postings,Software Development
+2025-10-11,US,77.27,new postings,Software Development
+2025-10-12,US,64.47,total postings,Software Development
+2025-10-12,US,78.63,new postings,Software Development
+2025-10-13,US,64.54,total postings,Software Development
+2025-10-13,US,80.02,new postings,Software Development
+2025-10-14,US,64.69,total postings,Software Development
+2025-10-14,US,81.06,new postings,Software Development
+2025-10-15,US,64.91,total postings,Software Development
+2025-10-15,US,81.57,new postings,Software Development
+2025-10-16,US,65.03,total postings,Software Development
+2025-10-16,US,81.26,new postings,Software Development
+2025-10-17,US,65.13,total postings,Software Development
+2025-10-17,US,81.33,new postings,Software Development
+2025-10-18,US,65.1,total postings,Software Development
+2025-10-18,US,80.69,new postings,Software Development
+2025-10-19,US,65.23,total postings,Software Development
+2025-10-19,US,80.11,new postings,Software Development
+2025-10-20,US,65.33,total postings,Software Development
+2025-10-20,US,79.61,new postings,Software Development
+2025-10-21,US,65.32,total postings,Software Development
+2025-10-21,US,79.35,new postings,Software Development
+2025-10-22,US,65.25,total postings,Software Development
+2025-10-22,US,79.22,new postings,Software Development
+2025-10-23,US,65.28,total postings,Software Development
+2025-10-23,US,79.14,new postings,Software Development
+2025-10-24,US,65.32,total postings,Software Development
+2025-10-24,US,78.86,new postings,Software Development
+2025-10-25,US,65.45,total postings,Software Development
+2025-10-25,US,79.35,new postings,Software Development
+2025-10-26,US,65.45,total postings,Software Development
+2025-10-26,US,79.64,new postings,Software Development
+2025-10-27,US,65.47,total postings,Software Development
+2025-10-27,US,79.74,new postings,Software Development
+2025-10-28,US,65.6,total postings,Software Development
+2025-10-28,US,80.08,new postings,Software Development
+2025-10-29,US,65.75,total postings,Software Development
+2025-10-29,US,80.74,new postings,Software Development
+2025-10-30,US,65.91,total postings,Software Development
+2025-10-30,US,82.1,new postings,Software Development
+2025-10-31,US,65.88,total postings,Software Development
+2025-10-31,US,82.59,new postings,Software Development
+2025-11-01,US,65.78,total postings,Software Development
+2025-11-01,US,81.32,new postings,Software Development
+2025-11-02,US,65.83,total postings,Software Development
+2025-11-02,US,81.31,new postings,Software Development
+2025-11-03,US,65.89,total postings,Software Development
+2025-11-03,US,81.29,new postings,Software Development
+2025-11-04,US,65.86,total postings,Software Development
+2025-11-04,US,80.58,new postings,Software Development
+2025-11-05,US,65.87,total postings,Software Development
+2025-11-05,US,80.07,new postings,Software Development
+2025-11-06,US,65.88,total postings,Software Development
+2025-11-06,US,79.55,new postings,Software Development
+2025-11-07,US,66.03,total postings,Software Development
+2025-11-07,US,79.57,new postings,Software Development
+2025-11-08,US,66.3,total postings,Software Development
+2025-11-08,US,81.37,new postings,Software Development
+2025-11-09,US,66.31,total postings,Software Development
+2025-11-09,US,81.29,new postings,Software Development
+2025-11-10,US,66.27,total postings,Software Development
+2025-11-10,US,82.18,new postings,Software Development
+2025-11-11,US,66.31,total postings,Software Development
+2025-11-11,US,83.72,new postings,Software Development
+2025-11-12,US,66.29,total postings,Software Development
+2025-11-12,US,83.99,new postings,Software Development
+2025-11-13,US,66.22,total postings,Software Development
+2025-11-13,US,83.86,new postings,Software Development
+2025-11-14,US,66.1,total postings,Software Development
+2025-11-14,US,83.47,new postings,Software Development
+2025-11-15,US,66.15,total postings,Software Development
+2025-11-15,US,83.24,new postings,Software Development
+2025-11-16,US,66.23,total postings,Software Development
+2025-11-16,US,83.68,new postings,Software Development
+2025-11-17,US,66.26,total postings,Software Development
+2025-11-17,US,81.05,new postings,Software Development
+2025-11-18,US,66.29,total postings,Software Development
+2025-11-18,US,78.51,new postings,Software Development
+2025-11-19,US,66.26,total postings,Software Development
+2025-11-19,US,77.06,new postings,Software Development
+2025-11-20,US,66.3,total postings,Software Development
+2025-11-20,US,75.64,new postings,Software Development
+2025-11-21,US,66.33,total postings,Software Development
+2025-11-21,US,74.57,new postings,Software Development
+2025-11-22,US,66.34,total postings,Software Development
+2025-11-22,US,73.99,new postings,Software Development
+2025-11-23,US,66.34,total postings,Software Development
+2025-11-23,US,73.36,new postings,Software Development
+2025-11-24,US,66.35,total postings,Software Development
+2025-11-24,US,74.92,new postings,Software Development
+2025-11-25,US,66.33,total postings,Software Development
+2025-11-25,US,75.75,new postings,Software Development
+2025-11-26,US,66.43,total postings,Software Development
+2025-11-26,US,77.24,new postings,Software Development
+2025-11-27,US,66.5,total postings,Software Development
+2025-11-27,US,80.4,new postings,Software Development
+2025-11-28,US,66.58,total postings,Software Development
+2025-11-28,US,82.57,new postings,Software Development
+2025-11-29,US,66.56,total postings,Software Development
+2025-11-29,US,82.73,new postings,Software Development
+2025-11-30,US,66.6,total postings,Software Development
+2025-11-30,US,83.3,new postings,Software Development
+2025-12-01,US,66.64,total postings,Software Development
+2025-12-01,US,82.02,new postings,Software Development
+2025-12-02,US,66.65,total postings,Software Development
+2025-12-02,US,80.73,new postings,Software Development
+2025-12-03,US,66.56,total postings,Software Development
+2025-12-03,US,76.68,new postings,Software Development
+2025-12-04,US,66.52,total postings,Software Development
+2025-12-04,US,71.82,new postings,Software Development
+2025-12-05,US,66.49,total postings,Software Development
+2025-12-05,US,69.35,new postings,Software Development
+2025-12-06,US,66.48,total postings,Software Development
+2025-12-06,US,69.63,new postings,Software Development
+2025-12-07,US,66.51,total postings,Software Development
+2025-12-07,US,70.01,new postings,Software Development
+2025-12-08,US,66.48,total postings,Software Development
+2025-12-08,US,72.05,new postings,Software Development
+2025-12-09,US,66.49,total postings,Software Development
+2025-12-09,US,74.63,new postings,Software Development
+2025-12-10,US,66.58,total postings,Software Development
+2025-12-10,US,79.27,new postings,Software Development
+2025-12-11,US,66.62,total postings,Software Development
+2025-12-11,US,83.11,new postings,Software Development
+2025-12-12,US,66.7,total postings,Software Development
+2025-12-12,US,85.66,new postings,Software Development
+2025-12-13,US,66.82,total postings,Software Development
+2025-12-13,US,87.51,new postings,Software Development
+2025-12-14,US,66.91,total postings,Software Development
+2025-12-14,US,87.45,new postings,Software Development
+2025-12-15,US,66.99,total postings,Software Development
+2025-12-15,US,86.85,new postings,Software Development
+2025-12-16,US,67.05,total postings,Software Development
+2025-12-16,US,85.93,new postings,Software Development
+2025-12-17,US,67.06,total postings,Software Development
+2025-12-17,US,84.33,new postings,Software Development
+2025-12-18,US,67.13,total postings,Software Development
+2025-12-18,US,82.82,new postings,Software Development
+2025-12-19,US,67.17,total postings,Software Development
+2025-12-19,US,81.21,new postings,Software Development
+2025-12-20,US,67.15,total postings,Software Development
+2025-12-20,US,79.29,new postings,Software Development
+2025-12-21,US,67.06,total postings,Software Development
+2025-12-21,US,78.64,new postings,Software Development
+2025-12-22,US,67.15,total postings,Software Development
+2025-12-22,US,78.63,new postings,Software Development
+2025-12-23,US,67.21,total postings,Software Development
+2025-12-23,US,79.3,new postings,Software Development
+2025-12-24,US,67.33,total postings,Software Development
+2025-12-24,US,80.69,new postings,Software Development
+2025-12-25,US,67.36,total postings,Software Development
+2025-12-25,US,81.8,new postings,Software Development
+2025-12-26,US,67.35,total postings,Software Development
+2025-12-26,US,82.4,new postings,Software Development
+2025-12-27,US,67.31,total postings,Software Development
+2025-12-27,US,82.44,new postings,Software Development
+2025-12-28,US,67.33,total postings,Software Development
+2025-12-28,US,83.03,new postings,Software Development
+2025-12-29,US,67.27,total postings,Software Development
+2025-12-29,US,82.68,new postings,Software Development
+2025-12-30,US,67.3,total postings,Software Development
+2025-12-30,US,81.82,new postings,Software Development
+2025-12-31,US,67.29,total postings,Software Development
+2025-12-31,US,80.37,new postings,Software Development
+2026-01-01,US,67.21,total postings,Software Development
+2026-01-01,US,77.97,new postings,Software Development
+2026-01-02,US,67.19,total postings,Software Development
+2026-01-02,US,75.0,new postings,Software Development
+2026-01-03,US,67.08,total postings,Software Development
+2026-01-03,US,71.42,new postings,Software Development
+2026-01-04,US,67.0,total postings,Software Development
+2026-01-04,US,65.95,new postings,Software Development
+2026-01-05,US,66.95,total postings,Software Development
+2026-01-05,US,60.56,new postings,Software Development
+2026-01-06,US,66.92,total postings,Software Development
+2026-01-06,US,57.84,new postings,Software Development
+2026-01-07,US,66.96,total postings,Software Development
+2026-01-07,US,57.7,new postings,Software Development
+2026-01-08,US,67.06,total postings,Software Development
+2026-01-08,US,60.25,new postings,Software Development
+2026-01-09,US,67.13,total postings,Software Development
+2026-01-09,US,63.67,new postings,Software Development
+2026-01-10,US,67.29,total postings,Software Development
+2026-01-10,US,68.41,new postings,Software Development
+2026-01-11,US,67.52,total postings,Software Development
+2026-01-11,US,74.6,new postings,Software Development
+2026-01-12,US,67.63,total postings,Software Development
+2026-01-12,US,81.11,new postings,Software Development
+2026-01-13,US,67.75,total postings,Software Development
+2026-01-13,US,85.58,new postings,Software Development
+2026-01-14,US,67.8,total postings,Software Development
+2026-01-14,US,86.45,new postings,Software Development
+2026-01-15,US,67.96,total postings,Software Development
+2026-01-15,US,85.59,new postings,Software Development
+2026-01-16,US,68.17,total postings,Software Development
+2026-01-16,US,85.41,new postings,Software Development
+2026-01-17,US,68.39,total postings,Software Development
+2026-01-17,US,84.97,new postings,Software Development
+2026-01-18,US,68.51,total postings,Software Development
+2026-01-18,US,84.24,new postings,Software Development
+2026-01-19,US,68.68,total postings,Software Development
+2026-01-19,US,83.97,new postings,Software Development
+2026-01-20,US,68.72,total postings,Software Development
+2026-01-20,US,81.68,new postings,Software Development
+2026-01-21,US,68.81,total postings,Software Development
+2026-01-21,US,80.94,new postings,Software Development
+2026-01-22,US,68.84,total postings,Software Development
+2026-01-22,US,80.5,new postings,Software Development
+2026-01-23,US,68.9,total postings,Software Development
+2026-01-23,US,79.17,new postings,Software Development
+2026-01-24,US,68.94,total postings,Software Development
+2026-01-24,US,77.51,new postings,Software Development
+2026-01-25,US,69.05,total postings,Software Development
+2026-01-25,US,76.46,new postings,Software Development
+2026-01-26,US,69.1,total postings,Software Development
+2026-01-26,US,75.01,new postings,Software Development
+2026-01-27,US,69.2,total postings,Software Development
+2026-01-27,US,75.68,new postings,Software Development
+2026-01-28,US,69.28,total postings,Software Development
+2026-01-28,US,76.44,new postings,Software Development
+2026-01-29,US,69.3,total postings,Software Development
+2026-01-29,US,76.28,new postings,Software Development
+2026-01-30,US,69.3,total postings,Software Development
+2026-01-30,US,77.44,new postings,Software Development
+2026-01-31,US,69.38,total postings,Software Development
+2026-01-31,US,78.78,new postings,Software Development
+2026-02-01,US,69.42,total postings,Software Development
+2026-02-01,US,79.91,new postings,Software Development
+2026-02-02,US,69.55,total postings,Software Development
+2026-02-02,US,81.29,new postings,Software Development
+2026-02-03,US,69.66,total postings,Software Development
+2026-02-03,US,82.33,new postings,Software Development
+2026-02-04,US,69.73,total postings,Software Development
+2026-02-04,US,83.08,new postings,Software Development
+2026-02-05,US,69.72,total postings,Software Development
+2026-02-05,US,84.04,new postings,Software Development
+2026-02-06,US,69.9,total postings,Software Development
+2026-02-06,US,83.76,new postings,Software Development
+2026-02-07,US,69.87,total postings,Software Development
+2026-02-07,US,84.35,new postings,Software Development
+2026-02-08,US,69.9,total postings,Software Development
+2026-02-08,US,85.14,new postings,Software Development
+2026-02-09,US,69.88,total postings,Software Development
+2026-02-09,US,85.7,new postings,Software Development
+2026-02-10,US,69.91,total postings,Software Development
+2026-02-10,US,86.14,new postings,Software Development
+2026-02-11,US,69.89,total postings,Software Development
+2026-02-11,US,86.31,new postings,Software Development
+2026-02-12,US,70.2,total postings,Software Development
+2026-02-12,US,87.75,new postings,Software Development
+2026-02-13,US,70.26,total postings,Software Development
+2026-02-13,US,89.23,new postings,Software Development
+2026-02-14,US,70.32,total postings,Software Development
+2026-02-14,US,87.9,new postings,Software Development
+2026-02-15,US,70.39,total postings,Software Development
+2026-02-15,US,86.48,new postings,Software Development
+2026-02-16,US,70.44,total postings,Software Development
+2026-02-16,US,85.55,new postings,Software Development
+2026-02-17,US,70.43,total postings,Software Development
+2026-02-17,US,84.46,new postings,Software Development
+2026-02-18,US,70.54,total postings,Software Development
+2026-02-18,US,83.6,new postings,Software Development
+2026-02-19,US,70.46,total postings,Software Development
+2026-02-19,US,82.51,new postings,Software Development
+2026-02-20,US,70.5,total postings,Software Development
+2026-02-20,US,81.62,new postings,Software Development
+2026-02-21,US,70.67,total postings,Software Development
+2026-02-21,US,82.72,new postings,Software Development
+2026-02-22,US,70.8,total postings,Software Development
+2026-02-22,US,83.84,new postings,Software Development
+2026-02-23,US,70.85,total postings,Software Development
+2026-02-23,US,84.01,new postings,Software Development
+2026-02-24,US,70.88,total postings,Software Development
+2026-02-24,US,84.14,new postings,Software Development
+2026-02-25,US,70.9,total postings,Software Development
+2026-02-25,US,84.18,new postings,Software Development
+2026-02-26,US,70.98,total postings,Software Development
+2026-02-26,US,84.02,new postings,Software Development
+2026-02-27,US,70.96,total postings,Software Development
+2026-02-27,US,83.14,new postings,Software Development
+2026-02-28,US,70.85,total postings,Software Development
+2026-02-28,US,82.06,new postings,Software Development
+2026-03-01,US,70.7,total postings,Software Development
+2026-03-01,US,80.58,new postings,Software Development
+2026-03-02,US,70.69,total postings,Software Development
+2026-03-02,US,79.68,new postings,Software Development
+2026-03-03,US,70.63,total postings,Software Development
+2026-03-03,US,79.22,new postings,Software Development
+2026-03-04,US,70.62,total postings,Software Development
+2026-03-04,US,79.15,new postings,Software Development
+2026-03-05,US,70.55,total postings,Software Development
+2026-03-05,US,79.22,new postings,Software Development
+2026-03-06,US,70.57,total postings,Software Development
+2026-03-06,US,80.24,new postings,Software Development
+2026-03-07,US,70.67,total postings,Software Development
+2026-03-07,US,80.83,new postings,Software Development
+2026-03-08,US,70.78,total postings,Software Development
+2026-03-08,US,81.67,new postings,Software Development
+2026-03-09,US,71.03,total postings,Software Development
+2026-03-09,US,83.05,new postings,Software Development
+2026-03-10,US,71.38,total postings,Software Development
+2026-03-10,US,85.59,new postings,Software Development
+2026-03-11,US,71.48,total postings,Software Development
+2026-03-11,US,87.46,new postings,Software Development
+2026-03-12,US,71.47,total postings,Software Development
+2026-03-12,US,88.72,new postings,Software Development
+2026-03-13,US,71.43,total postings,Software Development
+2026-03-13,US,89.51,new postings,Software Development
+2026-03-14,US,71.44,total postings,Software Development
+2026-03-14,US,91.01,new postings,Software Development
+2026-03-15,US,71.39,total postings,Software Development
+2026-03-15,US,92.5,new postings,Software Development
+2026-03-16,US,71.34,total postings,Software Development
+2026-03-16,US,93.87,new postings,Software Development
+2026-03-17,US,70.95,total postings,Software Development
+2026-03-17,US,91.68,new postings,Software Development
+2026-03-18,US,70.93,total postings,Software Development
+2026-03-18,US,90.23,new postings,Software Development
+2026-03-19,US,71.15,total postings,Software Development
+2026-03-19,US,89.61,new postings,Software Development
+2026-03-20,US,71.43,total postings,Software Development
+2026-03-20,US,89.24,new postings,Software Development
+2026-03-21,US,71.67,total postings,Software Development
+2026-03-21,US,88.25,new postings,Software Development
+2026-03-22,US,71.95,total postings,Software Development
+2026-03-22,US,87.07,new postings,Software Development
+2026-03-23,US,72.14,total postings,Software Development
+2026-03-23,US,85.62,new postings,Software Development
+2026-03-24,US,72.41,total postings,Software Development
+2026-03-24,US,86.21,new postings,Software Development
+2026-03-25,US,72.67,total postings,Software Development
+2026-03-25,US,86.76,new postings,Software Development
+2026-03-26,US,72.83,total postings,Software Development
+2026-03-26,US,85.91,new postings,Software Development
+2026-03-27,US,72.75,total postings,Software Development
+2026-03-27,US,85.0,new postings,Software Development
+2026-03-28,US,72.75,total postings,Software Development
+2026-03-28,US,84.26,new postings,Software Development
+2026-03-29,US,72.74,total postings,Software Development
+2026-03-29,US,83.65,new postings,Software Development
+2026-03-30,US,72.78,total postings,Software Development
+2026-03-30,US,83.43,new postings,Software Development
+2026-03-31,US,72.87,total postings,Software Development
+2026-03-31,US,82.95,new postings,Software Development
+2026-04-01,US,72.76,total postings,Software Development
+2026-04-01,US,81.92,new postings,Software Development
+2026-04-02,US,72.52,total postings,Software Development
+2026-04-02,US,82.25,new postings,Software Development
+2026-04-03,US,72.48,total postings,Software Development
+2026-04-03,US,82.84,new postings,Software Development
+2026-04-04,US,72.32,total postings,Software Development
+2026-04-04,US,82.81,new postings,Software Development
+2026-04-05,US,72.18,total postings,Software Development
+2026-04-05,US,82.75,new postings,Software Development
+2026-04-06,US,71.95,total postings,Software Development
+2026-04-06,US,82.36,new postings,Software Development
+2026-04-07,US,71.9,total postings,Software Development
+2026-04-07,US,81.76,new postings,Software Development
+2026-04-08,US,71.85,total postings,Software Development
+2026-04-08,US,81.75,new postings,Software Development
+2026-04-09,US,71.96,total postings,Software Development
+2026-04-09,US,81.08,new postings,Software Development
+2026-04-10,US,72.18,total postings,Software Development
+2026-04-10,US,82.09,new postings,Software Development
+2026-04-11,US,72.39,total postings,Software Development
+2026-04-11,US,84.25,new postings,Software Development
+2026-04-12,US,72.61,total postings,Software Development
+2026-04-12,US,86.72,new postings,Software Development
+2026-04-13,US,72.69,total postings,Software Development
+2026-04-13,US,88.8,new postings,Software Development
+2026-04-14,US,72.81,total postings,Software Development
+2026-04-14,US,91.75,new postings,Software Development
+2026-04-15,US,73.06,total postings,Software Development
+2026-04-15,US,94.16,new postings,Software Development
+2026-04-16,US,73.18,total postings,Software Development
+2026-04-16,US,96.35,new postings,Software Development
+2026-04-17,US,73.12,total postings,Software Development
+2026-04-17,US,95.06,new postings,Software Development
+2026-04-18,US,73.16,total postings,Software Development
+2026-04-18,US,93.39,new postings,Software Development
+2026-04-19,US,73.19,total postings,Software Development
+2026-04-19,US,91.17,new postings,Software Development
+2026-04-20,US,73.35,total postings,Software Development
+2026-04-20,US,89.55,new postings,Software Development
+2026-04-21,US,73.65,total postings,Software Development
+2026-04-21,US,87.55,new postings,Software Development
+2026-04-22,US,73.97,total postings,Software Development
+2026-04-22,US,85.58,new postings,Software Development
+2026-04-23,US,73.91,total postings,Software Development
+2026-04-23,US,84.17,new postings,Software Development
+2026-04-24,US,73.7,total postings,Software Development
+2026-04-24,US,84.83,new postings,Software Development
+2026-04-25,US,73.36,total postings,Software Development
+2026-04-25,US,84.85,new postings,Software Development
+2026-04-26,US,73.19,total postings,Software Development
+2026-04-26,US,85.14,new postings,Software Development
+2026-04-27,US,73.05,total postings,Software Development
+2026-04-27,US,85.41,new postings,Software Development
+2026-04-28,US,72.76,total postings,Software Development
+2026-04-28,US,85.43,new postings,Software Development
+2026-04-29,US,72.38,total postings,Software Development
+2026-04-29,US,86.81,new postings,Software Development
+2026-04-30,US,72.58,total postings,Software Development
+2026-04-30,US,88.08,new postings,Software Development
+2026-05-01,US,72.94,total postings,Software Development
+2026-05-01,US,88.61,new postings,Software Development
+2026-05-02,US,73.32,total postings,Software Development
+2026-05-02,US,90.08,new postings,Software Development
+2026-05-03,US,73.59,total postings,Software Development
+2026-05-03,US,91.35,new postings,Software Development
+2026-05-04,US,73.85,total postings,Software Development
+2026-05-04,US,91.83,new postings,Software Development
+2026-05-05,US,74.22,total postings,Software Development
+2026-05-05,US,93.15,new postings,Software Development
+2026-05-06,US,74.41,total postings,Software Development
+2026-05-06,US,93.5,new postings,Software Development
+2026-05-07,US,74.58,total postings,Software Development
+2026-05-07,US,93.49,new postings,Software Development
+2026-05-08,US,74.64,total postings,Software Development
+2026-05-08,US,93.45,new postings,Software Development
+2026-05-09,US,74.83,total postings,Software Development
+2026-05-09,US,92.64,new postings,Software Development
+2026-05-10,US,74.75,total postings,Software Development
+2026-05-10,US,91.62,new postings,Software Development
+2026-05-11,US,74.92,total postings,Software Development
+2026-05-11,US,93.27,new postings,Software Development
+2026-05-12,US,74.78,total postings,Software Development
+2026-05-12,US,93.42,new postings,Software Development
+2026-05-13,US,74.62,total postings,Software Development
+2026-05-13,US,93.07,new postings,Software Development
+2026-05-14,US,74.3,total postings,Software Development
+2026-05-14,US,92.74,new postings,Software Development
+2026-05-15,US,74.04,total postings,Software Development
+2026-05-15,US,92.48,new postings,Software Development
+2026-05-16,US,73.73,total postings,Software Development
+2026-05-16,US,92.61,new postings,Software Development
+2026-05-17,US,73.75,total postings,Software Development
+2026-05-17,US,93.45,new postings,Software Development
+2026-05-18,US,73.58,total postings,Software Development
+2026-05-18,US,90.42,new postings,Software Development
+2026-05-19,US,73.86,total postings,Software Development
+2026-05-19,US,89.11,new postings,Software Development
+2026-05-20,US,74.09,total postings,Software Development
+2026-05-20,US,88.89,new postings,Software Development
+2026-05-21,US,74.22,total postings,Software Development
+2026-05-21,US,88.55,new postings,Software Development
+2026-05-22,US,74.42,total postings,Software Development
+2026-05-22,US,88.45,new postings,Software Development
+2026-05-23,US,74.57,total postings,Software Development
+2026-05-23,US,89.1,new postings,Software Development
+2026-05-24,US,74.7,total postings,Software Development
+2026-05-24,US,89.42,new postings,Software Development
+2026-05-25,US,74.68,total postings,Software Development
+2026-05-25,US,91.67,new postings,Software Development
+2026-05-26,US,74.28,total postings,Software Development
+2026-05-26,US,91.86,new postings,Software Development
+2026-05-27,US,73.93,total postings,Software Development
+2026-05-27,US,89.18,new postings,Software Development
+2026-05-28,US,73.83,total postings,Software Development
+2026-05-28,US,88.77,new postings,Software Development
+2026-05-29,US,73.63,total postings,Software Development
+2026-05-29,US,88.9,new postings,Software Development
+2026-05-30,US,73.62,total postings,Software Development
+2026-05-30,US,88.85,new postings,Software Development
+2026-05-31,US,73.52,total postings,Software Development
+2026-05-31,US,89.53,new postings,Software Development
+2026-06-01,US,73.41,total postings,Software Development
+2026-06-01,US,90.66,new postings,Software Development
+2026-06-02,US,73.32,total postings,Software Development
+2026-06-02,US,94.32,new postings,Software Development
+2026-06-03,US,73.47,total postings,Software Development
+2026-06-03,US,100.74,new postings,Software Development
+2026-06-04,US,73.46,total postings,Software Development
+2026-06-04,US,103.18,new postings,Software Development
+2026-06-05,US,73.49,total postings,Software Development
+2026-06-05,US,103.99,new postings,Software Development
+2026-06-06,US,73.49,total postings,Software Development
+2026-06-06,US,103.39,new postings,Software Development
+2026-06-07,US,73.46,total postings,Software Development
+2026-06-07,US,101.44,new postings,Software Development
+2026-06-08,US,73.39,total postings,Software Development
+2026-06-08,US,98.46,new postings,Software Development
+2026-06-09,US,73.38,total postings,Software Development
+2026-06-09,US,94.09,new postings,Software Development
+2026-06-10,US,73.19,total postings,Software Development
+2026-06-10,US,89.0,new postings,Software Development
+2026-06-11,US,73.01,total postings,Software Development
+2026-06-11,US,85.76,new postings,Software Development
+2026-06-12,US,72.88,total postings,Software Development
+2026-06-12,US,83.72,new postings,Software Development
+2026-06-13,US,72.69,total postings,Software Development
+2026-06-13,US,82.52,new postings,Software Development
+2026-06-14,US,72.53,total postings,Software Development
+2026-06-14,US,82.18,new postings,Software Development
+2026-06-15,US,72.48,total postings,Software Development
+2026-06-15,US,82.57,new postings,Software Development
+2026-06-16,US,72.3,total postings,Software Development
+2026-06-16,US,82.33,new postings,Software Development
+2026-06-17,US,72.31,total postings,Software Development
+2026-06-17,US,82.51,new postings,Software Development
+2026-06-18,US,72.46,total postings,Software Development
+2026-06-18,US,83.07,new postings,Software Development
+2026-06-19,US,72.66,total postings,Software Development
+2026-06-19,US,84.15,new postings,Software Development
+2026-06-20,US,72.85,total postings,Software Development
+2026-06-20,US,84.95,new postings,Software Development
+2026-06-21,US,73.08,total postings,Software Development
+2026-06-21,US,85.68,new postings,Software Development
+2026-06-22,US,73.22,total postings,Software Development
+2026-06-22,US,85.43,new postings,Software Development
+2026-06-23,US,73.45,total postings,Software Development
+2026-06-23,US,85.78,new postings,Software Development
+2026-06-24,US,73.55,total postings,Software Development
+2026-06-24,US,85.33,new postings,Software Development
+2026-06-25,US,73.59,total postings,Software Development
+2026-06-25,US,85.21,new postings,Software Development
+2026-06-26,US,73.49,total postings,Software Development
+2026-06-26,US,83.9,new postings,Software Development
+2026-06-27,US,73.51,total postings,Software Development
+2026-06-27,US,83.44,new postings,Software Development
+2026-06-28,US,73.48,total postings,Software Development
+2026-06-28,US,82.07,new postings,Software Development
+2026-06-29,US,73.37,total postings,Software Development
+2026-06-29,US,81.11,new postings,Software Development
+2026-06-30,US,73.43,total postings,Software Development
+2026-06-30,US,80.92,new postings,Software Development
+2026-07-01,US,73.46,total postings,Software Development
+2026-07-01,US,81.36,new postings,Software Development
+2026-07-02,US,73.55,total postings,Software Development
+2026-07-02,US,80.62,new postings,Software Development
+2026-07-03,US,73.78,total postings,Software Development
+2026-07-03,US,80.58,new postings,Software Development
+2026-07-04,US,73.85,total postings,Software Development
+2026-07-04,US,78.99,new postings,Software Development
+2026-07-05,US,73.98,total postings,Software Development
+2026-07-05,US,79.26,new postings,Software Development
+2026-07-06,US,74.1,total postings,Software Development
+2026-07-06,US,80.92,new postings,Software Development
+2026-07-07,US,74.14,total postings,Software Development
+2026-07-07,US,81.66,new postings,Software Development
+2026-07-08,US,74.35,total postings,Software Development
+2026-07-08,US,82.48,new postings,Software Development
+2026-07-09,US,74.46,total postings,Software Development
+2026-07-09,US,84.41,new postings,Software Development
+2026-07-10,US,74.53,total postings,Software Development
+2026-07-10,US,86.84,new postings,Software Development
+2026-07-11,US,74.78,total postings,Software Development
+2026-07-11,US,92.32,new postings,Software Development
+2026-07-12,US,74.96,total postings,Software Development
+2026-07-12,US,94.37,new postings,Software Development
+2026-07-13,US,75.21,total postings,Software Development
+2026-07-13,US,94.17,new postings,Software Development
+2026-07-14,US,75.46,total postings,Software Development
+2026-07-14,US,94.55,new postings,Software Development
+2026-07-15,US,75.54,total postings,Software Development
+2026-07-15,US,94.51,new postings,Software Development
+2026-07-16,US,75.64,total postings,Software Development
+2026-07-16,US,93.97,new postings,Software Development
+2026-07-17,US,75.59,total postings,Software Development
+2026-07-17,US,91.82,new postings,Software Development
+2026-07-18,US,75.49,total postings,Software Development
+2026-07-18,US,87.46,new postings,Software Development
+2026-07-19,US,75.4,total postings,Software Development
+2026-07-19,US,85.25,new postings,Software Development
+2026-07-20,US,75.39,total postings,Software Development
+2026-07-20,US,84.55,new postings,Software Development
+2026-07-21,US,75.31,total postings,Software Development
+2026-07-21,US,83.6,new postings,Software Development
+2026-07-22,US,75.34,total postings,Software Development
+2026-07-22,US,82.87,new postings,Software Development
+2026-07-23,US,75.36,total postings,Software Development
+2026-07-23,US,82.19,new postings,Software Development
+2026-07-24,US,75.48,total postings,Software Development
+2026-07-24,US,82.9,new postings,Software Development
+2026-07-25,US,75.55,total postings,Software Development
+2026-07-25,US,83.19,new postings,Software Development
+2026-07-26,US,75.64,total postings,Software Development
+2026-07-26,US,83.71,new postings,Software Development
+2026-07-27,US,75.74,total postings,Software Development
+2026-07-27,US,84.01,new postings,Software Development
+2026-07-28,US,75.9,total postings,Software Development
+2026-07-28,US,83.98,new postings,Software Development
+2026-07-29,US,75.93,total postings,Software Development
+2026-07-29,US,83.83,new postings,Software Development
+2026-07-30,US,75.72,total postings,Software Development
+2026-07-30,US,83.58,new postings,Software Development
+2026-07-31,US,75.44,total postings,Software Development
+2026-07-31,US,82.19,new postings,Software Development
+2026-08-01,US,75.15,total postings,Software Development
+2026-08-01,US,81.43,new postings,Software Development
+2026-08-02,US,74.85,total postings,Software Development
+2026-08-02,US,80.41,new postings,Software Development
+2026-08-03,US,74.43,total postings,Software Development
+2026-08-03,US,78.8,new postings,Software Development
+2026-08-04,US,74.04,total postings,Software Development
+2026-08-04,US,77.43,new postings,Software Development
+2026-08-05,US,73.72,total postings,Software Development
+2026-08-05,US,76.33,new postings,Software Development
+2026-08-06,US,73.65,total postings,Software Development
+2026-08-06,US,75.32,new postings,Software Development
+2026-08-07,US,73.63,total postings,Software Development
+2026-08-07,US,75.3,new postings,Software Development
+2026-08-08,US,73.67,total postings,Software Development
+2026-08-08,US,75.22,new postings,Software Development
+2026-08-09,US,73.73,total postings,Software Development
+2026-08-09,US,75.29,new postings,Software Development
+2026-08-10,US,73.82,total postings,Software Development
+2026-08-10,US,75.79,new postings,Software Development
+2026-08-11,US,73.91,total postings,Software Development
+2026-08-11,US,76.54,new postings,Software Development
+2026-08-12,US,74.08,total postings,Software Development
+2026-08-12,US,77.16,new postings,Software Development
+2026-08-13,US,74.22,total postings,Software Development
+2026-08-13,US,77.75,new postings,Software Development
+2026-08-14,US,74.34,total postings,Software Development
+2026-08-14,US,78.12,new postings,Software Development
+2026-08-15,US,74.39,total postings,Software Development
+2026-08-15,US,78.75,new postings,Software Development
+2026-08-16,US,74.44,total postings,Software Development
+2026-08-16,US,79.57,new postings,Software Development
+2026-08-17,US,74.45,total postings,Software Development
+2026-08-17,US,80.42,new postings,Software Development
+2026-08-18,US,74.52,total postings,Software Development
+2026-08-18,US,81.14,new postings,Software Development
+2026-08-19,US,74.46,total postings,Software Development
+2026-08-19,US,81.03,new postings,Software Development
+2026-08-20,US,74.47,total postings,Software Development
+2026-08-20,US,80.88,new postings,Software Development
+2026-08-21,US,74.55,total postings,Software Development
+2026-08-21,US,81.35,new postings,Software Development
+2026-08-22,US,74.64,total postings,Software Development
+2026-08-22,US,81.48,new postings,Software Development
+2026-08-23,US,74.77,total postings,Software Development
+2026-08-23,US,81.04,new postings,Software Development
+2026-08-24,US,74.81,total postings,Software Development
+2026-08-24,US,80.48,new postings,Software Development
+2026-08-25,US,74.81,total postings,Software Development
+2026-08-25,US,80.13,new postings,Software Development
+2026-08-26,US,74.77,total postings,Software Development
+2026-08-26,US,79.97,new postings,Software Development
+2026-08-27,US,74.71,total postings,Software Development
+2026-08-27,US,80.14,new postings,Software Development
+2026-08-28,US,74.59,total postings,Software Development
+2026-08-28,US,78.89,new postings,Software Development
+2026-08-29,US,74.62,total postings,Software Development
+2026-08-29,US,78.14,new postings,Software Development
+2026-08-30,US,74.61,total postings,Software Development
+2026-08-30,US,77.98,new postings,Software Development
+2026-08-31,US,74.73,total postings,Software Development
+2026-08-31,US,78.3,new postings,Software Development
+2026-09-01,US,74.85,total postings,Software Development
+2026-09-01,US,78.74,new postings,Software Development
+2026-09-02,US,75.18,total postings,Software Development
+2026-09-02,US,80.29,new postings,Software Development
+2026-09-03,US,75.58,total postings,Software Development
+2026-09-03,US,82.9,new postings,Software Development
+2026-09-04,US,76.11,total postings,Software Development
+2026-09-04,US,86.89,new postings,Software Development
+2026-09-05,US,76.37,total postings,Software Development
+2026-09-05,US,90.48,new postings,Software Development
+2026-09-06,US,76.59,total postings,Software Development
+2026-09-06,US,94.01,new postings,Software Development
+2026-09-07,US,76.92,total postings,Software Development
+2026-09-07,US,96.95,new postings,Software Development
+2026-09-08,US,77.06,total postings,Software Development
+2026-09-08,US,97.78,new postings,Software Development
+2026-09-09,US,76.9,total postings,Software Development
+2026-09-09,US,96.71,new postings,Software Development
+2026-09-10,US,76.8,total postings,Software Development
+2026-09-10,US,93.94,new postings,Software Development
+2026-09-11,US,76.61,total postings,Software Development
+2026-09-11,US,89.8,new postings,Software Development
+2026-09-12,US,76.57,total postings,Software Development
+2026-09-12,US,85.87,new postings,Software Development
+2026-09-13,US,76.55,total postings,Software Development
+2026-09-13,US,81.25,new postings,Software Development
+2026-09-14,US,76.37,total postings,Software Development
+2026-09-14,US,76.79,new postings,Software Development
+2026-09-15,US,76.48,total postings,Software Development
+2026-09-15,US,75.97,new postings,Software Development
+2026-09-16,US,76.73,total postings,Software Development
+2026-09-16,US,76.17,new postings,Software Development
+2026-09-17,US,77.0,total postings,Software Development
+2026-09-17,US,76.86,new postings,Software Development
+2026-09-18,US,77.31,total postings,Software Development
+2026-09-18,US,78.32,new postings,Software Development
+2026-09-19,US,77.62,total postings,Software Development
+2026-09-19,US,79.59,new postings,Software Development
+2026-09-20,US,77.9,total postings,Software Development
+2026-09-20,US,81.34,new postings,Software Development
+2026-09-21,US,78.13,total postings,Software Development
+2026-09-21,US,82.94,new postings,Software Development
+2026-09-22,US,78.17,total postings,Software Development
+2026-09-22,US,82.12,new postings,Software Development
+2026-09-23,US,78.23,total postings,Software Development
+2026-09-23,US,81.84,new postings,Software Development
+2026-09-24,US,78.2,total postings,Software Development
+2026-09-24,US,81.54,new postings,Software Development
+2026-09-25,US,78.08,total postings,Software Development
+2026-09-25,US,81.5,new postings,Software Development
+2026-09-26,US,78.03,total postings,Software Development
+2026-09-26,US,82.37,new postings,Software Development
+2026-09-27,US,78.07,total postings,Software Development
+2026-09-27,US,83.45,new postings,Software Development
+2026-09-28,US,78.08,total postings,Software Development
+2026-09-28,US,83.98,new postings,Software Development
+2026-09-29,US,78.19,total postings,Software Development
+2026-09-29,US,84.99,new postings,Software Development
+2026-09-30,US,78.27,total postings,Software Development
+2026-09-30,US,85.75,new postings,Software Development
+2026-10-01,US,78.25,total postings,Software Development
+2026-10-01,US,86.62,new postings,Software Development
+2026-10-02,US,78.34,total postings,Software Development
+2026-10-02,US,86.6,new postings,Software Development
+2026-10-03,US,78.31,total postings,Software Development
+2026-10-03,US,85.68,new postings,Software Development
+2026-10-04,US,78.32,total postings,Software Development
+2026-10-04,US,84.52,new postings,Software Development
+2026-10-05,US,78.29,total postings,Software Development
+2026-10-05,US,83.92,new postings,Software Development
+2026-10-06,US,78.25,total postings,Software Development
+2026-10-06,US,83.54,new postings,Software Development
+2026-10-07,US,78.2,total postings,Software Development
+2026-10-07,US,83.01,new postings,Software Development
+2026-10-08,US,78.2,total postings,Software Development
+2026-10-08,US,82.18,new postings,Software Development
+2026-10-09,US,78.09,total postings,Software Development
+2026-10-09,US,81.55,new postings,Software Development
+2026-10-10,US,78.08,total postings,Software Development
+2026-10-10,US,80.3,new postings,Software Development
+2026-10-11,US,77.92,total postings,Software Development
+2026-10-11,US,79.14,new postings,Software Development
+2026-10-12,US,78.03,total postings,Software Development
+2026-10-12,US,78.87,new postings,Software Development
+2026-10-13,US,78.12,total postings,Software Development
+2026-10-13,US,78.27,new postings,Software Development
+2026-10-14,US,78.37,total postings,Software Development
+2026-10-14,US,78.34,new postings,Software Development
+2026-10-15,US,78.65,total postings,Software Development
+2026-10-15,US,79.08,new postings,Software Development
+2026-10-16,US,78.86,total postings,Software Development
+2026-10-16,US,79.92,new postings,Software Development
+2026-10-17,US,79.12,total postings,Software Development
+2026-10-17,US,81.96,new postings,Software Development
+2026-10-18,US,79.48,total postings,Software Development
+2026-10-18,US,83.73,new postings,Software Development
+2026-10-19,US,79.82,total postings,Software Development
+2026-10-19,US,84.88,new postings,Software Development
+2026-10-20,US,80.12,total postings,Software Development
+2026-10-20,US,86.84,new postings,Software Development
+2026-10-21,US,80.39,total postings,Software Development
+2026-10-21,US,88.16,new postings,Software Development
+2026-10-22,US,80.46,total postings,Software Development
+2026-10-22,US,89.14,new postings,Software Development
+2026-10-23,US,80.79,total postings,Software Development
+2026-10-23,US,89.91,new postings,Software Development
+2026-10-24,US,80.96,total postings,Software Development
+2026-10-24,US,89.96,new postings,Software Development
+2026-10-25,US,81.14,total postings,Software Development
+2026-10-25,US,90.27,new postings,Software Development
+2026-10-26,US,81.16,total postings,Software Development
+2026-10-26,US,90.42,new postings,Software Development
+2026-10-27,US,81.24,total postings,Software Development
+2026-10-27,US,89.13,new postings,Software Development
+2026-10-28,US,81.23,total postings,Software Development
+2026-10-28,US,88.35,new postings,Software Development
+2026-10-29,US,81.49,total postings,Software Development
+2026-10-29,US,87.85,new postings,Software Development
+2026-10-30,US,81.58,total postings,Software Development
+2026-10-30,US,87.61,new postings,Software Development
+2026-10-31,US,81.57,total postings,Software Development
+2026-10-31,US,87.61,new postings,Software Development
+2026-11-01,US,81.62,total postings,Software Development
+2026-11-01,US,88.1,new postings,Software Development
+2026-11-02,US,81.67,total postings,Software Development
+2026-11-02,US,88.33,new postings,Software Development
+2026-11-03,US,81.59,total postings,Software Development
+2026-11-03,US,89.35,new postings,Software Development
+2026-11-04,US,81.62,total postings,Software Development
+2026-11-04,US,89.7,new postings,Software Development
+2026-11-05,US,81.45,total postings,Software Development
+2026-11-05,US,89.28,new postings,Software Development
+2026-11-06,US,81.4,total postings,Software Development
+2026-11-06,US,89.7,new postings,Software Development
+2026-11-07,US,81.54,total postings,Software Development
+2026-11-07,US,90.44,new postings,Software Development
+2026-11-08,US,81.55,total postings,Software Development
+2026-11-08,US,90.49,new postings,Software Development
+2026-11-09,US,81.61,total postings,Software Development
+2026-11-09,US,90.18,new postings,Software Development
+2026-11-10,US,81.76,total postings,Software Development
+2026-11-10,US,89.88,new postings,Software Development
+2026-11-11,US,81.76,total postings,Software Development
+2026-11-11,US,89.56,new postings,Software Development
+2026-11-12,US,81.79,total postings,Software Development
+2026-11-12,US,89.45,new postings,Software Development
+2026-11-13,US,81.71,total postings,Software Development
+2026-11-13,US,88.15,new postings,Software Development

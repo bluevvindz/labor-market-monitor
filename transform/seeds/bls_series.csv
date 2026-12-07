@@ -1,0 +1,382 @@
+series_id,program,measure,industry_code,name,level,ai_group,freq,start_year,unit
+CES0000000001,ces,employees,00000000,Total nonfarm,0,,M,2000,thousands
+CES0500000001,ces,employees,05000000,Total private,1,,M,2000,thousands
+CES0500000003,ces,avg_hourly_earnings,05000000,Total private,1,,M,2000,dollars
+CES1000000001,ces,employees,10000000,Mining and logging,1,,M,2000,thousands
+CES1000000003,ces,avg_hourly_earnings,10000000,Mining and logging,1,,M,2000,dollars
+CES2000000001,ces,employees,20000000,Construction,1,,M,2000,thousands
+CES2000000003,ces,avg_hourly_earnings,20000000,Construction,1,,M,2000,dollars
+CES2023620001,ces,employees,20236200,Nonresidential building construction,3,ai_buildout,M,2000,thousands
+CES2023820001,ces,employees,20238200,Building equipment contractors,3,ai_buildout,M,2000,thousands
+CES3000000001,ces,employees,30000000,Manufacturing,1,,M,2000,thousands
+CES3000000003,ces,avg_hourly_earnings,30000000,Manufacturing,1,,M,2000,dollars
+CES3133440001,ces,employees,31334400,Semiconductors and electronic components,3,ai_buildout,M,2000,thousands
+CES3133500001,ces,employees,31335000,Electrical equipment and appliances,3,ai_buildout,M,2000,thousands
+CES3133600001,ces,employees,31336000,Transportation equipment,3,,M,2000,thousands
+CES4000000001,ces,employees,40000000,"Trade, transportation and utilities",1,,M,2000,thousands
+CES4000000003,ces,avg_hourly_earnings,40000000,"Trade, transportation and utilities",1,,M,2000,dollars
+CES4142000001,ces,employees,41420000,Wholesale trade,2,,M,2000,thousands
+CES4200000001,ces,employees,42000000,Retail trade,2,,M,2000,thousands
+CES4300000001,ces,employees,43000000,Transportation and warehousing,2,,M,2000,thousands
+CES4349200001,ces,employees,43492000,Couriers and messengers,3,,M,2000,thousands
+CES4349300001,ces,employees,43493000,Warehousing and storage,3,,M,2000,thousands
+CES4422000001,ces,employees,44220000,Utilities,2,,M,2000,thousands
+CES4422110001,ces,employees,44221100,Power generation and supply,3,ai_buildout,M,2000,thousands
+CES5000000001,ces,employees,50000000,Information,1,tech_core,M,2000,thousands
+CES5000000003,ces,avg_hourly_earnings,50000000,Information,1,tech_core,M,2000,dollars
+CES5051200001,ces,employees,50512000,Motion picture and sound recording,3,,M,2000,thousands
+CES5051320001,ces,employees,50513200,Software publishers,3,tech_core,M,2000,thousands
+CES5051700001,ces,employees,50517000,Telecommunications,3,,M,2000,thousands
+CES5051800001,ces,employees,50518000,"Computing infrastructure, data processing and web hosting",3,tech_core,M,2000,thousands
+CES5051900001,ces,employees,50519000,Web search portals and other information services,3,tech_core,M,2000,thousands
+CES5500000001,ces,employees,55000000,Financial activities,1,,M,2000,thousands
+CES5500000003,ces,avg_hourly_earnings,55000000,Financial activities,1,,M,2000,dollars
+CES5552200001,ces,employees,55522000,Credit intermediation,3,,M,2000,thousands
+CES5552410001,ces,employees,55524100,Insurance carriers,3,,M,2000,thousands
+CES5553000001,ces,employees,55530000,Real estate and rental,2,,M,2000,thousands
+CES6000000001,ces,employees,60000000,Professional and business services,1,,M,2000,thousands
+CES6000000003,ces,avg_hourly_earnings,60000000,Professional and business services,1,,M,2000,dollars
+CES6054000001,ces,employees,60540000,"Professional, scientific and technical services",2,,M,2000,thousands
+CES6054110001,ces,employees,60541100,Legal services,3,,M,2000,thousands
+CES6054120001,ces,employees,60541200,Accounting and bookkeeping,3,,M,2000,thousands
+CES6054130001,ces,employees,60541300,Architectural and engineering services,3,,M,2000,thousands
+CES6054150001,ces,employees,60541500,Computer systems design,3,tech_core,M,2000,thousands
+CES6054160001,ces,employees,60541600,Management and technical consulting,3,,M,2000,thousands
+CES6054170001,ces,employees,60541700,Scientific research and development,3,tech_core,M,2000,thousands
+CES6054180001,ces,employees,60541800,Advertising and public relations,3,,M,2000,thousands
+CES6055000001,ces,employees,60550000,Management of companies,2,,M,2000,thousands
+CES6056000001,ces,employees,60560000,Administrative and support services,2,,M,2000,thousands
+CES6056132001,ces,employees,60561320,Temporary help services,3,,M,2000,thousands
+CES6056140001,ces,employees,60561400,Business support services,3,,M,2000,thousands
+CES6500000001,ces,employees,65000000,Private education and health services,1,,M,2000,thousands
+CES6500000003,ces,avg_hourly_earnings,65000000,Private education and health services,1,,M,2000,dollars
+CES6561000001,ces,employees,65610000,Private educational services,2,,M,2000,thousands
+CES6562000001,ces,employees,65620000,Health care and social assistance,2,,M,2000,thousands
+CES6562100001,ces,employees,65621000,Ambulatory health care,3,,M,2000,thousands
+CES6562200001,ces,employees,65622000,Hospitals,3,,M,2000,thousands
+CES6562300001,ces,employees,65623000,Nursing and residential care,3,,M,2000,thousands
+CES6562400001,ces,employees,65624000,Social assistance,3,,M,2000,thousands
+CES7000000001,ces,employees,70000000,Leisure and hospitality,1,,M,2000,thousands
+CES7000000003,ces,avg_hourly_earnings,70000000,Leisure and hospitality,1,,M,2000,dollars
+CES7071000001,ces,employees,70710000,"Arts, entertainment and recreation",2,,M,2000,thousands
+CES7072100001,ces,employees,70721000,Accommodation,3,,M,2000,thousands
+CES7072200001,ces,employees,70722000,Food services and drinking places,3,,M,2000,thousands
+CES8000000001,ces,employees,80000000,Other services,1,,M,2000,thousands
+CES8000000003,ces,avg_hourly_earnings,80000000,Other services,1,,M,2000,dollars
+CES9000000001,ces,employees,90000000,Government,1,,M,2000,thousands
+CES9091000001,ces,employees,90910000,Federal government,2,,M,2000,thousands
+CES9092000001,ces,employees,90920000,State government,2,,M,2000,thousands
+CES9093000001,ces,employees,90930000,Local government,2,,M,2000,thousands
+JTS000000000000000JOR,jolts,openings_rate,000000,Total nonfarm,0,,M,2000,percent
+JTS000000000000000HIR,jolts,hires_rate,000000,Total nonfarm,0,,M,2000,percent
+JTS000000000000000QUR,jolts,quits_rate,000000,Total nonfarm,0,,M,2000,percent
+JTS000000000000000LDR,jolts,layoffs_rate,000000,Total nonfarm,0,,M,2000,percent
+JTS100000000000000JOR,jolts,openings_rate,100000,Total private,1,,M,2000,percent
+JTS100000000000000HIR,jolts,hires_rate,100000,Total private,1,,M,2000,percent
+JTS100000000000000QUR,jolts,quits_rate,100000,Total private,1,,M,2000,percent
+JTS100000000000000LDR,jolts,layoffs_rate,100000,Total private,1,,M,2000,percent
+JTS110099000000000JOR,jolts,openings_rate,110099,Mining and logging,1,,M,2000,percent
+JTS110099000000000HIR,jolts,hires_rate,110099,Mining and logging,1,,M,2000,percent
+JTS110099000000000QUR,jolts,quits_rate,110099,Mining and logging,1,,M,2000,percent
+JTS110099000000000LDR,jolts,layoffs_rate,110099,Mining and logging,1,,M,2000,percent
+JTS230000000000000JOR,jolts,openings_rate,230000,Construction,1,,M,2000,percent
+JTS230000000000000HIR,jolts,hires_rate,230000,Construction,1,,M,2000,percent
+JTS230000000000000QUR,jolts,quits_rate,230000,Construction,1,,M,2000,percent
+JTS230000000000000LDR,jolts,layoffs_rate,230000,Construction,1,,M,2000,percent
+JTS300000000000000JOR,jolts,openings_rate,300000,Manufacturing,1,,M,2000,percent
+JTS300000000000000HIR,jolts,hires_rate,300000,Manufacturing,1,,M,2000,percent
+JTS300000000000000QUR,jolts,quits_rate,300000,Manufacturing,1,,M,2000,percent
+JTS300000000000000LDR,jolts,layoffs_rate,300000,Manufacturing,1,,M,2000,percent
+JTS400000000000000JOR,jolts,openings_rate,400000,"Trade, transportation and utilities",1,,M,2000,percent
+JTS400000000000000HIR,jolts,hires_rate,400000,"Trade, transportation and utilities",1,,M,2000,percent
+JTS400000000000000QUR,jolts,quits_rate,400000,"Trade, transportation and utilities",1,,M,2000,percent
+JTS400000000000000LDR,jolts,layoffs_rate,400000,"Trade, transportation and utilities",1,,M,2000,percent
+JTS420000000000000JOR,jolts,openings_rate,420000,Wholesale trade,2,,M,2000,percent
+JTS420000000000000HIR,jolts,hires_rate,420000,Wholesale trade,2,,M,2000,percent
+JTS420000000000000QUR,jolts,quits_rate,420000,Wholesale trade,2,,M,2000,percent
+JTS420000000000000LDR,jolts,layoffs_rate,420000,Wholesale trade,2,,M,2000,percent
+JTS440000000000000JOR,jolts,openings_rate,440000,Retail trade,2,,M,2000,percent
+JTS440000000000000HIR,jolts,hires_rate,440000,Retail trade,2,,M,2000,percent
+JTS440000000000000QUR,jolts,quits_rate,440000,Retail trade,2,,M,2000,percent
+JTS440000000000000LDR,jolts,layoffs_rate,440000,Retail trade,2,,M,2000,percent
+JTS480099000000000JOR,jolts,openings_rate,480099,"Transportation, warehousing and utilities",2,,M,2000,percent
+JTS480099000000000HIR,jolts,hires_rate,480099,"Transportation, warehousing and utilities",2,,M,2000,percent
+JTS480099000000000QUR,jolts,quits_rate,480099,"Transportation, warehousing and utilities",2,,M,2000,percent
+JTS480099000000000LDR,jolts,layoffs_rate,480099,"Transportation, warehousing and utilities",2,,M,2000,percent
+JTS510000000000000JOR,jolts,openings_rate,510000,Information,1,,M,2000,percent
+JTS510000000000000HIR,jolts,hires_rate,510000,Information,1,,M,2000,percent
+JTS510000000000000QUR,jolts,quits_rate,510000,Information,1,,M,2000,percent
+JTS510000000000000LDR,jolts,layoffs_rate,510000,Information,1,,M,2000,percent
+JTS510099000000000JOR,jolts,openings_rate,510099,Financial activities,1,,M,2000,percent
+JTS510099000000000HIR,jolts,hires_rate,510099,Financial activities,1,,M,2000,percent
+JTS510099000000000QUR,jolts,quits_rate,510099,Financial activities,1,,M,2000,percent
+JTS510099000000000LDR,jolts,layoffs_rate,510099,Financial activities,1,,M,2000,percent
+JTS520000000000000JOR,jolts,openings_rate,520000,Finance and insurance,2,,M,2000,percent
+JTS520000000000000HIR,jolts,hires_rate,520000,Finance and insurance,2,,M,2000,percent
+JTS520000000000000QUR,jolts,quits_rate,520000,Finance and insurance,2,,M,2000,percent
+JTS520000000000000LDR,jolts,layoffs_rate,520000,Finance and insurance,2,,M,2000,percent
+JTS530000000000000JOR,jolts,openings_rate,530000,Real estate and rental,2,,M,2000,percent
+JTS530000000000000HIR,jolts,hires_rate,530000,Real estate and rental,2,,M,2000,percent
+JTS530000000000000QUR,jolts,quits_rate,530000,Real estate and rental,2,,M,2000,percent
+JTS530000000000000LDR,jolts,layoffs_rate,530000,Real estate and rental,2,,M,2000,percent
+JTS540099000000000JOR,jolts,openings_rate,540099,Professional and business services,1,,M,2000,percent
+JTS540099000000000HIR,jolts,hires_rate,540099,Professional and business services,1,,M,2000,percent
+JTS540099000000000QUR,jolts,quits_rate,540099,Professional and business services,1,,M,2000,percent
+JTS540099000000000LDR,jolts,layoffs_rate,540099,Professional and business services,1,,M,2000,percent
+JTS600000000000000JOR,jolts,openings_rate,600000,Private education and health services,1,,M,2000,percent
+JTS600000000000000HIR,jolts,hires_rate,600000,Private education and health services,1,,M,2000,percent
+JTS600000000000000QUR,jolts,quits_rate,600000,Private education and health services,1,,M,2000,percent
+JTS600000000000000LDR,jolts,layoffs_rate,600000,Private education and health services,1,,M,2000,percent
+JTS610000000000000JOR,jolts,openings_rate,610000,Private educational services,2,,M,2000,percent
+JTS610000000000000HIR,jolts,hires_rate,610000,Private educational services,2,,M,2000,percent
+JTS610000000000000QUR,jolts,quits_rate,610000,Private educational services,2,,M,2000,percent
+JTS610000000000000LDR,jolts,layoffs_rate,610000,Private educational services,2,,M,2000,percent
+JTS620000000000000JOR,jolts,openings_rate,620000,Health care and social assistance,2,,M,2000,percent
+JTS620000000000000HIR,jolts,hires_rate,620000,Health care and social assistance,2,,M,2000,percent
+JTS620000000000000QUR,jolts,quits_rate,620000,Health care and social assistance,2,,M,2000,percent
+JTS620000000000000LDR,jolts,layoffs_rate,620000,Health care and social assistance,2,,M,2000,percent
+JTS700000000000000JOR,jolts,openings_rate,700000,Leisure and hospitality,1,,M,2000,percent
+JTS700000000000000HIR,jolts,hires_rate,700000,Leisure and hospitality,1,,M,2000,percent
+JTS700000000000000QUR,jolts,quits_rate,700000,Leisure and hospitality,1,,M,2000,percent
+JTS700000000000000LDR,jolts,layoffs_rate,700000,Leisure and hospitality,1,,M,2000,percent
+JTS710000000000000JOR,jolts,openings_rate,710000,"Arts, entertainment and recreation",2,,M,2000,percent
+JTS710000000000000HIR,jolts,hires_rate,710000,"Arts, entertainment and recreation",2,,M,2000,percent
+JTS710000000000000QUR,jolts,quits_rate,710000,"Arts, entertainment and recreation",2,,M,2000,percent
+JTS710000000000000LDR,jolts,layoffs_rate,710000,"Arts, entertainment and recreation",2,,M,2000,percent
+JTS720000000000000JOR,jolts,openings_rate,720000,Accommodation and food services,2,,M,2000,percent
+JTS720000000000000HIR,jolts,hires_rate,720000,Accommodation and food services,2,,M,2000,percent
+JTS720000000000000QUR,jolts,quits_rate,720000,Accommodation and food services,2,,M,2000,percent
+JTS720000000000000LDR,jolts,layoffs_rate,720000,Accommodation and food services,2,,M,2000,percent
+JTS810000000000000JOR,jolts,openings_rate,810000,Other services,1,,M,2000,percent
+JTS810000000000000HIR,jolts,hires_rate,810000,Other services,1,,M,2000,percent
+JTS810000000000000QUR,jolts,quits_rate,810000,Other services,1,,M,2000,percent
+JTS810000000000000LDR,jolts,layoffs_rate,810000,Other services,1,,M,2000,percent
+JTS900000000000000JOR,jolts,openings_rate,900000,Government,1,,M,2000,percent
+JTS900000000000000HIR,jolts,hires_rate,900000,Government,1,,M,2000,percent
+JTS900000000000000QUR,jolts,quits_rate,900000,Government,1,,M,2000,percent
+JTS900000000000000LDR,jolts,layoffs_rate,900000,Government,1,,M,2000,percent
+JTS910000000000000JOR,jolts,openings_rate,910000,Federal government,2,,M,2000,percent
+JTS910000000000000HIR,jolts,hires_rate,910000,Federal government,2,,M,2000,percent
+JTS910000000000000QUR,jolts,quits_rate,910000,Federal government,2,,M,2000,percent
+JTS910000000000000LDR,jolts,layoffs_rate,910000,Federal government,2,,M,2000,percent
+JTS920000000000000JOR,jolts,openings_rate,920000,State and local government,2,,M,2000,percent
+JTS920000000000000HIR,jolts,hires_rate,920000,State and local government,2,,M,2000,percent
+JTS920000000000000QUR,jolts,quits_rate,920000,State and local government,2,,M,2000,percent
+JTS920000000000000LDR,jolts,layoffs_rate,920000,State and local government,2,,M,2000,percent
+JTS000000000000000JOL,jolts,openings,000000,Total nonfarm,0,,M,2000,thousands
+JTS000000000000000HIL,jolts,hires,000000,Total nonfarm,0,,M,2000,thousands
+JTS000000000000000LDL,jolts,layoffs,000000,Total nonfarm,0,,M,2000,thousands
+JTS000000000000000QUL,jolts,quits,000000,Total nonfarm,0,,M,2000,thousands
+JTS000000010000000JOR,jolts_state,openings_rate,01,Alabama,0,,M,2000,percent
+JTS000000010000000HIR,jolts_state,hires_rate,01,Alabama,0,,M,2000,percent
+JTS000000010000000LDR,jolts_state,layoffs_rate,01,Alabama,0,,M,2000,percent
+LASST010000000000003,laus_state,unemployment_rate,01,Alabama,0,,M,2000,percent
+JTS000000020000000JOR,jolts_state,openings_rate,02,Alaska,0,,M,2000,percent
+JTS000000020000000HIR,jolts_state,hires_rate,02,Alaska,0,,M,2000,percent
+JTS000000020000000LDR,jolts_state,layoffs_rate,02,Alaska,0,,M,2000,percent
+LASST020000000000003,laus_state,unemployment_rate,02,Alaska,0,,M,2000,percent
+JTS000000040000000JOR,jolts_state,openings_rate,04,Arizona,0,,M,2000,percent
+JTS000000040000000HIR,jolts_state,hires_rate,04,Arizona,0,,M,2000,percent
+JTS000000040000000LDR,jolts_state,layoffs_rate,04,Arizona,0,,M,2000,percent
+LASST040000000000003,laus_state,unemployment_rate,04,Arizona,0,,M,2000,percent
+JTS000000050000000JOR,jolts_state,openings_rate,05,Arkansas,0,,M,2000,percent
+JTS000000050000000HIR,jolts_state,hires_rate,05,Arkansas,0,,M,2000,percent
+JTS000000050000000LDR,jolts_state,layoffs_rate,05,Arkansas,0,,M,2000,percent
+LASST050000000000003,laus_state,unemployment_rate,05,Arkansas,0,,M,2000,percent
+JTS000000060000000JOR,jolts_state,openings_rate,06,California,0,,M,2000,percent
+JTS000000060000000HIR,jolts_state,hires_rate,06,California,0,,M,2000,percent
+JTS000000060000000LDR,jolts_state,layoffs_rate,06,California,0,,M,2000,percent
+LASST060000000000003,laus_state,unemployment_rate,06,California,0,,M,2000,percent
+JTS000000080000000JOR,jolts_state,openings_rate,08,Colorado,0,,M,2000,percent
+JTS000000080000000HIR,jolts_state,hires_rate,08,Colorado,0,,M,2000,percent
+JTS000000080000000LDR,jolts_state,layoffs_rate,08,Colorado,0,,M,2000,percent
+LASST080000000000003,laus_state,unemployment_rate,08,Colorado,0,,M,2000,percent
+JTS000000090000000JOR,jolts_state,openings_rate,09,Connecticut,0,,M,2000,percent
+JTS000000090000000HIR,jolts_state,hires_rate,09,Connecticut,0,,M,2000,percent
+JTS000000090000000LDR,jolts_state,layoffs_rate,09,Connecticut,0,,M,2000,percent
+LASST090000000000003,laus_state,unemployment_rate,09,Connecticut,0,,M,2000,percent
+JTS000000100000000JOR,jolts_state,openings_rate,10,Delaware,0,,M,2000,percent
+JTS000000100000000HIR,jolts_state,hires_rate,10,Delaware,0,,M,2000,percent
+JTS000000100000000LDR,jolts_state,layoffs_rate,10,Delaware,0,,M,2000,percent
+LASST100000000000003,laus_state,unemployment_rate,10,Delaware,0,,M,2000,percent
+JTS000000110000000JOR,jolts_state,openings_rate,11,District of Columbia,0,,M,2000,percent
+JTS000000110000000HIR,jolts_state,hires_rate,11,District of Columbia,0,,M,2000,percent
+JTS000000110000000LDR,jolts_state,layoffs_rate,11,District of Columbia,0,,M,2000,percent
+LASST110000000000003,laus_state,unemployment_rate,11,District of Columbia,0,,M,2000,percent
+JTS000000120000000JOR,jolts_state,openings_rate,12,Florida,0,,M,2000,percent
+JTS000000120000000HIR,jolts_state,hires_rate,12,Florida,0,,M,2000,percent
+JTS000000120000000LDR,jolts_state,layoffs_rate,12,Florida,0,,M,2000,percent
+LASST120000000000003,laus_state,unemployment_rate,12,Florida,0,,M,2000,percent
+JTS000000130000000JOR,jolts_state,openings_rate,13,Georgia,0,,M,2000,percent
+JTS000000130000000HIR,jolts_state,hires_rate,13,Georgia,0,,M,2000,percent
+JTS000000130000000LDR,jolts_state,layoffs_rate,13,Georgia,0,,M,2000,percent
+LASST130000000000003,laus_state,unemployment_rate,13,Georgia,0,,M,2000,percent
+JTS000000150000000JOR,jolts_state,openings_rate,15,Hawaii,0,,M,2000,percent
+JTS000000150000000HIR,jolts_state,hires_rate,15,Hawaii,0,,M,2000,percent
+JTS000000150000000LDR,jolts_state,layoffs_rate,15,Hawaii,0,,M,2000,percent
+LASST150000000000003,laus_state,unemployment_rate,15,Hawaii,0,,M,2000,percent
+JTS000000160000000JOR,jolts_state,openings_rate,16,Idaho,0,,M,2000,percent
+JTS000000160000000HIR,jolts_state,hires_rate,16,Idaho,0,,M,2000,percent
+JTS000000160000000LDR,jolts_state,layoffs_rate,16,Idaho,0,,M,2000,percent
+LASST160000000000003,laus_state,unemployment_rate,16,Idaho,0,,M,2000,percent
+JTS000000170000000JOR,jolts_state,openings_rate,17,Illinois,0,,M,2000,percent
+JTS000000170000000HIR,jolts_state,hires_rate,17,Illinois,0,,M,2000,percent
+JTS000000170000000LDR,jolts_state,layoffs_rate,17,Illinois,0,,M,2000,percent
+LASST170000000000003,laus_state,unemployment_rate,17,Illinois,0,,M,2000,percent
+JTS000000180000000JOR,jolts_state,openings_rate,18,Indiana,0,,M,2000,percent
+JTS000000180000000HIR,jolts_state,hires_rate,18,Indiana,0,,M,2000,percent
+JTS000000180000000LDR,jolts_state,layoffs_rate,18,Indiana,0,,M,2000,percent
+LASST180000000000003,laus_state,unemployment_rate,18,Indiana,0,,M,2000,percent
+JTS000000190000000JOR,jolts_state,openings_rate,19,Iowa,0,,M,2000,percent
+JTS000000190000000HIR,jolts_state,hires_rate,19,Iowa,0,,M,2000,percent
+JTS000000190000000LDR,jolts_state,layoffs_rate,19,Iowa,0,,M,2000,percent
+LASST190000000000003,laus_state,unemployment_rate,19,Iowa,0,,M,2000,percent
+JTS000000200000000JOR,jolts_state,openings_rate,20,Kansas,0,,M,2000,percent
+JTS000000200000000HIR,jolts_state,hires_rate,20,Kansas,0,,M,2000,percent
+JTS000000200000000LDR,jolts_state,layoffs_rate,20,Kansas,0,,M,2000,percent
+LASST200000000000003,laus_state,unemployment_rate,20,Kansas,0,,M,2000,percent
+JTS000000210000000JOR,jolts_state,openings_rate,21,Kentucky,0,,M,2000,percent
+JTS000000210000000HIR,jolts_state,hires_rate,21,Kentucky,0,,M,2000,percent
+JTS000000210000000LDR,jolts_state,layoffs_rate,21,Kentucky,0,,M,2000,percent
+LASST210000000000003,laus_state,unemployment_rate,21,Kentucky,0,,M,2000,percent
+JTS000000220000000JOR,jolts_state,openings_rate,22,Louisiana,0,,M,2000,percent
+JTS000000220000000HIR,jolts_state,hires_rate,22,Louisiana,0,,M,2000,percent
+JTS000000220000000LDR,jolts_state,layoffs_rate,22,Louisiana,0,,M,2000,percent
+LASST220000000000003,laus_state,unemployment_rate,22,Louisiana,0,,M,2000,percent
+JTS000000230000000JOR,jolts_state,openings_rate,23,Maine,0,,M,2000,percent
+JTS000000230000000HIR,jolts_state,hires_rate,23,Maine,0,,M,2000,percent
+JTS000000230000000LDR,jolts_state,layoffs_rate,23,Maine,0,,M,2000,percent
+LASST230000000000003,laus_state,unemployment_rate,23,Maine,0,,M,2000,percent
+JTS000000240000000JOR,jolts_state,openings_rate,24,Maryland,0,,M,2000,percent
+JTS000000240000000HIR,jolts_state,hires_rate,24,Maryland,0,,M,2000,percent
+JTS000000240000000LDR,jolts_state,layoffs_rate,24,Maryland,0,,M,2000,percent
+LASST240000000000003,laus_state,unemployment_rate,24,Maryland,0,,M,2000,percent
+JTS000000250000000JOR,jolts_state,openings_rate,25,Massachusetts,0,,M,2000,percent
+JTS000000250000000HIR,jolts_state,hires_rate,25,Massachusetts,0,,M,2000,percent
+JTS000000250000000LDR,jolts_state,layoffs_rate,25,Massachusetts,0,,M,2000,percent
+LASST250000000000003,laus_state,unemployment_rate,25,Massachusetts,0,,M,2000,percent
+JTS000000260000000JOR,jolts_state,openings_rate,26,Michigan,0,,M,2000,percent
+JTS000000260000000HIR,jolts_state,hires_rate,26,Michigan,0,,M,2000,percent
+JTS000000260000000LDR,jolts_state,layoffs_rate,26,Michigan,0,,M,2000,percent
+LASST260000000000003,laus_state,unemployment_rate,26,Michigan,0,,M,2000,percent
+JTS000000270000000JOR,jolts_state,openings_rate,27,Minnesota,0,,M,2000,percent
+JTS000000270000000HIR,jolts_state,hires_rate,27,Minnesota,0,,M,2000,percent
+JTS000000270000000LDR,jolts_state,layoffs_rate,27,Minnesota,0,,M,2000,percent
+LASST270000000000003,laus_state,unemployment_rate,27,Minnesota,0,,M,2000,percent
+JTS000000280000000JOR,jolts_state,openings_rate,28,Mississippi,0,,M,2000,percent
+JTS000000280000000HIR,jolts_state,hires_rate,28,Mississippi,0,,M,2000,percent
+JTS000000280000000LDR,jolts_state,layoffs_rate,28,Mississippi,0,,M,2000,percent
+LASST280000000000003,laus_state,unemployment_rate,28,Mississippi,0,,M,2000,percent
+JTS000000290000000JOR,jolts_state,openings_rate,29,Missouri,0,,M,2000,percent
+JTS000000290000000HIR,jolts_state,hires_rate,29,Missouri,0,,M,2000,percent
+JTS000000290000000LDR,jolts_state,layoffs_rate,29,Missouri,0,,M,2000,percent
+LASST290000000000003,laus_state,unemployment_rate,29,Missouri,0,,M,2000,percent
+JTS000000300000000JOR,jolts_state,openings_rate,30,Montana,0,,M,2000,percent
+JTS000000300000000HIR,jolts_state,hires_rate,30,Montana,0,,M,2000,percent
+JTS000000300000000LDR,jolts_state,layoffs_rate,30,Montana,0,,M,2000,percent
+LASST300000000000003,laus_state,unemployment_rate,30,Montana,0,,M,2000,percent
+JTS000000310000000JOR,jolts_state,openings_rate,31,Nebraska,0,,M,2000,percent
+JTS000000310000000HIR,jolts_state,hires_rate,31,Nebraska,0,,M,2000,percent
+JTS000000310000000LDR,jolts_state,layoffs_rate,31,Nebraska,0,,M,2000,percent
+LASST310000000000003,laus_state,unemployment_rate,31,Nebraska,0,,M,2000,percent
+JTS000000320000000JOR,jolts_state,openings_rate,32,Nevada,0,,M,2000,percent
+JTS000000320000000HIR,jolts_state,hires_rate,32,Nevada,0,,M,2000,percent
+JTS000000320000000LDR,jolts_state,layoffs_rate,32,Nevada,0,,M,2000,percent
+LASST320000000000003,laus_state,unemployment_rate,32,Nevada,0,,M,2000,percent
+JTS000000330000000JOR,jolts_state,openings_rate,33,New Hampshire,0,,M,2000,percent
+JTS000000330000000HIR,jolts_state,hires_rate,33,New Hampshire,0,,M,2000,percent
+JTS000000330000000LDR,jolts_state,layoffs_rate,33,New Hampshire,0,,M,2000,percent
+LASST330000000000003,laus_state,unemployment_rate,33,New Hampshire,0,,M,2000,percent
+JTS000000340000000JOR,jolts_state,openings_rate,34,New Jersey,0,,M,2000,percent
+JTS000000340000000HIR,jolts_state,hires_rate,34,New Jersey,0,,M,2000,percent
+JTS000000340000000LDR,jolts_state,layoffs_rate,34,New Jersey,0,,M,2000,percent
+LASST340000000000003,laus_state,unemployment_rate,34,New Jersey,0,,M,2000,percent
+JTS000000350000000JOR,jolts_state,openings_rate,35,New Mexico,0,,M,2000,percent
+JTS000000350000000HIR,jolts_state,hires_rate,35,New Mexico,0,,M,2000,percent
+JTS000000350000000LDR,jolts_state,layoffs_rate,35,New Mexico,0,,M,2000,percent
+LASST350000000000003,laus_state,unemployment_rate,35,New Mexico,0,,M,2000,percent
+JTS000000360000000JOR,jolts_state,openings_rate,36,New York,0,,M,2000,percent
+JTS000000360000000HIR,jolts_state,hires_rate,36,New York,0,,M,2000,percent
+JTS000000360000000LDR,jolts_state,layoffs_rate,36,New York,0,,M,2000,percent
+LASST360000000000003,laus_state,unemployment_rate,36,New York,0,,M,2000,percent
+JTS000000370000000JOR,jolts_state,openings_rate,37,North Carolina,0,,M,2000,percent
+JTS000000370000000HIR,jolts_state,hires_rate,37,North Carolina,0,,M,2000,percent
+JTS000000370000000LDR,jolts_state,layoffs_rate,37,North Carolina,0,,M,2000,percent
+LASST370000000000003,laus_state,unemployment_rate,37,North Carolina,0,,M,2000,percent
+JTS000000380000000JOR,jolts_state,openings_rate,38,North Dakota,0,,M,2000,percent
+JTS000000380000000HIR,jolts_state,hires_rate,38,North Dakota,0,,M,2000,percent
+JTS000000380000000LDR,jolts_state,layoffs_rate,38,North Dakota,0,,M,2000,percent
+LASST380000000000003,laus_state,unemployment_rate,38,North Dakota,0,,M,2000,percent
+JTS000000390000000JOR,jolts_state,openings_rate,39,Ohio,0,,M,2000,percent
+JTS000000390000000HIR,jolts_state,hires_rate,39,Ohio,0,,M,2000,percent
+JTS000000390000000LDR,jolts_state,layoffs_rate,39,Ohio,0,,M,2000,percent
+LASST390000000000003,laus_state,unemployment_rate,39,Ohio,0,,M,2000,percent
+JTS000000400000000JOR,jolts_state,openings_rate,40,Oklahoma,0,,M,2000,percent
+JTS000000400000000HIR,jolts_state,hires_rate,40,Oklahoma,0,,M,2000,percent
+JTS000000400000000LDR,jolts_state,layoffs_rate,40,Oklahoma,0,,M,2000,percent
+LASST400000000000003,laus_state,unemployment_rate,40,Oklahoma,0,,M,2000,percent
+JTS000000410000000JOR,jolts_state,openings_rate,41,Oregon,0,,M,2000,percent
+JTS000000410000000HIR,jolts_state,hires_rate,41,Oregon,0,,M,2000,percent
+JTS000000410000000LDR,jolts_state,layoffs_rate,41,Oregon,0,,M,2000,percent
+LASST410000000000003,laus_state,unemployment_rate,41,Oregon,0,,M,2000,percent
+JTS000000420000000JOR,jolts_state,openings_rate,42,Pennsylvania,0,,M,2000,percent
+JTS000000420000000HIR,jolts_state,hires_rate,42,Pennsylvania,0,,M,2000,percent
+JTS000000420000000LDR,jolts_state,layoffs_rate,42,Pennsylvania,0,,M,2000,percent
+LASST420000000000003,laus_state,unemployment_rate,42,Pennsylvania,0,,M,2000,percent
+JTS000000440000000JOR,jolts_state,openings_rate,44,Rhode Island,0,,M,2000,percent
+JTS000000440000000HIR,jolts_state,hires_rate,44,Rhode Island,0,,M,2000,percent
+JTS000000440000000LDR,jolts_state,layoffs_rate,44,Rhode Island,0,,M,2000,percent
+LASST440000000000003,laus_state,unemployment_rate,44,Rhode Island,0,,M,2000,percent
+JTS000000450000000JOR,jolts_state,openings_rate,45,South Carolina,0,,M,2000,percent
+JTS000000450000000HIR,jolts_state,hires_rate,45,South Carolina,0,,M,2000,percent
+JTS000000450000000LDR,jolts_state,layoffs_rate,45,South Carolina,0,,M,2000,percent
+LASST450000000000003,laus_state,unemployment_rate,45,South Carolina,0,,M,2000,percent
+JTS000000460000000JOR,jolts_state,openings_rate,46,South Dakota,0,,M,2000,percent
+JTS000000460000000HIR,jolts_state,hires_rate,46,South Dakota,0,,M,2000,percent
+JTS000000460000000LDR,jolts_state,layoffs_rate,46,South Dakota,0,,M,2000,percent
+LASST460000000000003,laus_state,unemployment_rate,46,South Dakota,0,,M,2000,percent
+JTS000000470000000JOR,jolts_state,openings_rate,47,Tennessee,0,,M,2000,percent
+JTS000000470000000HIR,jolts_state,hires_rate,47,Tennessee,0,,M,2000,percent
+JTS000000470000000LDR,jolts_state,layoffs_rate,47,Tennessee,0,,M,2000,percent
+LASST470000000000003,laus_state,unemployment_rate,47,Tennessee,0,,M,2000,percent
+JTS000000480000000JOR,jolts_state,openings_rate,48,Texas,0,,M,2000,percent
+JTS000000480000000HIR,jolts_state,hires_rate,48,Texas,0,,M,2000,percent
+JTS000000480000000LDR,jolts_state,layoffs_rate,48,Texas,0,,M,2000,percent
+LASST480000000000003,laus_state,unemployment_rate,48,Texas,0,,M,2000,percent
+JTS000000490000000JOR,jolts_state,openings_rate,49,Utah,0,,M,2000,percent
+JTS000000490000000HIR,jolts_state,hires_rate,49,Utah,0,,M,2000,percent
+JTS000000490000000LDR,jolts_state,layoffs_rate,49,Utah,0,,M,2000,percent
+LASST490000000000003,laus_state,unemployment_rate,49,Utah,0,,M,2000,percent
+JTS000000500000000JOR,jolts_state,openings_rate,50,Vermont,0,,M,2000,percent
+JTS000000500000000HIR,jolts_state,hires_rate,50,Vermont,0,,M,2000,percent
+JTS000000500000000LDR,jolts_state,layoffs_rate,50,Vermont,0,,M,2000,percent
+LASST500000000000003,laus_state,unemployment_rate,50,Vermont,0,,M,2000,percent
+JTS000000510000000JOR,jolts_state,openings_rate,51,Virginia,0,,M,2000,percent
+JTS000000510000000HIR,jolts_state,hires_rate,51,Virginia,0,,M,2000,percent
+JTS000000510000000LDR,jolts_state,layoffs_rate,51,Virginia,0,,M,2000,percent
+LASST510000000000003,laus_state,unemployment_rate,51,Virginia,0,,M,2000,percent
+JTS000000530000000JOR,jolts_state,openings_rate,53,Washington,0,,M,2000,percent
+JTS000000530000000HIR,jolts_state,hires_rate,53,Washington,0,,M,2000,percent
+JTS000000530000000LDR,jolts_state,layoffs_rate,53,Washington,0,,M,2000,percent
+LASST530000000000003,laus_state,unemployment_rate,53,Washington,0,,M,2000,percent
+JTS000000540000000JOR,jolts_state,openings_rate,54,West Virginia,0,,M,2000,percent
+JTS000000540000000HIR,jolts_state,hires_rate,54,West Virginia,0,,M,2000,percent
+JTS000000540000000LDR,jolts_state,layoffs_rate,54,West Virginia,0,,M,2000,percent
+LASST540000000000003,laus_state,unemployment_rate,54,West Virginia,0,,M,2000,percent
+JTS000000550000000JOR,jolts_state,openings_rate,55,Wisconsin,0,,M,2000,percent
+JTS000000550000000HIR,jolts_state,hires_rate,55,Wisconsin,0,,M,2000,percent
+JTS000000550000000LDR,jolts_state,layoffs_rate,55,Wisconsin,0,,M,2000,percent
+LASST550000000000003,laus_state,unemployment_rate,55,Wisconsin,0,,M,2000,percent
+JTS000000560000000JOR,jolts_state,openings_rate,56,Wyoming,0,,M,2000,percent
+JTS000000560000000HIR,jolts_state,hires_rate,56,Wyoming,0,,M,2000,percent
+JTS000000560000000LDR,jolts_state,layoffs_rate,56,Wyoming,0,,M,2000,percent
+LASST560000000000003,laus_state,unemployment_rate,56,Wyoming,0,,M,2000,percent
+LNS14000000,cps,rate,,Unemployment rate,0,,M,1990,percent
+LNS14027662,cps,rate,,"Unemployment rate, bachelor's degree and higher, 25+",0,,M,1990,percent
+LNS14000012,cps,rate,,"Unemployment rate, 16-19",0,,M,1990,percent
+LNS14000036,cps,rate,,"Unemployment rate, 20-24",0,,M,1990,percent
+LNS11300000,cps,rate,,Labor force participation rate,0,,M,1990,percent
+LNS12300060,cps,rate,,"Employment-population ratio, 25-54",0,,M,1990,percent
+PRS85006093,productivity,productivity_index,,Nonfarm business,0,,Q,1948,index 2017=100
+PRS85006033,productivity,hours_index,,Nonfarm business,0,,Q,1948,index 2017=100
+PRS85006043,productivity,output_index,,Nonfarm business,0,,Q,1948,index 2017=100

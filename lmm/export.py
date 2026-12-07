@@ -1,0 +1,135 @@
+"""Publish marts as a static, versioned data API under data/public/v1/.
+
+Each dataset is written as JSON ({meta, data}) and CSV. The meta block carries the source,
+licence/attribution, definitions and the latest period, so the site and anyone downloading the
+files can cite and caveat it. manifest.json lists every dataset with its freshness.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from typing import Any
+
+import pandas as pd
+
+from lmm.core import log, public_dir, utcnow
+from lmm.load import target, warehouse_path
+
+SCHEMA_VERSION = "1.0"
+
+BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/developers/",
+       "license": "Public domain (U.S. government work)"}
+INDEED = {"name": "Indeed Hiring Lab", "url": "https://github.com/hiring-lab/data",
+          "license": "CC BY 4.0", "attribution": "Job postings data: Indeed Hiring Lab"}
+INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
+             "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
+
+DATASETS: list[dict[str, Any]] = [
+    {"name": "industry_jobs_monthly", "table": "fct_industry_jobs_monthly", "order": "industry_code, month",
+     "source": BLS, "date_col": "month",
+     "description": "Payroll jobs by industry (Current Employment Statistics, seasonally adjusted), thousands.",
+     "notes": ["level: 0 total, 1 supersector, 2 sector, 3 detailed industry.",
+               "ai_group marks industries we group as 'tech_core' or 'ai_buildout'. The grouping is ours, not BLS's.",
+               "pct_1y and pct_3y are null when a month in between is missing (e.g. a delayed release)."]},
+    {"name": "jolts_monthly", "table": "fct_jolts_monthly", "order": "industry_code, measure, month",
+     "source": BLS, "date_col": "month",
+     "description": "Job openings, hires, quits and layoffs rates by industry (JOLTS, seasonally adjusted), percent.",
+     "notes": ["rate_2017_19 is the industry's own 2017-2019 average, our 'normal' baseline."]},
+    {"name": "state_monthly", "table": "fct_state_monthly", "order": "fips, month",
+     "source": {**BLS, "also": INDEED}, "date_col": "month",
+     "description": "By state: unemployment rate (LAUS), JOLTS state rates, Indeed postings index (Feb 2020 = 100).",
+     "notes": ["State JOLTS estimates can lag the national release; check each column's latest month."]},
+    {"name": "postings_sector_weekly", "table": "fct_postings_sector_weekly", "order": "sector, week_ending",
+     "source": INDEED, "date_col": "week_ending",
+     "description": "Indeed job postings index by occupational sector, Feb 1 2020 = 100, last reading of each week."},
+    {"name": "postings_metro_weekly", "table": "fct_postings_metro_weekly", "order": "cbsa_code, week_ending",
+     "source": INDEED, "date_col": "week_ending",
+     "description": "Indeed job postings index by metro area, Feb 1 2020 = 100, last reading of each week."},
+    {"name": "postings_national_daily", "table": "fct_postings_national_daily", "order": "date",
+     "source": INDEED, "date_col": "date",
+     "description": "Indeed national job postings index, Feb 1 2020 = 100, daily."},
+    {"name": "ai_postings_monthly", "table": "fct_ai_postings_monthly", "order": "month",
+     "source": INDEED_AI, "date_col": "month",
+     "description": "Share of US job postings mentioning AI or GenAI terms, monthly mean.",
+     "notes": ["A posting that mentions AI is not necessarily an AI job."]},
+    {"name": "national_monthly", "table": "fct_national_monthly", "order": "month",
+     "source": BLS, "date_col": "month",
+     "description": "National payrolls, JOLTS totals and CPS unemployment and participation rates.",
+     "notes": ["October 2025 CPS rates were never published because of the federal shutdown."]},
+    {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
+     "source": BLS, "date_col": "quarter_start",
+     "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100)."},
+    {"name": "data_dates", "table": "fct_data_dates", "order": "source, dataset",
+     "source": {**BLS, "also": INDEED}, "date_col": "latest_period",
+     "description": "Latest period available in each dataset."},
+]
+
+
+def connect():
+    if target() == "neon":
+        import psycopg2
+        conn = psycopg2.connect(os.environ["NEON_DATABASE_URL"])
+        return lambda sql: pd.read_sql_query(sql, conn)
+    import duckdb
+    con = duckdb.connect(str(warehouse_path()), read_only=True)
+    return lambda sql: con.execute(sql).df()
+
+
+def _clean(v):
+    if v is None:
+        return None
+    if isinstance(v, float):
+        if math.isnan(v) or math.isinf(v):
+            return None  # never write NaN/Infinity to JSON (playbook section 5)
+        return round(v, 6) if abs(v) < 1e6 else round(v, 2)
+    if hasattr(v, "isoformat"):
+        return v.isoformat()[:10] if not hasattr(v, "hour") or str(v)[11:19] == "00:00:00" else v.isoformat()
+    if hasattr(v, "item"):
+        return _clean(v.item())
+    if v is pd.NA:
+        return None
+    return v
+
+
+def records(df: pd.DataFrame) -> list[dict]:
+    return [{k: _clean(v) for k, v in row.items()} for row in df.to_dict(orient="records")]
+
+
+def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
+    out = public_dir()
+    latest = _clean(pd.to_datetime(df[spec["date_col"]]).max()) if len(df) else None
+    meta = {"name": spec["name"], "description": spec["description"], "source": spec["source"],
+            "notes": spec.get("notes", []), "rows": len(df), "latest_period": latest,
+            "generated_at": generated_at, "schema_version": SCHEMA_VERSION, "columns": list(df.columns)}
+    (out / f"{spec['name']}.json").write_text(json.dumps({"meta": meta, "data": records(df)}, separators=(",", ":")))
+    df.to_csv(out / f"{spec['name']}.csv", index=False)
+    return {k: meta[k] for k in ("name", "description", "rows", "latest_period")} | {"source": spec["source"]["name"]}
+
+
+def export() -> dict:
+    q = connect()
+    generated_at = utcnow().isoformat()
+    manifest = []
+    for spec in DATASETS:
+        df = q(f"select * from marts.{spec['table']} order by {spec['order']}")
+        manifest.append(write_dataset(spec, df, generated_at))
+    (public_dir() / "manifest.json").write_text(json.dumps(
+        {"generated_at": generated_at, "schema_version": SCHEMA_VERSION, "datasets": manifest}, indent=1))
+    log.info("exported %s datasets", len(manifest))
+    return {"datasets": len(manifest), "rows": sum(m["rows"] for m in manifest)}
+
+
+def write_status(report: dict) -> None:
+    """Always written, even when the publish gate blocks the export, so the site can say the data
+    is held at the last good version and why."""
+    from lmm.load import read_state_table
+
+    st = read_state_table()
+    payload = {"generated_at": utcnow().isoformat(), "run_status": report.get("status"),
+               "published": report.get("published"), "gate": report.get("gate"),
+               "dbt": {k: report.get("dbt", {}).get(k) for k in ("models", "tests", "passed")}
+               | {"errors": len(report.get("dbt", {}).get("errors", [])),
+                  "warnings": len(report.get("dbt", {}).get("warnings", []))},
+               "sources": records(st)}
+    (public_dir() / "status.json").write_text(json.dumps(payload, indent=1, default=str))

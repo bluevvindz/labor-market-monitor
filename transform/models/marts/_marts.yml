@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: fct_industry_jobs_monthly
+    description: Payroll jobs by industry (BLS CES), with 1-month, 1-year, 3-year and since-Feb-2020 changes.
+    data_tests:
+      - unique_combination: {columns: [industry_code, month]}
+      - min_rows: {min_count: 100}
+    columns:
+      - name: employees_k
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 200000}}]
+      - name: pct_1y
+        data_tests: [{value_between: {min_value: -60, max_value: 60}}]
+      - name: month
+        data_tests: [{recency_days: {max_days: 120, config: {severity: warn}}}]
+
+  - name: fct_jolts_monthly
+    description: JOLTS openings, hires, quits and layoffs rates by industry against each industry's 2017-19 average.
+    data_tests:
+      - unique_combination: {columns: [industry_code, measure, month]}
+      - min_rows: {min_count: 50}
+    columns:
+      - name: rate
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 40}}]
+      - name: measure
+        data_tests: [{accepted_values: {arguments: {values: [openings_rate, hires_rate, quits_rate, layoffs_rate]}}}]
+
+  - name: fct_state_monthly
+    data_tests:
+      - unique_combination: {columns: [fips, month]}
+    columns:
+      - name: unemployment_rate
+        data_tests: [{value_between: {min_value: 0, max_value: 40}}]
+      - name: postings_index
+        data_tests: [{value_between: {min_value: 0, max_value: 1000}}]
+
+  - name: fct_postings_sector_weekly
+    data_tests:
+      - unique_combination: {columns: [sector, week_ending]}
+      - min_rows: {min_count: 50}
+    columns:
+      - name: index_total
+        data_tests: [{value_between: {min_value: 0, max_value: 1000}}]
+
+  - name: fct_postings_metro_weekly
+    data_tests:
+      - unique_combination: {columns: [cbsa_code, week_ending]}
+    columns:
+      - name: postings_index
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 2000}}]
+
+  - name: fct_postings_national_daily
+    data_tests:
+      - unique_combination: {columns: [date]}
+    columns:
+      - name: date
+        data_tests: [{recency_days: {max_days: 30, config: {severity: warn}}}]
+
+  - name: fct_ai_postings_monthly
+    data_tests:
+      - unique_combination: {columns: [month]}
+    columns:
+      - name: ai_share_pct
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 100}}]
+
+  - name: fct_national_monthly
+    data_tests:
+      - unique_combination: {columns: [month]}
+    columns:
+      - name: unemployment_rate
+        data_tests: [{value_between: {min_value: 0, max_value: 30}}]
+
+  - name: fct_productivity_quarterly
+    data_tests:
+      - unique_combination: {columns: [quarter_start]}
+    columns:
+      - name: output_index
+        data_tests: [{value_between: {min_value: 0, max_value: 1000}}]
+
+  - name: fct_data_dates
+    data_tests:
+      - unique_combination: {columns: [source, dataset]}

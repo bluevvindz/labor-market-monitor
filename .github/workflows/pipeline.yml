@@ -1,0 +1,158 @@
+name: pipeline
+
+# Unattended refresh. Every 3 hours; each source has its own cadence in config/sources.yml,
+# so most runs find nothing due and only re-check freshness.
+on:
+  schedule:
+    # GitHub's cron is best-effort and fired once in its first ~40 slots here, so
+    # heartbeat.yml is the main trigger (each run dispatches it; it dispatches the next run 3h later). This
+    # cron stays as a backup; heartbeat skips a dispatch when a run started recently.
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ignore cadence and refresh every enabled source"
+        type: boolean
+        default: false
+      only:
+        description: "Comma-separated sources to run (e.g. bls,indeed)"
+        type: string
+        default: ""
+      accept_drops:
+        description: "Raw tables allowed to shrink this run (comma-separated); see lmm/completeness.py"
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # push the data branch
+  issues: write     # failure alerts
+  actions: write    # keep-alive: re-enable the schedule so GitHub never pauses it
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LMM_DATA_DIR: ${{ github.workspace }}/data
+      LMM_WAREHOUSE: ${{ github.workspace }}/warehouse/lmm.duckdb
+      BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      LMM_USER_AGENT: ${{ secrets.LMM_USER_AGENT }}
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      LMM_ACCEPT_DROPS: ${{ inputs.accept_drops }}   # completeness guard override, one run only
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ping Healthchecks (start)
+        if: env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
+        run: curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/start" || true
+
+      - name: Check out the data branch into ./data
+        run: |
+          git config user.name "lmm-pipeline[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add data FETCH_HEAD
+          else
+            git worktree add --orphan -b data-new data
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        id: run
+        continue-on-error: true
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          python -m lmm run $ARGS
+
+      # Claim guards arrive with the site (site/src/lib/claims.js); until then nothing reads them.
+
+      - name: Commit data snapshot
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          cd data
+          tail -n 2000 run_log.jsonl > run_log.tmp 2>/dev/null || true
+          python -c "import json;print(json.dumps(json.load(open('run_report.json'))))" >> run_log.tmp 2>/dev/null || true
+          mv run_log.tmp run_log.jsonl
+          git add -A
+          # Squash to a single commit: raw snapshots and run_log.jsonl are the
+          # audit trail, so git history isn't needed and the repo stays small.
+          git checkout -q --orphan data-squash
+          # $RUNNER_TEMP/published tells the alert step this run's state is live.
+          git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || { touch "$RUNNER_TEMP/published"; exit 0; }
+          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && touch "$RUNNER_TEMP/published" && break || sleep $((i*5)); done
+
+      # GitHub pauses scheduled workflows in public repos after 60 days without
+      # repository activity. Bot pushes to the data branch may not count, so
+      # re-enable this workflow every run, which resets the timer.
+      - name: Keep schedules alive
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Re-enable only a workflow GitHub has actually paused. Calling enable on an active
+          # workflow re-registers it on every run, and no scheduled run fired on 2026-12-02
+          # while this ran unconditionally.
+          for wf in pipeline.yml heartbeat.yml; do
+            state=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf" --jq .state || echo unknown)
+            echo "$wf: $state"
+            if [ "$state" = "disabled_inactivity" ]; then
+              gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" || echo "keep-alive for $wf failed"
+            fi
+          done
+
+      - name: Alerts (GitHub issue + optional webhook)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          PUBLISHED_MARKER: ${{ runner.temp }}/published
+        run: python scripts/alert.py
+
+      - name: Upload run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-report-${{ github.run_id }}
+          path: |
+            data/run_report.json
+            transform/target/run_results.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Ping Healthchecks (result)
+        if: always() && env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
+        run: |
+          if [ "${{ steps.run.outcome }}" = "success" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
+
+      # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
+      # workflow_run event, so site.yml and heartbeat.yml wouldn't hear this run finish.
+      - name: Rebuild the site and schedule the next run
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f .github/workflows/site.yml ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/site.yml/dispatches" -f ref=main || echo "::warning::site dispatch failed"
+          fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
+
+      - name: Fail the job when the run failed (triggers GitHub's own email)
+        if: steps.run.outcome != 'success'
+        run: exit 1

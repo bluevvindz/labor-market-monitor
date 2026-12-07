@@ -52,3 +52,9 @@ Method notes:
 - For ad hoc checks, BLS was pulled through a browser tab on api.bls.gov (same-origin fetch to the v2 API, no key, 25 series per call).
 - A probe workflow using the GPU repo's secrets was refused by auto mode. Don't reuse another project's secrets for scratch work.
 - The sandbox cannot create repositories through the API. This repo was created through Kevin's signed-in browser at his request.
+
+## Pipeline notes (2026-12-07)
+
+- 381 BLS series in `transform/seeds/bls_series.csv`, each checked against the BLS API on 7 Dec 2026. `CES9000000003` (government hourly earnings) does not exist and was dropped.
+- State JOLTS estimates (openings, hires, layoffs by state) end at December 2025 in the API as of 7 Dec 2026, while national JOLTS runs through October 2026. Reason not yet checked. The data-dates view must show this, and state pages must not present December 2025 as current.
+- Indeed metro, state and sector files are thinned to the last reading of each week; the national index stays daily.

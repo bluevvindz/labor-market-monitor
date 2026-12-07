@@ -1,0 +1,9 @@
+era_id,label,kind,start_month,end_month,note
+dotcom_recession,2001 recession,recession,2001-03-01,2001-11-01,NBER business-cycle peak to trough
+great_recession,2007-09 recession,recession,2007-12-01,2009-06-01,NBER business-cycle peak to trough
+covid_recession,2020 recession,recession,2020-02-01,2020-04-01,NBER business-cycle peak to trough
+pre_pandemic,Pre-pandemic,regime,2017-01-01,2019-12-01,Baseline years used for "normal" rates
+pandemic,Pandemic,regime,2020-03-01,2021-03-01,Lockdowns and reopening
+hot_market,Hot market,regime,2021-04-01,2022-02-01,Record openings and quits
+rate_hikes,Rate hikes,regime,2022-03-01,2023-06-01,Fed hikes from March 2022; tech layoffs
+ai_era,AI era,regime,2023-07-01,,From mid-2023; starts after ChatGPT (Nov 2022) and the rate-hike cooling
