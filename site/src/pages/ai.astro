@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import { rows, metaOf, monthLabel } from '../lib/data.js';
+import { u } from '../lib/url.js';
+const occ = rows('occupation_ai').filter((r) => r.exposure_human_beta != null && r.employment != null);
+const groups = rows('ai_exposure_groups');
+const metros = rows('metro_ai').filter((r) => r.pct_jobs_top_fifth != null && r.employment >= 100000);
+const ai = rows('ai_postings_monthly').filter((r) => r.ai_share_pct != null);
+const year = metaOf('occupation_ai').latest_period?.slice(0, 4);
+const ready = occ.length > 0 && groups.length === 5;
+const total = occ.reduce((a, r) => a + r.employment, 0);
+// the share of all jobs in occupations with a strictly lower score; tied occupations get the same value
+const below = new Map(occ.map((r) => [r.occ_code, occ.reduce((a, x) => a + (x.exposure_human_beta < r.exposure_human_beta ? x.employment : 0), 0) / total]));
+const client = occ.map((r) => ({ c: r.occ_code, t: r.occ_title, e: Math.round(r.employment), w: r.median_annual_wage, h: r.exposure_human_beta, g: r.exposure_gpt4_beta, q: r.exposure_quintile, m: r.exposure_method, b: Math.round(100 * below.get(r.occ_code)) }));
+const fmtK = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
+const usd = (v) => (v == null ? 'n/a' : `$${Math.round(v / 1000)}k`);
+const top = [...metros].sort((a, b) => b.pct_jobs_top_fifth - a.pct_jobs_top_fifth);
+// AI postings: latest full month against the first month of the site's AI era (from the eras table)
+const aiEra = rows('eras').find((e) => e.era_id === 'ai_era');
+const lastAi = ai.filter((r) => r.days == null || r.days >= 20).at(-1);
+const eraAi = aiEra ? ai.find((r) => String(r.month).slice(0, 7) === String(aiEra.start_month).slice(0, 7)) : null;
+// if the tracker does not reach back to the era start, compare with its first month and say so
+const firstAi = eraAi ?? ai[0];
+const firstWhy = eraAi ? "when this site's AI era starts" : 'the earliest month this site holds';
+const wageLow = groups.find((g) => g.exposure_quintile === 1)?.avg_median_wage, wageHigh = groups.find((g) => g.exposure_quintile === 5)?.avg_median_wage;
+// The wage sentence is generated from the data: which verb it uses depends on the five group wages.
+const gs = [...groups].sort((a, b) => a.exposure_quintile - b.exposure_quintile);
+const wages = gs.map((g) => g.avg_median_wage);
+const wagesOk = wages.length === 5 && wages.every((w) => w != null);
+const rising = wagesOk && wages.every((w, i) => i === 0 || w > wages[i - 1]);
+const topIsMax = wagesOk && wageHigh === Math.max(...wages);
+const peak = wagesOk ? wages.indexOf(Math.max(...wages)) : -1;
+const groupName = ['least exposed', 'second-least exposed', 'middle', 'second-most exposed', 'most exposed'];
+const wageLine = !wagesOk ? null
+  : rising ? 'Pay rises with exposure at every step'
+  : topIsMax ? 'The most exposed jobs are the best paid, though pay does not rise at every step'
+  : wageHigh > wageLow ? `Pay is highest in the ${groupName[peak]} group, and higher in the most exposed group than the least`
+  : 'The most exposed jobs are not better paid than the least exposed';
+const shares = gs.map((g) => (100 * g.employment) / gs.reduce((a, x) => a + x.employment, 0));
+const evenFifths = shares.length === 5 && shares.every((v) => v >= 15 && v <= 25);
+// the biggest occupations in the most exposed fifth, named from the data
+const bigTop = occ.filter((r) => r.exposure_quintile === 5).sort((a, b) => b.employment - a.employment).slice(0, 3);
+// BLS titles can contain commas ("Office Clerks, General"), so the list uses semicolons
+const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('; ')}; and ${xs.at(-1)}`);
+---
+<Base title="Your job and AI" description="Look up any occupation: how many of its tasks 2023-era AI could speed up, how many people do it and what it pays, and how exposed your metro's jobs are.">
+  <h1>Your job and AI</h1>
+  <p class="lede">Look up any occupation to see how many of its listed tasks a language model could speed up, by a published 2023 research estimate, next to how many people do that job and what it pays. Exposure is not job loss: a task AI can help with may be made faster rather than taken away.</p>
+  {!ready && <p class="panel band">The occupation data has not loaded yet. This page fills in after the next pipeline run that includes it.</p>}
+  {ready && <>
+  <section class="panel band" aria-label="Find your job">
+    <div class="controls">
+      <label class="field" style="flex:1 1 22em">Your occupation
+        <input type="search" id="pick" list="occ-list" placeholder="Type a job, e.g. accountant" autocomplete="off" />
+      </label>
+      <button class="btn ghost" id="share" type="button">Copy link to this view</button>
+    </div>
+    <datalist id="occ-list"></datalist>
+    <p class="hint" id="share-msg" aria-live="polite" style="margin:8px 0 0"></p>
+  </section>
+
+  <section class="band" aria-live="polite">
+    <h2 id="o-title">Pick an occupation</h2>
+    <div class="grid4" id="o-tiles"></div>
+    <p class="hint" id="o-note"></p>
+  </section>
+
+  <section class="band">
+    <h2>Who is most exposed</h2>
+    <p>All US wage and salary jobs in {year}, split by exposure score into five groups{evenFifths ? ' of roughly a fifth of jobs each' : ''}; occupations with the same score stay together.{wageLine && <> {wageLine}: the average job in the most exposed group is in an occupation with a median wage of {usd(wageHigh)}, against {usd(wageLow)} in the least exposed group.</>}{bigTop.length === 3 && <> The biggest occupations in the most exposed group: {listJoin(bigTop.map((r) => `${r.occ_title} (${fmtK(r.employment)})`))}.</>}</p>
+    <div class="panel"><div class="bars" role="list">
+      {groups.map((g) => <div class="bar" role="listitem" style="cursor:default">
+        <span>{['Least exposed', 'Low', 'Middle', 'High', 'Most exposed'][g.exposure_quintile - 1]} <span class="mute small">(scores {(g.exposure_min * 100).toFixed(0)}% to {(g.exposure_max * 100).toFixed(0)}%; {shares[g.exposure_quintile - 1].toFixed(0)}% of jobs)</span></span>
+        <span class="track plain"><b style={`left:0;width:${g.avg_median_wage == null ? 0 : (100 * g.avg_median_wage) / Math.max(...wages.filter((w) => w != null))}%;background:var(--slate)`}></b></span>
+        <span class="v">{usd(g.avg_median_wage)}</span>
+      </div>)}
+    </div></div>
+    <p class="source">Bars: employment-weighted average of each occupation's median annual wage. Leaves out jobs with no published median, mainly occupations paid above the top wage BLS publishes, such as many doctors, so the groups holding them read a little low. BLS Occupational Employment and Wage Statistics, May {year}; exposure scores: Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
+  </section>
+
+  {top.length > 0 && <section class="band">
+    <h2>Metro areas with the most exposed jobs</h2>
+    <p>Share of each metro's jobs that fall in the nation's most exposed group. Metros with at least 100,000 jobs in the data.</p>
+    {top.length >= 16 ? <div class="grid2">
+      <div class="panel"><h3>Most exposed</h3><table><tbody>{top.slice(0, 8).map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>
+      <div class="panel"><h3>Least exposed</h3><table><tbody>{top.slice(-8).reverse().map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>
+    </div> : <div class="panel"><table><tbody>{top.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>}
+    <p class="source">BLS OEWS, May {year}. Counts only the job counts BLS publishes for each metro.</p>
+  </section>}
+
+  {lastAi && firstAi && firstAi !== lastAi && <section class="band">
+    <h2>Job postings that mention AI</h2>
+    <p>{lastAi.ai_share_pct.toFixed(1)}% of US job postings on Indeed mentioned AI or generative AI terms in {monthLabel(lastAi.month)}, against {firstAi.ai_share_pct.toFixed(1)}% in {monthLabel(firstAi.month)}, {firstWhy}. A posting that mentions AI is not necessarily an AI job.</p>
+    <p class="source">Indeed Hiring Lab AI tracker (CC BY 4.0).</p>
+  </section>}
+
+  <section class="band">
+    <h2>What the score means</h2>
+    <p>The score is the share of an occupation's listed tasks that a worker using a language model could do at least twice as fast at the same quality, counting tasks that would also need software built on top of the model at half weight. It counts tasks, not time spent on them. Annotators familiar with language models, several linked to OpenAI, rated each work activity in early 2023 using the authors' rubric; the paper discusses that bias. GPT-4's own rating is shown alongside. The score says nothing about whether employers will cut jobs, and it does not update as models improve. Where the exposure file has no score for an occupation, it is the plain average of related occupations, and the page says so.</p>
+    <p><a href={u('/data')}>Download the occupation data</a>.</p>
+  </section>
+  </>}
+
+  <script define:vars={{ client }}>
+    window.__OCC = client;
+  </script>
+  <script>
+    import { readState, writeState, esc } from '../scripts/chart.js';
+    const O = window.__OCC || [];
+    if (O.length) {
+      const $ = (id) => document.getElementById(id);
+      const by = new Map(O.map((o) => [o.c, o]));
+      const DEF = { o: (O.find((o) => o.c === '13-2011') || O[0]).c };
+      const S = readState(DEF);
+      if (!by.has(S.o)) S.o = DEF.o;
+      $('occ-list').innerHTML = O.map((o) => `<option value="${esc(o.t)}"></option>`).join('');
+      const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
+      const pct = (v) => (v == null ? 'n/a' : `${Math.round(v * 100)}%`);
+      const group = ['least exposed', 'second-least exposed', 'middle', 'second-most exposed', 'most exposed'];
+      const notes = {
+        exact: '',
+        all_other_proxy: 'This is a catch-all "All Other" group; its score comes from the few named specialties under it.',
+        aggregate: 'BLS publishes this only as a combined group; the score is the plain average of the occupations it contains.',
+        related: 'The exposure study has no score for this exact occupation; this is the plain average of related occupations.',
+      };
+      function render() {
+        writeState(S, DEF);
+        const o = by.get(S.o);
+        $('o-title').textContent = o.t;
+        $('o-tiles').innerHTML = [
+          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating: ${pct(o.g)}`],
+          ['Compared with other jobs', `${o.b}%`, `of US wage and salary jobs score lower. This job is in the ${group[o.q - 1]} group.`],
+          ['People in this job', o.e.toLocaleString('en-US'), 'wage and salary jobs, May survey'],
+          ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS does not publish a median for this job, often because it is above the top wage it publishes' : 'a year'],
+        ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d mute">${esc(d)}</div></div>`).join('');
+        $('o-note').textContent = notes[o.m] ?? '';
+      }
+      // exact title first; otherwise a single title containing what was typed
+      function pick(final) {
+        const q = $('pick').value.trim().toLowerCase();
+        if (!q) { $('share-msg').textContent = ''; return; }
+        const exact = O.find((x) => x.t.toLowerCase() === q);
+        const part = exact ? [exact] : O.filter((x) => x.t.toLowerCase().includes(q));
+        if (part.length === 1) { S.o = part[0].c; $('share-msg').textContent = ''; render(); }
+        else if (!final) $('share-msg').textContent = '';
+        else $('share-msg').textContent = part.length ? `${part.length} jobs match; pick one from the list.` : 'No job matches that; try a shorter word.';
+      }
+      $('pick').addEventListener('input', () => pick(false));
+      $('pick').addEventListener('change', () => pick(true));
+      $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share-msg').textContent = 'Link copied.'; } catch { $('share-msg').textContent = location.href; } });
+      render();
+    }
+  </script>
+</Base>

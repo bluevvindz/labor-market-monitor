@@ -6,6 +6,7 @@ const font = 'file://' + require.resolve('@fontsource-variable/schibsted-grotesk
 const cards = {
   home: ['Public data, updated on its own', 'Who is hiring, and who is cutting', 'US jobs by industry and era, from BLS data and Indeed job postings.'],
   industries: ['Industries', 'Pick an industry, any period', 'Jobs, hiring and layoffs against the 2017 to 2019 normal. Compare any two.'],
+  ai: ['Your job and AI', 'How exposed is your job to AI?', 'Look up any occupation: its AI exposure score, how many people do it, and what it pays.'],
   data: ['Data', 'Data dates and downloads', 'How current each source is, and every dataset as CSV and JSON.'],
 };
 const html = ([eyebrow, title, sub]) => `<!doctype html><html><head><style>
