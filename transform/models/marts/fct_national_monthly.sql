@@ -12,6 +12,8 @@ select month,
     max(case when series_id = 'LNS14027662' then value end) as unemployment_rate_ba_plus,
     max(case when series_id = 'LNS14000012' then value end) as unemployment_rate_16_19,
     max(case when series_id = 'LNS14000036' then value end) as unemployment_rate_20_24,
+    max(case when series_id = 'LNS14000089' then value end) as unemployment_rate_25_34,
+    max(case when series_id = 'LNS14000060' then value end) as unemployment_rate_25_54,
     max(case when series_id = 'LNS11300000' then value end) as participation_rate,
     max(case when series_id = 'LNS12300060' then value end) as prime_age_epop
 from {{ ref('stg_bls') }}

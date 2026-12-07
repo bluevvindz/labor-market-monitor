@@ -375,6 +375,8 @@ LNS14000000,cps,rate,,Unemployment rate,0,,M,1990,percent
 LNS14027662,cps,rate,,"Unemployment rate, bachelor's degree and higher, 25+",0,,M,1990,percent
 LNS14000012,cps,rate,,"Unemployment rate, 16-19",0,,M,1990,percent
 LNS14000036,cps,rate,,"Unemployment rate, 20-24",0,,M,1990,percent
+LNS14000089,cps,rate,,"Unemployment rate, 25-34",0,,M,1990,percent
+LNS14000060,cps,rate,,"Unemployment rate, 25-54",0,,M,1990,percent
 LNS11300000,cps,rate,,Labor force participation rate,0,,M,1990,percent
 LNS12300060,cps,rate,,"Employment-population ratio, 25-54",0,,M,1990,percent
 PRS85006093,productivity,productivity_index,,Nonfarm business,0,,Q,1948,index 2017=100
