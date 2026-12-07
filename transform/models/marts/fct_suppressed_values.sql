@@ -1,14 +1,11 @@
--- Published values we hold back because they are implausible on their face. A held value is set to
--- null in the marts that use it and listed here with the reason, so the site can say so and the
--- rest keeps updating. Tests cap how many can be held: a unit or parsing error would hit many rows
--- and must still block the publish.
---
--- State layoffs rate above 10% of jobs in a month, outside the March-May 2020 lockdown (when BLS
--- published real rates up to 17.3%). Example: Idaho, December 2025, 10.9% (96,000 layoffs, against
--- 39,000 in November), the last month before state JOLTS moved to an annual release.
-select 'state_monthly' as dataset, b.industry_code as fips, st.name as place, b.month, 'layoffs_rate' as measure, b.value,
-       'State layoffs above 10% of jobs in one month outside the 2020 lockdown; held as implausible' as reason
-from {{ ref('stg_bls') }} b
-left join {{ ref('states') }} st on st.fips = b.industry_code
-where program = 'jolts_state' and measure = 'layoffs_rate' and value > 10
-  and not (b.month between date '2020-03-01' and date '2020-05-01')
+-- Source values we hold back, from the reviewed list in seeds/held_values.csv. Each hold was
+-- checked by a person against the source and names the exact value it holds: if the source
+-- revises the value, the hold stops applying and the plausibility tests judge the new value.
+-- Anything new and implausible is not held automatically; it blocks the publish until reviewed.
+select h.dataset, h.fips, st.name as place, h.month, h.measure, b.value, h.reviewed, h.note as reason
+from {{ ref('held_values') }} h
+join {{ ref('stg_bls') }} b
+  on b.industry_code = h.fips and b.month = h.month and b.measure = h.measure
+ and b.program = 'jolts_state' and abs(b.value - h.value) < 0.001
+left join {{ ref('states') }} st on st.fips = h.fips
+where h.dataset = 'state_monthly'
