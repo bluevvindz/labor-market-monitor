@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: bls_series
+      - name: indeed_postings
+      - name: indeed_sector
+      - name: indeed_state
+      - name: indeed_metro
+      - name: indeed_ai
+      - name: pipeline_state

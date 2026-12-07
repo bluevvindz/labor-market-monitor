@@ -1,0 +1,17 @@
+# Source registry. A source runs only when it is enabled AND due (hours since its last success
+# >= cadence_hours), unless --force is passed. stale_after_hours drives the freshness alert.
+# requires_env: a missing secret means "waiting for setup", not a failure.
+
+bls:
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 1200   # monthly releases; federal shutdowns can delay them for weeks
+  critical: true
+  requires_env: BLS_API_KEY
+  start_year: 2000
+
+indeed:
+  enabled: true
+  cadence_hours: 20         # Hiring Lab refreshes weekly
+  stale_after_hours: 336
+  critical: false

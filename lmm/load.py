@@ -1,0 +1,143 @@
+"""Load raw Parquet into the warehouse `raw` schema (DuckDB or Postgres/Neon).
+
+RAW_SCHEMAS is the contract between ingestion and dbt: every raw table
+always exists with these columns and types, even before its source has
+ever succeeded (e.g. Keepa while disabled), so dbt never breaks on a
+missing file and type drift in a source shows up as a load error here.
+"""
+from __future__ import annotations
+
+import io
+import os
+from pathlib import Path
+
+import pandas as pd
+
+from lmm.core import REPO_ROOT, log, table_root
+
+T, D, INT, DATE, TS = "text", "double", "bigint", "date", "timestamptz"
+
+RAW_SCHEMAS: dict[str, dict[str, str]] = {
+    "bls_series": {"series_id": T, "year": INT, "period": T, "month": DATE, "value": D,
+                   "footnotes": T, "fetched_at": TS},
+    "indeed_postings": {"date": DATE, "variable": T, "index_sa": D, "index_nsa": D, "fetched_at": TS},
+    "indeed_sector": {"date": DATE, "variable": T, "sector": T, "index_sa": D, "fetched_at": TS},
+    "indeed_state": {"date": DATE, "state": T, "index_sa": D, "fetched_at": TS},
+    "indeed_metro": {"date": DATE, "metro": T, "cbsa_code": T, "index_sa": D, "fetched_at": TS},
+    "indeed_ai": {"date": DATE, "ai_share_pct": D, "fetched_at": TS},
+    "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
+                       "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
+                       "stale_after_hours": D, "is_stale": T, "last_error": T},
+}
+
+DUCK_TYPES = {T: "VARCHAR", D: "DOUBLE", INT: "BIGINT", DATE: "DATE", TS: "TIMESTAMPTZ"}
+PG_TYPES = {T: "text", D: "double precision", INT: "bigint", DATE: "date", TS: "timestamptz"}
+
+
+def target() -> str:
+    return "neon" if os.environ.get("NEON_DATABASE_URL") else "duckdb"
+
+
+def warehouse_path() -> Path:
+    p = Path(os.environ.get("LMM_WAREHOUSE", REPO_ROOT / "warehouse" / "lmm.duckdb"))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def read_state_table() -> pd.DataFrame:
+    from lmm.core import State, load_sources_config
+
+    st, cfg = State(), load_sources_config()
+    rows = []
+    for name, c in cfg.items():
+        s = st.source(name)
+        h = st.hours_since_success(name)
+        stale_after = float(c.get("stale_after_hours") or 0)
+        rows.append({"source": name, "enabled": str(bool(c.get("enabled"))).lower(),
+                     "critical": str(bool(c.get("critical"))).lower(), "status": s.get("status", "never_run"),
+                     "last_attempt_at": s.get("last_attempt_at"), "last_success_at": s.get("last_success_at"),
+                     "last_data_date": s.get("last_data_date"), "rows": s.get("rows"),
+                     "consecutive_failures": s.get("consecutive_failures", 0),
+                     "stale_after_hours": stale_after,
+                     "is_stale": str(bool(c.get("enabled")) and stale_after > 0 and (h is None or h > stale_after)).lower(),
+                     "last_error": s.get("last_error")})
+    return pd.DataFrame(rows, columns=list(RAW_SCHEMAS["pipeline_state"]))
+
+
+def read_raw(table: str) -> pd.DataFrame:
+    cols = RAW_SCHEMAS[table]
+    if table == "pipeline_state":
+        return coerce(read_state_table(), cols)
+    files = sorted(table_root(table).glob("*.parquet"))
+    frames = [pd.read_parquet(f) for f in files]
+    frames = [f for f in frames if not f.empty]
+    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=list(cols))
+    for c in cols:
+        if c not in df.columns:
+            df[c] = None
+    return coerce(df[list(cols)], cols)
+
+
+def coerce(df: pd.DataFrame, cols: dict[str, str]) -> pd.DataFrame:
+    """Normalise dtypes to the contract (e.g. ints that pandas made float because of NaN)."""
+    df = df.copy()
+    for c, t in cols.items():
+        if t == INT:
+            df[c] = pd.to_numeric(df[c], errors="coerce").round().astype("Int64")
+        elif t == D:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+        elif t == DATE:
+            df[c] = pd.to_datetime(df[c], errors="coerce").dt.date
+        elif t == TS:
+            df[c] = pd.to_datetime(df[c], errors="coerce", utc=True, format="ISO8601")
+        else:
+            df[c] = df[c].astype("string")
+    return df
+
+
+def load_duckdb() -> dict[str, int]:
+    import duckdb
+
+    con = duckdb.connect(str(warehouse_path()))
+    con.execute("CREATE SCHEMA IF NOT EXISTS raw")
+    counts = {}
+    for table, cols in RAW_SCHEMAS.items():
+        df = read_raw(table)
+        select = ", ".join(f'TRY_CAST("{c}" AS {DUCK_TYPES[t]}) AS "{c}"' for c, t in cols.items())
+        con.register("src_df", df)
+        con.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT {select} FROM src_df")
+        con.unregister("src_df")
+        counts[table] = len(df)
+    con.close()
+    return counts
+
+
+def load_postgres() -> dict[str, int]:
+    import psycopg2
+
+    conn = psycopg2.connect(os.environ["NEON_DATABASE_URL"])
+    counts = {}
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE SCHEMA IF NOT EXISTS raw")
+            for table, cols in RAW_SCHEMAS.items():
+                df = read_raw(table)
+                ddl = ", ".join(f'"{c}" {PG_TYPES[t]}' for c, t in cols.items())
+                # load into a staging table, then swap, so readers never see a half-loaded table
+                cur.execute(f"DROP TABLE IF EXISTS raw.{table}__load")
+                cur.execute(f"CREATE TABLE raw.{table}__load ({ddl})")
+                buf = io.StringIO()
+                df.to_csv(buf, index=False, header=False, na_rep="\\N")
+                buf.seek(0)
+                cur.copy_expert(f"COPY raw.{table}__load FROM STDIN WITH (FORMAT csv, NULL '\\N')", buf)
+                cur.execute(f"DROP TABLE IF EXISTS raw.{table} CASCADE")
+                cur.execute(f"ALTER TABLE raw.{table}__load RENAME TO {table}")
+                counts[table] = len(df)
+    conn.close()
+    return counts
+
+
+def load() -> dict[str, int]:
+    counts = load_postgres() if target() == "neon" else load_duckdb()
+    log.info("loaded raw tables into %s: %s", target(), counts)
+    return counts

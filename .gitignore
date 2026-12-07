@@ -1,0 +1,13 @@
+data/
+data_private/
+warehouse/
+transform/target/
+transform/logs/
+transform/dbt_packages/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+site/dist/
+site/.astro/
+logs/
