@@ -48,7 +48,7 @@ export function lineChart(box, opts) {
       const xa = X(Math.max(a, i0)), xb = X(Math.min((b < 0 ? i1 : b) + 1, i1));
       const rec = e.kind === 'recession';
       g += `<rect x="${xa}" y="${T}" width="${Math.max(1, xb - xa)}" height="${H - T - B}" fill="${rec ? css('--ink') : css('--band')}" ${rec ? 'opacity="0.13"' : ''}/>`;
-      if (!narrow && (xb - xa > 60 || (rec && xb - xa > 14))) g += `<text x="${xa + 4}" y="${rec ? H - B - 6 : T + 12}" font-size="11.5" fill="${css('--mute')}">${esc(rec ? e.label.replace(' recession', '') + ' recession' : e.label)}</text>`;
+      if (!narrow && (xb - xa > 60 || (rec && xb - xa > (e.label.length + 10) * 6.5))) g += `<text x="${xa + 4}" y="${rec ? H - B - 6 : T + 12}" font-size="11.5" fill="${css('--mute')}">${esc(rec ? e.label.replace(' recession', '') + ' recession' : e.label)}</text>`;
     }
     for (const v of niceTicks(lo, hi, narrow ? 4 : 6)) {
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`;

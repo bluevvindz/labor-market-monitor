@@ -8,7 +8,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
 ---
 <Base title="Industries" description="Pick any industry: jobs, openings, hires, quits and layoffs against its own normal, compared with any other industry, over any period.">
   <h1>Pick an industry, any period</h1>
-  <p class="lede">Payroll jobs for {count} industries and groups, with hiring, quits and layoffs set against the 2017 to 2019 normal of the JOLTS group each one belongs to. Click a bar to switch industry, drag across a chart to zoom in, and share the link: it keeps your view.</p>
+  <p class="lede">Payroll jobs for {count} industries and groups, with openings, hiring, quits and layoffs set against the 2017 to 2019 normal of the JOLTS group each one belongs to. Click a bar to switch industry, drag across a chart to zoom in, and share the link: it keeps your view.</p>
 
   <section class="panel band" aria-label="Choose what to show" style="margin-top:20px">
     <div class="controls">
@@ -114,7 +114,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         if (jo && jo.rates.layoffs_rate && jo.normal.layoffs_rate != null) {
           const b = lastWith(jo.rates.layoffs_rate.slice(0, M.indexOf(S.to) + 1));
           const a = b - 5;
-          if (b >= 0 && a >= M.indexOf(S.from)) {
+          const full = b >= 0 && jo.rates.layoffs_rate.slice(a, b + 1).every((v) => v != null);
+          if (full && a >= M.indexOf(S.from)) {
             const lay = mean(jo.rates.layoffs_rate, M[a], M[b]), hir = mean(jo.rates.hires_rate || [], M[a], M[b]);
             s += ` In ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'this industry' : jo.name}, layoffs averaged ${lay.toFixed(1)}% of jobs a month in the six months to ${monthName(M[b])}, against ${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019${hir != null && jo.normal.hires_rate != null ? `, and hires ${hir.toFixed(1)}% against ${jo.normal.hires_rate.toFixed(1)}%` : ''}.`;
           }

@@ -51,13 +51,13 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
   <section class="band grid2">
     <div class="panel">
       <h2>Adding jobs fastest</h2>
-      <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>}
       {up.length === 0 && <p>No sector added jobs over the year.</p>}
       <table><tbody>{up.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
     <div class="panel">
       <h2>Losing jobs fastest</h2>
-      <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>}
       {down.length === 0 && <p>No sector lost jobs over the year.</p>}
       <table><tbody>{down.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
