@@ -1,0 +1,54 @@
+# Labor Market Monitor: findings, steps and decisions log
+
+Running log for this project. Add to it every time a finding, method or decision changes.
+Lessons that apply to every project live in `docs/PLAYBOOK.md` (copied from the GPU build).
+
+## Decisions
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-04 | Project two is labor and hiring. | Kevin |
+| 2026-12-04 | Kevin's thesis is a question to test, not the headline: "AI is hiring and everywhere else is firing"; "AI will create growth but not jobs"; "AI displaces jobs and will start eliminating them". | Kevin, coordinator |
+| 2026-12-04 | No forecasts. The economy-vs-jobs angle is a scorecard by era ("when does growth stop turning into jobs"), not a prediction. | Kevin (carried over from GPU site) |
+| 2026-12-07 | Scope approved. Repo `bluevvindz/labor-market-monitor` (public), site at `jobs.secondorderdata.com`. | Kevin |
+| 2026-12-07 | Make it much more interactive, closer to a Tableau Public / Our World in Data feel, built into the site (no Tableau embed). | Kevin |
+| 2026-12-07 | Finish and read the playbook before any site or pipeline work. | Kevin |
+
+## Data test, 2026-12-04
+
+Scope doc with charts: https://claude.ai/artifact/JSN6TRf98wvU1tQ6EP91wC
+
+Data pulled Dec 4, 2026. BLS payrolls through Nov 2026, JOLTS through Oct 2026, Indeed postings through Nov 13 2026, Indeed AI tracker through Nov 2026. Oct 2025 CPS is missing (43-day federal shutdown).
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| AI is hiring | Mixed | AI-mention share of US postings 2.0% (early 2024) to 7.6%. But CES computer systems design -4.1% and data processing/hosting -6.2% (Nov 2023 to Nov 2026). Indeed postings: SF metro 73, Seattle 68 (Feb 2020 = 100; national ~104), weakest big metros. Growing: building equipment contractors +7.4%, electrical equipment +7.0%, nonresidential building +6.4%, power generation +6.0%; postings for mechanical +46%, industrial +44%, electrical engineers +37% YoY. Link to data centers is a guess until checked against Census construction spending. |
+| Everywhere else is firing | Not supported | JOLTS layoff rate 1.07%/mo (May-Oct 2026 avg) vs 1.22% (2017-19). Hires 3.3% vs 3.8%: low-hire, low-fire. Exceptions: information layoffs 1.83% vs 1.24%; federal government jobs -9.8% in 3 years. |
+| Growth but not jobs | Fits so far, cause unproven | Nonfarm business output ~3%/yr since 2023, hours ~0.3%/yr (2017-19: 3.3% and 1.4%). Productivity rose in 2023 before broad AI use; 2025-26 immigration slowdown also holds hours down; unemployment rose 3.6% (2023) to 4.0-4.5%. |
+| AI is displacing jobs | Mixed, at the entry door | Indeed postings for 13 AI-exposed groups vs 12 hands-on groups: exposed peaked Apr 2022 (rate hikes, 7 months before ChatGPT); ratio fell 1.12 to 0.73 by mid-2023, flat since mid-2024 (0.755 now). Stanford Digital Economy Lab (ADP, Aug 2026): ages 22-25 in most exposed jobs ~19% below counterfactual, up from 15% a year earlier, concentrated in automating (not augmenting) uses. Descriptive, not causal. |
+
+Method notes:
+- Exposed vs hands-on grouping of Indeed sectors was my judgment for the test. The build must use a published exposure index mapped to occupations.
+- Productivity table uses the average of quarterly annualized rates (BLS PRS85006092/032/042). 2020-22 is the pandemic regime; never compare across it.
+- Indeed "AI tracker" counts ads that mention AI anywhere. It is not a count of AI jobs.
+
+## Data availability (free sources)
+
+- JOLTS: national ~20 industries, states as totals; monthly, ~5 weeks lag. No metro or occupation.
+- CES / State and Metro CES: ~900 national industries; states and metros at broad industry; monthly.
+- QCEW: county by 6-digit industry, quarterly, 5-6 months lag.
+- LAUS / CPS: unemployment for states, metros, counties; national by age, education, occupation (noisy).
+- DOL weekly claims: national and state, weekly. No industry.
+- WARN: state notices only, 50 formats. Cleveland Fed compilation (openICPSR 155161) is behind a login and last updated Jun 2026: not usable unattended.
+- Indeed Hiring Lab (CC BY 4.0, github.com/hiring-lab/data): 46 occupation groups national; totals for states and 592 metros. Attribution required.
+- Indeed AI tracker (CC BY 4.0, github.com/hiring-lab/ai-tracker): national AI-mention share.
+- OEWS: ~830 occupations by metro, yearly.
+- BEA GDP national, by industry, by state; BLS productivity.
+- Gap: AI roles by job title or skill. Lightcast/LinkedIn are paid or forbid reuse. Revelio public stats: reuse terms unclear, ask first.
+
+## Access notes (things that cost time)
+
+- The Claude sandbox cannot reach bls.gov, FRED, DOL or Census (proxy 403). GitHub is reachable. GitHub Actions runners can reach the government sources, so the production pipeline is fine.
+- For ad hoc checks, BLS was pulled through a browser tab on api.bls.gov (same-origin fetch to the v2 API, no key, 25 series per call).
+- A probe workflow using the GPU repo's secrets was refused by auto mode. Don't reuse another project's secrets for scratch work.
+- The sandbox cannot create repositories through the API. This repo was created through Kevin's signed-in browser at his request.
