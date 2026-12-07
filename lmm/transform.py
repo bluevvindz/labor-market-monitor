@@ -45,7 +45,7 @@ def summarize(results_path) -> dict:
             out["tests"] += 1
         if status in ("error", "fail", "runtime error"):
             out["errors"].append({"node": uid, "status": status, "message": (r.get("message") or "")[:500],
-                                  "failures": r.get("failures")})
+                                  "failures": r.get("failures"), "relation": r.get("relation_name")})
         elif status == "warn":
             out["warnings"].append({"node": uid, "message": (r.get("message") or "")[:300],
                                     "failures": r.get("failures")})
@@ -64,7 +64,37 @@ def build() -> dict:
     summary["target"] = target()
     if not summary["ok"]:
         log.error("dbt build failed:\n%s\n%s", tail, proc.stderr[-2000:])
+        for e in summary["errors"]:
+            rows = failing_rows(e.get("relation"))
+            if rows:
+                e["rows"] = rows
+                log.error("failing rows for %s: %s", e["node"].split(".")[-1], rows)
     else:
         log.info("dbt build ok: %s models, %s tests, %s warnings",
                  summary.get("models"), summary.get("tests"), len(summary["warnings"]))
     return summary
+
+
+def failing_rows(relation: str | None, limit: int = 5) -> list[dict]:
+    """The first rows a failed test stored (store_failures), so an alert names what broke.
+    Only public, aggregate data reaches these tables."""
+    if not relation:
+        return []
+    sql = f"select * from {relation} limit {limit}"
+    try:
+        if target() == "neon":
+            import psycopg2
+            with psycopg2.connect(os.environ["NEON_DATABASE_URL"]) as con, con.cursor() as cur:
+                cur.execute(sql)
+                cols = [d[0] for d in cur.description]
+                return [{c: str(v) for c, v in zip(cols, row, strict=True)} for row in cur.fetchall()]
+        import duckdb
+        con = duckdb.connect(str(warehouse_path()), read_only=True)
+        try:
+            df = con.execute(sql).df()
+        finally:
+            con.close()
+        return [{k: str(v) for k, v in r.items()} for r in df.to_dict("records")]
+    except Exception as exc:  # never let diagnostics break the run
+        log.warning("could not read failing rows from %s: %s", relation, exc)
+        return []

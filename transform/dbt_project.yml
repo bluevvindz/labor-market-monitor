@@ -30,4 +30,6 @@ seeds:
       +column_types: {start_month: date, end_month: date}
 
 data_tests:
-  +store_failures: false
+  # failing rows land in the audit schema so the run log and alert can name them
+  +store_failures: true
+  +schema: audit
