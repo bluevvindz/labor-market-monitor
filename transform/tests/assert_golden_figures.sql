@@ -1,6 +1,8 @@
 -- Golden figures: numbers a person copied by hand from the BLS news release tables (a different
 -- channel from the API we ingest), with the table URL and date checked. Each must be reproduced
--- within its tolerance: 1% for payroll levels (the February benchmark revision moves them), 0.15
+-- within its tolerance: 0.5% for payroll levels (tight enough to catch a seasonally adjusted vs
+-- unadjusted mix-up, loose enough for monthly revisions; a large February benchmark may need a
+-- re-check), 0.15
 -- points for rates. Never edit a golden figure to make this pass. When a real revision moves a
 -- value past its tolerance, re-check it against the current release and update value, source and
 -- checked date together. Offline (fixture) runs skip this test.

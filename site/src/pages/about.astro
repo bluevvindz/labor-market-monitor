@@ -8,13 +8,13 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
 ---
 <Base title="How it works" description="Where the numbers come from, how they are checked, and what this site will not do.">
   <h1>How it works</h1>
-  <p class="lede">This site tracks who is hiring and who is cutting in the US, from government data and job postings. It updates on its own, every few hours, and checks the numbers before it publishes them.</p>
+  <p class="lede">This site tracks who is hiring and who is cutting in the US, from government data and job postings. It checks for new releases every three hours, publishes them on its own, and tests the numbers before it does.</p>
 
   <h2 class="band">Where the numbers come from</h2>
   <ul>
-    <li><strong>Payroll jobs by industry</strong>: BLS Current Employment Statistics, seasonally adjusted. This is the monthly jobs report.</li>
+    <li><strong>Payroll jobs by industry</strong>: BLS Current Employment Statistics, seasonally adjusted. This is the payroll survey in the monthly jobs report.</li>
     <li><strong>Openings, hires, quits and layoffs</strong>: BLS Job Openings and Labor Turnover Survey (JOLTS), seasonally adjusted. BLS publishes it for broad groups of industries, not for each detailed industry, so a detailed industry is shown with its group.</li>
-    <li><strong>Unemployment</strong>: the BLS household survey, nationally and by state.</li>
+    <li><strong>Unemployment</strong>: the BLS household survey (CPS) nationally, and Local Area Unemployment Statistics by state.</li>
     <li><strong>Job postings</strong>: Indeed Hiring Lab's postings index (February 2020 = 100) and its AI tracker, shared under CC BY 4.0.</li>
   </ul>
   <p>Every dataset can be downloaded from the <a href={u('/data')}>Data page</a>, which also shows how current each source is.</p>
@@ -34,7 +34,7 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
     <li>Every run tests the data before publishing: values in plausible ranges, nothing missing that arrived before, no source that suddenly shrank.</li>
     <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for normal revisions.</li>
     <li>Every fixed sentence on the site that depends on the data has a test. If the data stops supporting it, nothing publishes.</li>
-    <li>If any check fails, the site keeps its last good version and we get an alert.</li>
+    <li>If a check fails, the affected data keeps its last good version and we get an alert.</li>
     {held.length > 0 && <li>A source value that sits far outside its usual range can be held back after a person reviews it. Held values are listed on the <a href={u('/data')}>Data page</a>.</li>}
   </ul>
 
@@ -42,5 +42,5 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
   <p>No forecasts. The site shows what the data says so far, by era, and leaves out what it can't support. Federal releases are sometimes late or missing (the 2025 shutdown left no October 2025 household survey); the Data page shows that rather than filling the gap.</p>
 
   <h2 class="band">Who made it</h2>
-  <p>Built by Kevin. The code is <a href="https://github.com/bluevvindz/labor-market-monitor">public on GitHub</a>. Questions or corrections: contact@secondorderdata.com.</p>
+  <p>Built by Kevin. The code is <a href="https://github.com/bluevvindz/labor-market-monitor">public on GitHub</a>. Questions or corrections: <a href="mailto:contact@secondorderdata.com">contact@secondorderdata.com</a>.</p>
 </Base>

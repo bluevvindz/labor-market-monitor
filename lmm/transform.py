@@ -12,8 +12,10 @@ from lmm.load import target, warehouse_path
 DBT_DIR = REPO_ROOT / "transform"
 
 
-def dbt_env() -> dict[str, str]:
+def dbt_env(golden: bool = True) -> dict[str, str]:
     env = dict(os.environ)
+    # Golden figures are real BLS numbers; fixture (offline) data can't match them.
+    env["LMM_GOLDEN"] = "1" if golden else "0"
     env["LMM_DBT_TARGET"] = target()
     env["LMM_WAREHOUSE"] = str(warehouse_path())
     env.setdefault("DBT_SEND_ANONYMOUS_USAGE_STATS", "false")
@@ -27,10 +29,10 @@ def dbt_env() -> dict[str, str]:
     return env
 
 
-def run_dbt(*args: str) -> subprocess.CompletedProcess:
+def run_dbt(*args: str, golden: bool = True) -> subprocess.CompletedProcess:
     cmd = ["dbt", *args, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     log.info("running %s", " ".join(cmd))
-    return subprocess.run(cmd, env=dbt_env(), cwd=DBT_DIR, text=True, capture_output=True)
+    return subprocess.run(cmd, env=dbt_env(golden), cwd=DBT_DIR, text=True, capture_output=True)
 
 
 def summarize(results_path) -> dict:
@@ -54,8 +56,8 @@ def summarize(results_path) -> dict:
     return out
 
 
-def build() -> dict:
-    proc = run_dbt("build")
+def build(golden: bool = True) -> dict:
+    proc = run_dbt("build", golden=golden)
     tail = "\n".join(proc.stdout.splitlines()[-40:])
     results = DBT_DIR / "target" / "run_results.json"
     summary = summarize(results) if results.exists() else {"errors": [{"node": "dbt", "message": tail}],
