@@ -8,6 +8,29 @@ on:
   pull_request:
 
 jobs:
+  test-site-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LMM_DATA_DIR: ${{ github.workspace }}/ci-data
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: node --test site/scripts/copy-lint.test.mjs
+      - run: node site/scripts/sectors.test.mjs
+      # Build the site from an offline pipeline run on fixtures: claim guards, build, copy lint.
+      - run: pip install -r requirements.txt && python -m lmm run --offline --force
+      - name: Claim guards, build and copy lint
+        working-directory: site
+        run: npm ci && node scripts/check-claims.mjs && npm run build && node scripts/copy-lint.mjs --ci
+
   test-duckdb:
     runs-on: ubuntu-latest
     timeout-minutes: 20

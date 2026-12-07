@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import { metaOf, monthLabel, rows } from '../lib/data.js';
+import { u } from '../lib/url.js';
+const jobsLatest = monthLabel(metaOf('industry_jobs_monthly').latest_period);
+const joltsLatest = monthLabel(metaOf('jolts_monthly').latest_period);
+const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code)).size;
+---
+<Base title="Industries" description="Pick any industry: jobs, openings, hires, quits and layoffs against its own normal, compared with any other industry, over any period.">
+  <h1>Pick an industry, any period</h1>
+  <p class="lede">Payroll jobs for {count} industries and groups, with openings, hiring, quits and layoffs set against the 2017 to 2019 normal of the JOLTS group each one belongs to. Click a bar to switch industry, drag across a chart to zoom in, and share the link: it keeps your view.</p>
+
+  <section class="panel band" aria-label="Choose what to show" style="margin-top:20px">
+    <div class="controls">
+      <label class="field">Industry
+        <input type="search" id="pick" list="industry-list" placeholder="Type an industry, e.g. software" autocomplete="off" />
+      </label>
+      <label class="field">Compare with
+        <select id="cmp"><option value="">Nothing</option></select>
+      </label>
+      <label class="field">From <input type="month" id="from" /></label>
+      <label class="field">To <input type="month" id="to" /></label>
+      <button class="btn ghost" id="share" type="button">Copy link to this view</button>
+    </div>
+    <div class="chips" id="eras" style="margin-top:12px" role="group" aria-label="Jump to an era"></div>
+    <datalist id="industry-list"></datalist>
+    <p class="hint" id="share-msg" aria-live="polite" style="margin:8px 0 0"></p>
+  </section>
+
+  <section class="band">
+    <h2 id="title">Loading the data</h2>
+    <p id="summary" class="lede"></p>
+    <div class="panel">
+      <h3 id="jobs-h">Payroll jobs</h3>
+      <div class="fig" id="jobs"></div>
+      <div class="legend" id="jobs-legend"></div>
+      <p class="hint">Drag across the chart to zoom into a period. Light shading marks the eras listed above; darker shading marks recessions (NBER dates).</p>
+      <p class="source">BLS Current Employment Statistics, seasonally adjusted. Latest: {jobsLatest}.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2 id="jolts-title">Hiring, quitting and layoffs</h2>
+    <p class="hint" id="jolts-note"></p>
+    <div class="grid2" id="jolts"></div>
+    <p class="source">BLS Job Openings and Labor Turnover Survey (JOLTS), seasonally adjusted. Hires, quits and layoffs are counts over the month as a percent of jobs. Openings are vacancies on the last business day of the month as a percent of jobs plus openings. Dashed lines are each group's 2017 to 2019 average. Latest: {joltsLatest}.</p>
+  </section>
+
+  <section class="band">
+    <div class="controls" style="justify-content:space-between">
+      <h2 id="rank-title" style="margin:0">Change in jobs over the chosen period</h2>
+      <label class="field">Show
+        <select id="lvl"><option value="s">Sectors</option><option value="3">Detailed industries</option><option value="1">Broad groups</option></select>
+      </label>
+    </div>
+    <p class="hint">Click a bar to open that industry. Tags mark the industries we count as the AI and tech core and the AI buildout (data centers, power, electrical work); the grouping is ours.</p>
+    <div class="panel"><div class="bars" id="rank" role="group" aria-label="Industries ranked by change in jobs"></div></div>
+    <p class="source">BLS Current Employment Statistics. <a href={u('/data')}>Download the data</a>.</p>
+  </section>
+
+  <script>
+    import { lineChart, readState, writeState, monthName, esc } from '../scripts/chart.js';
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const D = await (await fetch(`${base}/data/industries.json`)).json();
+    const M = D.months, last = M.length - 1;
+    const byCode = new Map(D.industries.map((x) => [x.code, x]));
+    const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
+    const DEF = { i: '60541500', c: '', from: M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's' };
+    const S = readState(DEF);
+    if (!byCode.has(S.i)) S.i = DEF.i;
+    if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
+    const $ = (id) => document.getElementById(id);
+    const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and discharges' };
+
+    $('industry-list').innerHTML = D.industries.map((x) => `<option value="${esc(x.name)}"></option>`).join('');
+    $('cmp').innerHTML += D.industries.map((x) => `<option value="${x.code}">${esc(x.name)}</option>`).join('');
+    const eras = [{ id: 'all', label: 'Since 2000', start: M[0], end: null }, { id: 'last3', label: 'Last 3 years', start: M[Math.max(0, last - 36)], end: null }, ...D.eras];
+    $('eras').innerHTML = eras.map((e) => `<button class="chip" type="button" data-era="${e.id}" aria-pressed="false">${esc(e.label)}</button>`).join('');
+    const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
+
+    const pct = (a, b) => (a == null || b == null || !b ? null : 100 * (a / b - 1));
+    const fmtPct = (v) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`);
+    const valAt = (arr, m) => { const i = M.indexOf(m); return i < 0 ? null : arr[i]; };
+    // first and last month in the window where this series has a value
+    const ends = (arr, from, to) => {
+      let a = M.indexOf(from), b = M.indexOf(to);
+      while (a <= b && arr[a] == null) a++;
+      while (b >= a && arr[b] == null) b--;
+      return a <= b ? [a, b] : null;
+    };
+    const mean = (arr, from, to) => { let s = 0, k = 0; for (let i = M.indexOf(from); i <= M.indexOf(to); i++) if (arr[i] != null) { s += arr[i]; k++; } return k ? s / k : null; };
+    let charts = [];
+
+    function render() {
+      charts.forEach((c) => c.destroy()); charts = [];
+      if (M.indexOf(S.from) < 0) S.from = DEF.from;
+      if (M.indexOf(S.to) < 0 || M.indexOf(S.to) <= M.indexOf(S.from)) S.to = DEF.to;
+      writeState(S, DEF);
+      const x = byCode.get(S.i), y = S.c && S.c !== S.i ? byCode.get(S.c) : null;
+      $('pick').value = x.name; $('cmp').value = y ? y.code : ''; $('from').value = S.from; $('to').value = S.to; $('lvl').value = S.lvl;
+      for (const b of $('eras').querySelectorAll('.chip')) { const e = eras.find((z) => z.id === b.dataset.era); b.setAttribute('aria-pressed', String(e.start === S.from && (e.end || DEF.to) === S.to)); }
+      const onBrush = (a, b) => { S.from = a; S.to = b; render(); };
+
+      // headline sentence, built from the data
+      const e = ends(x.emp, S.from, S.to);
+      $('title').textContent = x.name;
+      if (e) {
+        const ch = pct(x.emp[e[1]], x.emp[e[0]]);
+        const jo = x.jolts && D.jolts[x.jolts];
+        let s = `${x.name} had ${Math.round(x.emp[e[1]] * 1000).toLocaleString('en-US')} payroll jobs in ${monthName(M[e[1]])}, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch).toFixed(1)}% from ${monthName(M[e[0]])}.`;
+        // Compare only the six months to the end of the window with the 2017-19 normal. Averaging the
+        // whole window would pool recessions, the pandemic and the hot market into one number.
+        if (jo && jo.rates.layoffs_rate && jo.normal.layoffs_rate != null) {
+          const b = lastWith(jo.rates.layoffs_rate.slice(0, M.indexOf(S.to) + 1));
+          const a = b - 5;
+          const full = b >= 0 && jo.rates.layoffs_rate.slice(a, b + 1).every((v) => v != null);
+          if (full && a >= M.indexOf(S.from)) {
+            const lay = mean(jo.rates.layoffs_rate, M[a], M[b]), hir = mean(jo.rates.hires_rate || [], M[a], M[b]);
+            s += ` In ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'this industry' : jo.name}, layoffs averaged ${lay.toFixed(1)}% of jobs a month in the six months to ${monthName(M[b])}, against ${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019${hir != null && jo.normal.hires_rate != null ? `, and hires ${hir.toFixed(1)}% against ${jo.normal.hires_rate.toFixed(1)}%` : ''}.`;
+          }
+        }
+        $('summary').textContent = s;
+      } else $('summary').textContent = 'No payroll data for this industry in the chosen period.';
+
+      const series = [{ name: x.name, color: css('--brick'), values: x.emp }];
+      if (y) series.push({ name: y.name, color: css('--slate'), values: y.emp });
+      // two industries of very different size: index both to the start of the window so they compare
+      let jobsSeries = series, fmt = (v) => (v >= 1000 ? `${Number((v / 1000).toFixed(2))}M` : `${Math.round(v)}k`);
+      if (y) {
+        jobsSeries = series.map((s) => { const k = ends(s.values, S.from, S.to); const b = k ? s.values[k[0]] : null; return { ...s, values: s.values.map((v) => (v == null || !b ? null : (100 * v) / b)) }; });
+        fmt = (v) => v.toFixed(1);
+      }
+      $('jobs-h').textContent = y ? 'Payroll jobs, index (start of period = 100)' : 'Payroll jobs';
+      charts.push(lineChart($('jobs'), { months: M, from: S.from, to: S.to, series: jobsSeries, eras: bands, fmt, onBrush, label: `Payroll jobs, ${x.name}` }));
+      $('jobs-legend').innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('') + (y ? `<span class="mute">Both indexed: start of period = 100</span>` : '');
+
+      // JOLTS small multiples
+      const jo = x.jolts && D.jolts[x.jolts], jy = y && y.jolts && D.jolts[y.jolts];
+      $('jolts-title').textContent = jo ? `Hiring, quitting and layoffs: ${jo.name}` : 'Hiring, quitting and layoffs';
+      $('jolts-note').textContent = !x.joltsGroup ? 'BLS does not publish JOLTS for this industry or its group.' : !jo ? 'JOLTS data for this industry\'s group is not available right now.' : jo.name.toLowerCase() !== x.name.toLowerCase() ? `JOLTS is published for broader groups only, so this shows ${jo.name}, which includes ${x.name}.` : '';
+      $('jolts').innerHTML = jo ? Object.keys(LABEL).filter((k) => jo.rates[k]).map((k) => `<div class="panel"><h3>${LABEL[k]}</h3><div class="fig short" id="j-${k}"></div></div>`).join('') : '';
+      if (jo) for (const k of Object.keys(LABEL)) {
+        if (!jo.rates[k]) continue;
+        const ss = [{ name: jo.name, color: css('--brick'), values: jo.rates[k] }];
+        if (jy && jy !== jo && jy.rates[k]) ss.push({ name: jy.name, color: css('--slate'), values: jy.rates[k] });
+        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 normal', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 normal', value: jy.normal[k], color: css('--slate') }] : [])], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
+      }
+
+      // ranking: every industry at the chosen level, change over the window
+      const lvl = +S.lvl;
+      const ranked = D.industries.filter((z) => (S.lvl === 's' ? z.sector : z.level === lvl) || z.code === S.i).map((z) => {
+        const k = ends(z.emp, S.from, S.to);
+        return { z, v: k ? pct(z.emp[k[1]], z.emp[k[0]]) : null };
+      }).filter((r) => r.v != null).sort((a, b) => b.v - a.v);
+      const maxAbs = Math.max(5, ...ranked.map((r) => Math.abs(r.v)));
+      $('rank-title').textContent = `Change in jobs, ${monthName(S.from)} to ${monthName(S.to)}`;
+      $('rank').innerHTML = ranked.map(({ z, v }) => `<button class="bar" type="button" data-code="${z.code}" aria-pressed="${z.code === S.i}">
+        <span>${esc(z.name)}${z.group ? `<span class="tag ${z.group}">${z.group === 'tech_core' ? 'AI and tech' : 'AI buildout'}</span>` : ''}</span>
+        <span class="track"><b style="${v >= 0 ? `left:50%;width:${(v / maxAbs) * 50}%;background:${css('--slate')}` : `right:50%;width:${(-v / maxAbs) * 50}%;background:${css('--brick')}`}"></b></span>
+        <span class="v">${fmtPct(v)}</span></button>`).join('');
+    }
+
+    $('pick').addEventListener('change', () => { const z = D.industries.find((q) => q.name.toLowerCase() === $('pick').value.trim().toLowerCase()); if (z) { S.i = z.code; render(); } });
+    $('cmp').addEventListener('change', () => { S.c = $('cmp').value; render(); });
+    $('from').addEventListener('change', () => { S.from = $('from').value; render(); });
+    $('to').addEventListener('change', () => { S.to = $('to').value; render(); });
+    $('lvl').addEventListener('change', () => { S.lvl = $('lvl').value; render(); });
+    $('eras').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; const e = eras.find((z) => z.id === b.dataset.era); S.from = M.includes(e.start) ? e.start : M[0]; S.to = e.end && M.includes(e.end) ? e.end : DEF.to; render(); });
+    $('rank').addEventListener('click', (ev) => { const b = ev.target.closest('.bar'); if (!b) return; S.i = b.dataset.code; render(); $('title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share-msg').textContent = 'Link copied.'; } catch { $('share-msg').textContent = location.href; } });
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</Base>

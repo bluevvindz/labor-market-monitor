@@ -60,6 +60,11 @@ DATASETS: list[dict[str, Any]] = [
     {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
      "source": BLS, "date_col": "quarter_start",
      "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100)."},
+    {"name": "eras", "table": "eras", "schema": "reference", "order": "start_month",
+     "source": {"name": "Labor Market Monitor (our definitions; recession dates from NBER)",
+                "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"},
+     "date_col": "start_month",
+     "description": "The eras every chart and test is split by: recessions and labor-market regimes."},
     {"name": "data_dates", "table": "fct_data_dates", "order": "source, dataset",
      "source": {**BLS, "also": INDEED}, "date_col": "latest_period",
      "description": "Latest period available in each dataset."},
@@ -77,8 +82,8 @@ def connect():
 
 
 def _clean(v):
-    if v is None:
-        return None
+    if v is None or v is pd.NaT or v is pd.NA:
+        return None  # pd.NaT has .isoformat() and would be written as the string "NaT"
     if isinstance(v, float):
         if math.isnan(v) or math.isinf(v):
             return None  # never write NaN/Infinity to JSON (playbook section 5)
@@ -112,7 +117,7 @@ def export() -> dict:
     generated_at = utcnow().isoformat()
     manifest = []
     for spec in DATASETS:
-        df = q(f"select * from marts.{spec['table']} order by {spec['order']}")
+        df = q(f"select * from {spec.get('schema', 'marts')}.{spec['table']} order by {spec['order']}")
         manifest.append(write_dataset(spec, df, generated_at))
     (public_dir() / "manifest.json").write_text(json.dumps(
         {"generated_at": generated_at, "schema_version": SCHEMA_VERSION, "datasets": manifest}, indent=1))

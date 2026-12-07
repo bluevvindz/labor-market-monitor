@@ -34,6 +34,8 @@ def bls() -> dict:
             for m in range(1, 13):
                 if (y, m) > (2026, 10) or (sid.startswith("LNS") and (y, m) == (2025, 10)):
                     continue  # last month in the fixture; Oct 2025 CPS never published
+                if sid.startswith("JTS000000") and sid[9:11] != "00" and (y, m) > (2025, 12):
+                    continue  # state JOLTS end Dec 2025 in the API as of Dec 2026
                 t = (y - 2016) * 12 + m
                 v = base * (1 + 0.002 * t + 0.01 * math.sin(t / 5))
                 if (y, m) in ((2020, 4), (2020, 5)) and sid.startswith("CES"):
