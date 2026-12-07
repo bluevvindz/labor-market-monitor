@@ -73,3 +73,7 @@ Method notes:
 - Independent review found and we fixed: tied scores split across groups (now RANGE window, ties share a group); "% score lower" counted ties; "equal-sized" groups claim (now printed shares, "roughly a fifth" only if every group is 15-25%); wrong annotator and "model does the task" wording; a "combined group" note shown for detailed codes scored from related codes (methods are now exact, aggregate, related, all_other_proxy).
 - Dropped the Autor and Dorn contrast ("earlier computerization hit routine middle-wage work; AI leans toward better-paid jobs"). On fixture data the most exposed group's biggest jobs are customer service reps, office clerks and secretaries, the same clerical work, and the group wages are hump-shaped. The wage sentence is now generated from the five group wages and the page names the biggest occupations in the most exposed group instead.
 - The AI-postings comparison is anchored to the AI era start (Aug 2023) from the eras table, falling back to the earliest month held, and says which.
+
+## Dec 7: unemployment by age for the entry-level test
+
+- Added CPS unemployment rates for ages 25-34 (LNS14000089) and 25-54 (LNS14000060), both seasonally adjusted, to national_monthly. Series titles checked on data.bls.gov. With the existing 20-24 and 16-19 rates this allows a young-vs-prime-age gap by era, the BLS side of the "AI hits entry-level jobs" question. No page uses them yet.
