@@ -107,7 +107,7 @@ def cmd_run(args) -> int:
             for p in report["completeness"]:
                 log.error("completeness: %s", p["detail"])
             raise RuntimeError("raw data incomplete: " + "; ".join(p["table"] for p in report["completeness"]))
-        report["dbt"] = tr.build()
+        report["dbt"] = tr.build(golden=not args.offline)
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
     if report["dbt"].get("ok"):

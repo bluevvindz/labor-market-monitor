@@ -1,0 +1,14 @@
+kind,code,measure,month,value,tolerance,source,checked
+ces,00000000,employees_k,2026-11-01,159209,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+ces,00000000,employees_k,2025-11-01,158449,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+ces,50000000,employees_k,2026-11-01,2739,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+ces,60541500,employees_k,2026-11-01,2351.1,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+ces,65620000,employees_k,2026-11-01,24016.2,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+ces,90910000,employees_k,2026-11-01,2670,0.005,https://www.bls.gov/news.release/empsit.t17.htm,2026-12-07
+cps,national,unemployment_rate,2026-11-01,4.0,0.15,https://www.bls.gov/news.release/empsit.t01.htm,2026-12-07
+jolts,000000,openings_rate,2026-10-01,4.6,0.15,https://www.bls.gov/news.release/jolts.t01.htm,2026-12-07
+jolts,000000,hires_rate,2026-10-01,3.4,0.15,https://www.bls.gov/news.release/jolts.t02.htm,2026-12-07
+jolts,000000,quits_rate,2026-10-01,2.1,0.15,https://www.bls.gov/news.release/jolts.t04.htm,2026-12-07
+jolts,000000,layoffs_rate,2026-10-01,1.0,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
+jolts,510000,layoffs_rate,2026-10-01,2.7,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
+jolts,540099,layoffs_rate,2026-10-01,1.6,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
