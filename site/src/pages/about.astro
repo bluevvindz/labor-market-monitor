@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { rows, monthLabel } from '../lib/data.js';
+import { u } from '../lib/url.js';
+const eras = rows('eras');
+const held = rows('suppressed_values');
+const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(e.end_month) : 'now'}`;
+---
+<Base title="How it works" description="Where the numbers come from, how they are checked, and what this site will not do.">
+  <h1>How it works</h1>
+  <p class="lede">This site tracks who is hiring and who is cutting in the US, from government data and job postings. It updates on its own, every few hours, and checks the numbers before it publishes them.</p>
+
+  <h2 class="band">Where the numbers come from</h2>
+  <ul>
+    <li><strong>Payroll jobs by industry</strong>: BLS Current Employment Statistics, seasonally adjusted. This is the monthly jobs report.</li>
+    <li><strong>Openings, hires, quits and layoffs</strong>: BLS Job Openings and Labor Turnover Survey (JOLTS), seasonally adjusted. BLS publishes it for broad groups of industries, not for each detailed industry, so a detailed industry is shown with its group.</li>
+    <li><strong>Unemployment</strong>: the BLS household survey, nationally and by state.</li>
+    <li><strong>Job postings</strong>: Indeed Hiring Lab's postings index (February 2020 = 100) and its AI tracker, shared under CC BY 4.0.</li>
+  </ul>
+  <p>Every dataset can be downloaded from the <a href={u('/data')}>Data page</a>, which also shows how current each source is.</p>
+
+  <h2 class="band">The normal we compare against</h2>
+  <p>Rates such as layoffs and hires are compared with their 2017 to 2019 average. Those were steady years before the pandemic, so they make a fair yardstick. They were also a strong job market, so "below normal" hiring means below a strong period, not below a weak one.</p>
+
+  <h2 class="band">Eras</h2>
+  <p>The job market works differently in a recession, a lockdown or a boom, so the site never averages across those periods as if they were one. Charts shade these eras, and you can jump to any of them. Recession dates are from NBER; the other eras are our own grouping.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Era</th><th>Months</th><th>What marks it</th></tr></thead>
+    <tbody>{eras.map((e) => <tr><td>{e.label}</td><td>{span(e)}</td><td>{e.note}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2 class="band">How the numbers are checked</h2>
+  <ul>
+    <li>Every run tests the data before publishing: values in plausible ranges, nothing missing that arrived before, no source that suddenly shrank.</li>
+    <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for normal revisions.</li>
+    <li>Every fixed sentence on the site that depends on the data has a test. If the data stops supporting it, nothing publishes.</li>
+    <li>If any check fails, the site keeps its last good version and we get an alert.</li>
+    {held.length > 0 && <li>A source value that sits far outside its usual range can be held back after a person reviews it. Held values are listed on the <a href={u('/data')}>Data page</a>.</li>}
+  </ul>
+
+  <h2 class="band">What this site will not do</h2>
+  <p>No forecasts. The site shows what the data says so far, by era, and leaves out what it can't support. Federal releases are sometimes late or missing (the 2025 shutdown left no October 2025 household survey); the Data page shows that rather than filling the gap.</p>
+
+  <h2 class="band">Who made it</h2>
+  <p>Built by Kevin. The code is <a href="https://github.com/bluevvindz/labor-market-monitor">public on GitHub</a>. Questions or corrections: contact@secondorderdata.com.</p>
+</Base>

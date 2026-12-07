@@ -99,6 +99,8 @@ def cmd_run(args) -> int:
 
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
+    # Golden figures are real BLS numbers; fixture data can't match them, so offline runs skip them.
+    os.environ["LMM_GOLDEN"] = "0" if args.offline else os.environ.get("LMM_GOLDEN", "1")
     try:
         report["load"] = ld.load()
         from lmm import completeness

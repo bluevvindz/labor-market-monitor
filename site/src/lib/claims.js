@@ -22,6 +22,11 @@ export const CLAIMS = [
       const ok = ur('2025-10') == null && ur('2025-09') != null && ur('2025-11') != null;
       return { ok, detail: `unemployment rate Sep 2025 ${ur('2025-09')}, Oct 2025 ${ur('2025-10')}, Nov 2025 ${ur('2025-11')} (needs Oct missing, neighbours present)` };
     },
+  },  {
+    // same fact, repeated on the How it works page
+    id: 'about.no-october-2025-cps', page: 'about.astro',
+    quote: 'the 2025 shutdown left no October 2025 household survey',
+    check: (ctx) => CLAIMS[0].check(ctx),
   },
 ];
 

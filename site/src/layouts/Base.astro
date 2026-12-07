@@ -3,10 +3,12 @@ import '@fontsource-variable/schibsted-grotesk';
 import '../styles/global.css';
 import { manifest, dayLabel } from '../lib/data.js';
 import { u, stripBase } from '../lib/url.js';
-const { title, description = 'Who is hiring, who is cutting, and what the data says about AI and jobs. Built from BLS and Indeed data and updated on its own.' } = Astro.props;
+const { title, description = 'Who is hiring and who is cutting in the US, by industry and era. Built from BLS and Indeed data and updated on its own.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
-const nav = [['/', 'Overview'], ['/industries', 'Industries'], ['/data', 'Data']];
+const nav = [['/', 'Overview'], ['/industries', 'Industries'], ['/data', 'Data'], ['/about', 'How it works']];
 const updated = dayLabel(manifest().generated_at);
+const ogKey = { '/': 'home', '/industries': 'industries', '/data': 'data', '/about': 'home' }[path] || 'home';
+const ogImage = Astro.site ? new URL(u(`/og/${ogKey}.png`), Astro.site).href : null;
 const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who is hiring, who is cutting' : `${title} · Labor Market Monitor`;
 ---
 <!doctype html>
@@ -20,6 +22,10 @@ const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who 
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Labor Market Monitor" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <script is:inline>try { const t = localStorage.getItem('lmm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
