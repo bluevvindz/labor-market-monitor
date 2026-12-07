@@ -14,7 +14,8 @@ const period = (d) => (d.latest_period == null ? 'n/a' : d.dataset === 'producti
 const files = man.datasets.filter((d) => d.name !== 'data_dates');
 const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
 const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
-const stateLag = stJ && natJ && stJ < natJ ? `In the data we pull from the BLS API, the newest state openings, hires and layoffs estimates are for ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}.` : '';
+const held = rows('suppressed_values');
+const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs end in ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}: in 2026 BLS moved its state estimates from a monthly to a yearly release.` : '';
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
   <h1>Data dates and downloads</h1>
@@ -23,6 +24,15 @@ const stateLag = stJ && natJ && stJ < natJ ? `In the data we pull from the BLS A
     <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Series</th></tr></thead>
     <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}</td><td class="n">{d.series}</td></tr>)}</tbody>
   </table></div>
+
+  {held.length > 0 && <>
+    <h2 class="band">Values we hold back</h2>
+    <p>These numbers were published by the source but look implausible, so the site leaves them out until the source confirms or revises them.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Where</th><th>Month</th><th class="n">Published value</th><th>Why</th></tr></thead>
+      <tbody>{held.map((h) => <tr><td>{h.place || h.fips}, {h.measure === 'layoffs_rate' ? 'layoffs rate' : h.measure} (%)</td><td>{monthLabel(h.month)}</td><td class="n">{h.value}</td><td>{h.reason}</td></tr>)}</tbody>
+    </table></div>
+  </>}
 
   <h2 class="band">Downloads</h2>
   <p>Each dataset as JSON (with source and notes) and CSV. Pipeline run: {dayLabel(man.generated_at)}.</p>

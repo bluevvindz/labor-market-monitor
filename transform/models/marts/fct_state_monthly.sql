@@ -6,7 +6,11 @@ with bls as (
            max(case when measure = 'openings_rate' then value end) as openings_rate,
            max(case when measure = 'hires_rate' then value end) as hires_rate,
            max(case when measure = 'layoffs_rate' then value end) as layoffs_rate
-    from {{ ref('stg_bls') }} where program in ('laus_state', 'jolts_state')
+    from {{ ref('stg_bls') }} b where program in ('laus_state', 'jolts_state')
+      -- values held as implausible (see fct_suppressed_values) are left out, not published
+      and not exists (select 1 from {{ ref('fct_suppressed_values') }} h
+                      where h.dataset = 'state_monthly' and h.fips = b.industry_code
+                        and h.month = b.month and h.measure = b.measure)
     group by 1, 2
 ), ind as (
     select state as abbr, {{ trunc_to('month', 'date') }} as month, avg(index_sa) as postings_index
