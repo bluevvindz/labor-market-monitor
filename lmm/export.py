@@ -22,6 +22,11 @@ BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/de
        "license": "Public domain (U.S. government work)"}
 INDEED = {"name": "Indeed Hiring Lab", "url": "https://github.com/hiring-lab/data",
           "license": "CC BY 4.0", "attribution": "Job postings data: Indeed Hiring Lab"}
+OEWS = {"name": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics",
+        "url": "https://www.bls.gov/oes/", "license": "Public domain (U.S. government work)"}
+EXPOSURE = {"name": "Eloundou, Manning, Mishkin and Rock (2023), GPTs are GPTs",
+            "url": "https://github.com/openai/GPTs-are-GPTs", "license": "MIT",
+            "attribution": "AI exposure scores: Eloundou et al. (2023), MIT licence"}
 INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
              "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
 
@@ -61,6 +66,18 @@ DATASETS: list[dict[str, Any]] = [
      "source": BLS, "date_col": "month",
      "description": "National payrolls, JOLTS totals and CPS unemployment and participation rates.",
      "notes": ["October 2025 CPS rates were never published because of the federal shutdown."]},
+    {"name": "occupation_ai", "table": "fct_occupation_ai", "order": "occ_code",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Every detailed occupation: employment and median wage (OEWS, newest May and the year before) and its AI exposure score.",
+     "notes": ["exposure_human_beta: share of the occupation's tasks that people rated an LLM could speed up by at least half (Eloundou et al. 2023, 'beta'). It measures exposure, not job loss.",
+               "exposure_quintile: 1 least to 5 most exposed fifth of all jobs, weighted by employment.",
+               "OEWS is an annual survey and BLS cautions against comparing years for some occupations; treat pct_1y as a guide."]},
+    {"name": "ai_exposure_groups", "table": "fct_ai_exposure_groups", "order": "exposure_quintile",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Jobs grouped into fifths by AI exposure: employment, one-year change and average median wage."},
+    {"name": "metro_ai", "table": "fct_metro_ai", "order": "area",
+     "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
+     "description": "Each metro area: jobs in detailed occupations and how exposed they are to AI (employment-weighted)."},
     {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
      "source": BLS, "date_col": "quarter_start",
      "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100)."},
@@ -107,7 +124,8 @@ def records(df: pd.DataFrame) -> list[dict]:
 
 def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
     out = public_dir()
-    latest = _clean(pd.to_datetime(df[spec["date_col"]]).max()) if len(df) else None
+    dc = spec.get("date_col")
+    latest = (_clean(pd.to_datetime(df[dc]).max()) if dc else (f"{int(df['year'].max())}-05-01" if "year" in df else None)) if len(df) else None
     meta = {"name": spec["name"], "description": spec["description"], "source": spec["source"],
             "notes": spec.get("notes", []), "rows": len(df), "latest_period": latest,
             "generated_at": generated_at, "schema_version": SCHEMA_VERSION, "columns": list(df.columns)}

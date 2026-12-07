@@ -31,6 +31,9 @@ class FixtureHttp:
             data["Results"]["series"] = [s for s in data["Results"]["series"] if s["seriesID"] in wanted] + [
                 {"seriesID": sid, "data": []} for sid in sorted(wanted - {s["seriesID"] for s in data["Results"]["series"]})]
             return FakeResponse(json.dumps(data))
+        if "bls.gov/oes/special-requests/" in url:
+            f = FIX / "oews" / url.rsplit("/", 1)[1]
+            return FakeResponse(f.read_bytes()) if f.exists() else FakeResponse(b"not found", 404)
         if "raw.githubusercontent.com/hiring-lab/" in url:
             return FakeResponse((FIX / "indeed" / url.rsplit("/", 1)[1]).read_bytes())
         raise SourceError(f"no fixture for {url}")

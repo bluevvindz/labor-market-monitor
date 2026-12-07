@@ -30,6 +30,8 @@ seeds:
       +column_types: {start_month: date, end_month: date}
     golden_figures:
       +column_types: {kind: varchar, code: varchar, measure: varchar, month: date, value: float, tolerance: float, source: varchar, checked: date}
+    ai_exposure_occupation:
+      +column_types: {soc: varchar, title: varchar, onet_codes: integer}
     held_values:
       +column_types: {dataset: varchar, fips: varchar, month: date, measure: varchar, value: float, reviewed: date, note: varchar}
 

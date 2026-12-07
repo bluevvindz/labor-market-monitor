@@ -23,7 +23,7 @@ import traceback
 
 from lmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
-ORDER = ["bls", "indeed"]
+ORDER = ["bls", "indeed", "oews"]
 
 
 def make_http(offline: bool):

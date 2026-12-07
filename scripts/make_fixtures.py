@@ -74,7 +74,47 @@ def indeed(clone: Path) -> None:
     ai[(ai["date"] >= "2025-06-01") & ai["jobcountry"].isin(["US", "GB"])].to_csv(out / "AI_posting.csv", index=False)
 
 
+def oews() -> None:
+    """OEWS fixtures from the May 2021 national file that the GPTs-are-GPTs repo ships (public BLS
+    data): the newest year (this year minus 1) and the year before, plus two made-up metros. Zipped
+    CSVs; the real files are zipped Excel, and the parser reads either."""
+    import io
+    import zipfile
+    from datetime import date
+
+    import pandas as pd
+    src = "https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/national_May2021_dl.csv"
+    base = pd.read_csv(src, dtype=str)
+    out = FIX / "oews"
+    out.mkdir(parents=True, exist_ok=True)
+    y = date.today().year - 1
+
+    def num(s, k):
+        v = pd.to_numeric(s.str.replace(",", "", regex=False), errors="coerce")
+        return (v * k).round(0).astype("Int64").astype(str).replace("<NA>", "**")
+
+    def write(df, name):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr(f"{name[:-4]}/data.csv", df.to_csv(index=False))
+        (out / name).write_bytes(buf.getvalue())
+
+    for yy, k in ((y, 1.0), (y - 1, 0.99)):
+        d = base.copy()
+        d["TOT_EMP"] = num(d["TOT_EMP"], k)
+        write(d, f"oesm{yy % 100:02d}nat.zip")
+    det = base[base["O_GROUP"] == "detailed"]
+    metros = []
+    for area, title, k in (("41860", "San Francisco-Oakland-Fremont, CA", 0.02), ("12420", "Austin-Round Rock-San Marcos, TX", 0.01)):
+        d = det.copy()
+        d["AREA"], d["AREA_TITLE"], d["AREA_TYPE"] = area, title, "4"
+        d["TOT_EMP"] = num(d["TOT_EMP"], k)
+        metros.append(d)
+    write(pd.concat(metros), f"oesm{y % 100:02d}ma.zip")
+
+
 if __name__ == "__main__":
     (FIX / "bls.json").write_text(json.dumps(bls()))
+    oews()
     if len(sys.argv) > 1:
         indeed(Path(sys.argv[1]))

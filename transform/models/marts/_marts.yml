@@ -80,3 +80,19 @@ models:
   - name: fct_data_dates
     data_tests:
       - unique_combination: {columns: [source, dataset]}
+
+  - name: fct_occupation_ai
+    data_tests:
+      - unique_combination: {columns: [occ_code]}
+      - min_rows: {min_count: 300}
+    columns:
+      - name: exposure_quintile
+        data_tests: [{value_between: {min_value: 1, max_value: 5}}]
+      - name: exposure_human_beta
+        data_tests: [{value_between: {min_value: 0, max_value: 1}}]
+  - name: fct_ai_exposure_groups
+    data_tests:
+      - min_rows: {min_count: 5}
+  - name: fct_metro_ai
+    data_tests:
+      - unique_combination: {columns: [area]}

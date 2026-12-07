@@ -23,6 +23,7 @@ TABLE_SOURCE = {
     "bls_series": "bls",
     "indeed_postings": "indeed", "indeed_sector": "indeed", "indeed_state": "indeed",
     "indeed_metro": "indeed", "indeed_ai": "indeed",
+    "oews_national": "oews", "oews_metro": "oews",
 }
 SKIP = {"pipeline_state"}  # written by the run itself
 
