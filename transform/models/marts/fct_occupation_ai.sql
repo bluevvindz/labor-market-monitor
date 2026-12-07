@@ -1,10 +1,11 @@
 -- One row per detailed occupation (SOC 2018), national: employment and median wage from the newest
 -- OEWS year and the year before, joined to the AI exposure score of Eloundou et al. (2023, "GPTs are
--- GPTs"). exposure_human_beta is the share of the occupation's tasks that people rated an LLM could
--- speed up by at least half (tasks needing extra software at half weight).
+-- GPTs"). exposure_human_beta is the share of the occupation's tasks that people rated a worker using an LLM could
+-- do in at most half the time at equal quality (tasks needing extra software at half weight).
 -- exposure_quintile is weighted by employment: quintile 5 is the most exposed fifth of all jobs, not
--- of occupations. An occupation that straddles a cut point goes wholly to the upper fifth, so the
--- fifths are close to, not exactly, 20% of jobs each.
+-- of occupations. An occupation that straddles a cut point goes wholly to the upper fifth, and
+-- occupations with the same score always share a group, so the groups are close to, not exactly,
+-- 20% of jobs each (the page prints each group's share).
 with n as (select * from {{ ref('stg_oews_national') }}),
 y as (select max(year) as latest from n),
 cur as (select n.* from n, y where n.year = y.latest),
@@ -12,9 +13,11 @@ prev as (select n.* from n, y where n.year = y.latest - 1),
 e as (select * from {{ ref('ai_exposure_occupation') }}),
 -- OEWS publishes some occupations only as aggregates of SOC codes (31-1120 home health and personal
 -- care aides = 31-1121 + 31-1122; 51-2090, 13-1020, 29-2010 ...). Those get the plain average of the
--- scored SOC codes they contain (same 5 leading digits), then of their minor group (4 digits).
--- exposure_method says which: exact, broad_group or minor_group. "All Other" codes are scored from the
--- few named O*NET specialties under them, so they are flagged too.
+-- scored SOC codes they contain (same 5 leading digits, the SOC broad group), falling back to codes
+-- sharing the first 4 digits. Plain averages, not employment-weighted.
+-- exposure_method: exact; aggregate (an OEWS aggregate code, ending in 0, scored from the codes it
+-- contains); related (a detailed code the exposure file lacks, scored from related codes); and
+-- all_other_proxy ("All Other" codes, scored from the few named O*NET specialties under them).
 broad as (select substr(soc, 1, 6) as k, avg(exposure_human_beta) as h, avg(exposure_gpt4_beta) as g from e group by 1),
 minor as (select substr(soc, 1, 5) as k, avg(exposure_human_beta) as h, avg(exposure_gpt4_beta) as g from e group by 1),
 j as (
@@ -24,8 +27,8 @@ j as (
            coalesce(e.exposure_gpt4_beta, b.g, m.g) as exposure_gpt4_beta,
            case when e.soc is not null and c.occ_title like '%All Other%' then 'all_other_proxy'
                 when e.soc is not null then 'exact'
-                when b.k is not null then 'broad_group'
-                when m.k is not null then 'minor_group' end as exposure_method
+                when coalesce(b.k, m.k) is not null and c.occ_code like '%0' then 'aggregate'
+                when coalesce(b.k, m.k) is not null then 'related' end as exposure_method
     from cur c
     left join prev p on p.occ_code = c.occ_code
     left join e on e.soc = c.occ_code
@@ -34,7 +37,7 @@ j as (
 ),
 ranked as (
     select j.*,
-           sum(employment) over (order by exposure_human_beta, occ_code rows between unbounded preceding and current row)
+           sum(employment) over (order by exposure_human_beta range between unbounded preceding and current row)
              / sum(employment) over () as cum_share
     from j where exposure_human_beta is not null and employment is not null
 )

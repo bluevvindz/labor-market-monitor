@@ -86,6 +86,7 @@ main { padding: clamp(24px, 4vw, 48px) 0 56px; }
 .bar[aria-pressed="true"] { background: var(--soft); outline: 2px solid var(--brick); }
 .bar .track { position: relative; height: 14px; }
 .bar .track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--mute); }
+.bar .track.plain::before { display: none; }
 .bar .track b { position: absolute; top: 0; height: 100%; }
 .bar .v { text-align: right; font-variant-numeric: tabular-nums; }
 .tag { display: inline-block; font-size: 11.5px; padding: 0 5px; border: 1px solid currentColor; border-radius: 3px; margin-left: 6px; vertical-align: 1px; }
