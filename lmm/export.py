@@ -82,8 +82,8 @@ def connect():
 
 
 def _clean(v):
-    if v is None:
-        return None
+    if v is None or v is pd.NaT or v is pd.NA:
+        return None  # pd.NaT has .isoformat() and would be written as the string "NaT"
     if isinstance(v, float):
         if math.isnan(v) or math.isinf(v):
             return None  # never write NaN/Infinity to JSON (playbook section 5)

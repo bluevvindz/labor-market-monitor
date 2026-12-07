@@ -8,17 +8,20 @@ const LABEL = { ces: 'Payroll jobs by industry (CES)', jolts: 'Openings, hires, 
   postings_national: 'Indeed job postings, national', postings_sector: 'Indeed job postings by type of work', postings_state: 'Indeed job postings by state',
   postings_metro: 'Indeed job postings by metro', ai_tracker: 'Indeed AI tracker' };
 const monthly = (d) => d.source === 'bls';
+// productivity is quarterly; its period is the first month of the quarter
+const quarter = (v) => { const [y, m] = String(v).slice(0, 7).split('-').map(Number); return `Q${Math.floor((m - 1) / 3) + 1} ${y}`; };
+const period = (d) => (d.latest_period == null ? 'n/a' : d.dataset === 'productivity' ? quarter(d.latest_period) : monthly(d) ? monthLabel(d.latest_period) : dayLabel(d.latest_period));
 const files = man.datasets.filter((d) => d.name !== 'data_dates');
 const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
 const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
-const stateLag = stJ && natJ && stJ < natJ ? `Right now the state openings, hires and layoffs estimates end in ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}.` : '';
+const stateLag = stJ && natJ && stJ < natJ ? `In the data we pull from the BLS API, the newest state openings, hires and layoffs estimates are for ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}.` : '';
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
   <h1>Data dates and downloads</h1>
   <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it. {stateLag}</p>
   <div class="scroll band"><table>
     <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Series</th></tr></thead>
-    <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{monthly(d) ? monthLabel(d.latest_period) : dayLabel(d.latest_period)}</td><td class="n">{d.series}</td></tr>)}</tbody>
+    <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}</td><td class="n">{d.series}</td></tr>)}</tbody>
   </table></div>
 
   <h2 class="band">Downloads</h2>

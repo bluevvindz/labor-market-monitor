@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { rows, metaOf, monthLabel, dayLabel, ym } from '../lib/data.js';
 import { u } from '../lib/url.js';
+import { sectorCodes } from '../lib/industries.js';
 
 const nat = rows('national_monthly');
 const lastWith = (k) => [...nat].reverse().find((r) => r[k] != null);
@@ -12,21 +13,31 @@ const ur = lastWith('unemployment_rate');
 const urYear = ur ? ago(ur, 'unemployment_rate', 12) : null;
 const jolts = rows('jolts_monthly').filter((r) => r.industry_code === '000000');
 const lastJ = (m) => [...jolts].reverse().find((r) => r.measure === m);
-const avg6 = (m) => { const xs = jolts.filter((r) => r.measure === m).slice(-6); return xs.length === 6 ? xs.reduce((a, r) => a + r.rate, 0) / 6 : null; };
+// mean of the latest six months, only when those six months are consecutive
+const avg6 = (m) => {
+  const xs = jolts.filter((r) => r.measure === m && r.rate != null).slice(-6);
+  if (xs.length !== 6) return null;
+  const n = (r) => { const [y, mo] = ym(r.month).split('-').map(Number); return y * 12 + mo; };
+  if (n(xs[5]) - n(xs[0]) !== 5) return null;
+  return xs.reduce((a, r) => a + r.rate, 0) / 6;
+};
 const hires = lastJ('hires_rate'), lay = lastJ('layoffs_rate');
 const hires6 = avg6('hires_rate'), lay6 = avg6('layoffs_rate');
 const post = rows('postings_national_daily').filter((r) => r.index_total != null).at(-1);
 
-const sectors = rows('industry_jobs_monthly').filter((r) => r.level === 2);
+const allJobs = rows('industry_jobs_monthly');
+const sectorSet = sectorCodes(allJobs);
+const sectors = allJobs.filter((r) => sectorSet.has(r.industry_code));
 const latestM = sectors.reduce((a, r) => (r.month > a ? r.month : a), '');
 const cur = sectors.filter((r) => r.month === latestM && r.pct_1y != null).sort((a, b) => b.pct_1y - a.pct_1y);
-const up = cur.slice(0, 5), down = cur.slice(-5).reverse();
-const word = (v, normal) => (v == null || normal == null ? '' : v < normal - 0.05 ? 'below' : v > normal + 0.05 ? 'above' : 'close to');
+// growers and shrinkers never overlap: a sector only appears under the heading its sign supports
+const up = cur.filter((r) => r.pct_1y > 0).slice(0, 5), down = cur.filter((r) => r.pct_1y < 0).reverse().slice(0, 5);
+const word = (v, normal) => (v == null || normal == null ? '' : v < normal - 0.1 ? 'below' : v > normal + 0.1 ? 'above' : 'close to');
 const f1 = (v) => (v == null ? 'n/a' : v.toFixed(1));
 const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(d)}`);
 ---
 <Base title="Labor Market Monitor">
-  <h1>Who is hiring, who is cutting, and what AI has to do with it</h1>
+  <h1>Who is hiring, and who is cutting</h1>
   <p class="lede">A self-updating look at the US job market from government data and job postings. Pick an industry or a period and compare. Every number on the site comes from a public source and refreshes on its own.</p>
 
   <section class="band grid4" aria-label="Latest readings">
@@ -41,18 +52,16 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     <div class="panel">
       <h2>Adding jobs fastest</h2>
       <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      {up.length === 0 && <p>No sector added jobs over the year.</p>}
       <table><tbody>{up.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
     <div class="panel">
       <h2>Losing jobs fastest</h2>
       <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>
+      {down.length === 0 && <p>No sector lost jobs over the year.</p>}
       <table><tbody>{down.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
   </section>
   <p class="source">BLS Current Employment Statistics, seasonally adjusted. <a href={u('/industries')}>Explore every industry</a>.</p>
 
-  <section class="band panel">
-    <h2>Coming next</h2>
-    <p>Your state or metro on a map, a live test of the claim that AI is hiring while everyone else is firing, how much growth still turns into jobs, and which warning signs called past downturns.</p>
-  </section>
 </Base>

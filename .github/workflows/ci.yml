@@ -24,6 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: node --test site/scripts/copy-lint.test.mjs
+      - run: node site/scripts/sectors.test.mjs
       # Build the site from an offline pipeline run on fixtures: claim guards, build, copy lint.
       - run: pip install -r requirements.txt && python -m lmm run --offline --force
       - name: Claim guards, build and copy lint

@@ -44,9 +44,11 @@ export function lineChart(box, opts) {
     for (const e of opts.eras || []) {
       const a = opts.months.indexOf(e.start), b = e.end ? opts.months.indexOf(e.end) : i1;
       if (a < 0 || b < i0 || a > i1) continue;
-      const xa = X(Math.max(a, i0)), xb = X(Math.min(b < 0 ? i1 : b, i1));
-      g += `<rect x="${xa}" y="${T}" width="${Math.max(1, xb - xa)}" height="${H - T - B}" fill="${css('--band')}"/>`;
-      if (!narrow && xb - xa > 60) g += `<text x="${xa + 4}" y="${T + 12}" font-size="11.5" fill="${css('--mute')}">${esc(e.label)}</text>`;
+      // a band covers its end month too, so it runs to the start of the month after (no gaps between eras)
+      const xa = X(Math.max(a, i0)), xb = X(Math.min((b < 0 ? i1 : b) + 1, i1));
+      const rec = e.kind === 'recession';
+      g += `<rect x="${xa}" y="${T}" width="${Math.max(1, xb - xa)}" height="${H - T - B}" fill="${rec ? css('--ink') : css('--band')}" ${rec ? 'opacity="0.13"' : ''}/>`;
+      if (!narrow && (xb - xa > 60 || (rec && xb - xa > 14))) g += `<text x="${xa + 4}" y="${rec ? H - B - 6 : T + 12}" font-size="11.5" fill="${css('--mute')}">${esc(rec ? e.label.replace(' recession', '') + ' recession' : e.label)}</text>`;
     }
     for (const v of niceTicks(lo, hi, narrow ? 4 : 6)) {
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`;

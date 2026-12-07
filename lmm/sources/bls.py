@@ -3,7 +3,8 @@ national CPS rates and nonfarm-business productivity.
 
 API v2 with BLS_API_KEY: 50 series and 20 years per query, 500 queries a day. The series list and
 each series' first year live in transform/seeds/bls_series.csv. The first run backfills; later runs
-fetch only the last two years and upsert, so revisions to recent months replace older values.
+re-fetch the last six years and upsert, so the annual CES benchmark and JOLTS revisions (which reach back five
+years) replace older values. The query count is the same either way: one query covers up to 20 years.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from lmm.core import Http, SourceError, SourceResult, raw_dir, read_csv_config, 
 URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 COLUMNS = ["series_id", "year", "period", "month", "value", "footnotes", "fetched_at"]
 PER_QUERY, SPAN = 50, 20
+REVISION_YEARS = 6  # CES benchmark and JOLTS annual revisions reach back 5 years
 
 
 def period_start(year: int, period: str) -> dt.date | None:
@@ -55,10 +57,10 @@ def run(cfg: dict, http: Http) -> SourceResult:
     have = set(pd.read_parquet(path, columns=["series_id"])["series_id"].unique()) if path.exists() else set()
     this_year = dt.date.today().year
     fetched_at = utcnow().isoformat()
-    # Group series by the first year to fetch: new series backfill from their start year, known ones refresh 2 years.
+    # Group series by the first year to fetch: new series backfill from their start year, known ones refresh REVISION_YEARS.
     by_start: dict[int, list[str]] = {}
     for r in meta:
-        first = this_year - 1 if r["series_id"] in have else int(r["start_year"] or cfg.get("start_year", 2000))
+        first = this_year - REVISION_YEARS + 1 if r["series_id"] in have else int(r["start_year"] or cfg.get("start_year", 2000))
         by_start.setdefault(first, []).append(r["series_id"])
     frames, missing, queries = [], set(), 0
     for first, ids in sorted(by_start.items()):
