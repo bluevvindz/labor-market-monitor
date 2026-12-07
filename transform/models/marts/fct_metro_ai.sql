@@ -1,7 +1,9 @@
 -- One row per metro area, newest OEWS year: total employment in detailed occupations and how
 -- exposed the metro's jobs are to AI (employment-weighted mean score, and share of jobs in the
 -- nationally most exposed fifth of occupations).
-with m as (select * from {{ ref('stg_oews_metro') }}),
+-- Metro areas only (AREA_TYPE 4); nonmetropolitan areas are left out. Employment counts only the
+-- cells BLS publishes: suppressed cells (often small occupations) are missing, not zero.
+with m as (select * from {{ ref('stg_oews_metro') }} where area_type = '4'),
 q as (select occ_code, exposure_human_beta, exposure_quintile from {{ ref('fct_occupation_ai') }})
 select m.area, m.area_title, max(m.year) as year,
        sum(m.tot_emp) as employment,

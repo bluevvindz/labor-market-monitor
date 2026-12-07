@@ -8,8 +8,9 @@ site can show a one-year change, plus the metro file for the newest year. Only d
 occupations are kept. OEWS is not a time series: BLS warns against comparing years for some
 occupations (survey and classification changes), so the site shows the change as a guide only.
 
-Suppressed or capped cells ('*', '**', '#') become null. '#' means the wage is above the top of the
-published range ($239,200 a year in recent files).
+Suppressed or capped cells ('*', '**', '#', '~') become null. '#' means the wage is above the top of
+the published range ($239,200 a year in recent files), so high-wage jobs such as physicians have no
+median here. Metro files also carry nonmetropolitan areas (AREA_TYPE 6); the marts keep metros only.
 """
 from __future__ import annotations
 
@@ -33,14 +34,28 @@ def fetch(http: Http, year: int, kind: str) -> pd.DataFrame | None:
     r = http.get(URL.format(yy=year % 100, kind=kind), timeout=300, ok_statuses=(200, 404))
     if r.status_code == 404:
         return None
-    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+    try:
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+    except zipfile.BadZipFile as e:
+        raise SourceError(f"OEWS {year} {kind}: response is not a zip (blocked or moved?): {r.content[:120]!r}") from e
+    with z:
         names = [n for n in z.namelist() if n.lower().endswith((".xlsx", ".csv")) and "field_descriptions" not in n.lower()]
         if not names:
             raise SourceError(f"OEWS {year} {kind}: no data file in zip ({z.namelist()[:5]})")
         name = max(names, key=lambda n: z.getinfo(n).file_size)
         raw = z.read(name)
-    df = pd.read_csv(io.BytesIO(raw), dtype=str) if name.lower().endswith(".csv") else pd.read_excel(io.BytesIO(raw), dtype=str)
-    df.columns = [c.strip().upper() for c in df.columns]
+    if name.lower().endswith(".csv"):
+        df = pd.read_csv(io.BytesIO(raw), dtype=str)
+    else:
+        # the data sheet is the one with OCC_CODE (files can carry a notes or field-description sheet);
+        # read only the columns we keep, which keeps the large metro file fast and small in memory
+        sheets = pd.read_excel(io.BytesIO(raw), sheet_name=None, nrows=0)
+        sheet = next((s for s, h in sheets.items() if "OCC_CODE" in [str(c).strip().upper() for c in h.columns]), None)
+        if sheet is None:
+            raise SourceError(f"OEWS {year} {kind}: no sheet with OCC_CODE in {name}")
+        df = pd.read_excel(io.BytesIO(raw), sheet_name=sheet, dtype=str,
+                           usecols=lambda c: str(c).strip().upper() in KEEP)
+    df.columns = [str(c).strip().upper() for c in df.columns]
     missing = [c for c in KEEP if c not in df.columns]
     if missing:
         raise SourceError(f"OEWS {year} {kind}: columns changed, missing {missing}")

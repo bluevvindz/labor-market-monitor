@@ -102,7 +102,20 @@ def oews() -> None:
     for yy, k in ((y, 1.0), (y - 1, 0.99)):
         d = base.copy()
         d["TOT_EMP"] = num(d["TOT_EMP"], k)
-        write(d, f"oesm{yy % 100:02d}nat.zip")
+        if yy == y:
+            # the newest national file in the real layout: zipped Excel, a notes sheet before the data
+            # sheet, and a field-descriptions file in the zip, so the Excel path is tested too
+            xbuf = io.BytesIO()
+            with pd.ExcelWriter(xbuf, engine="openpyxl") as xw:
+                pd.DataFrame({"Notes": ["May estimates; see field descriptions"]}).to_excel(xw, sheet_name="Notes", index=False)
+                d.to_excel(xw, sheet_name="national_dl", index=False)
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr(f"oesm{yy % 100:02d}nat/national_M{yy}_dl.xlsx", xbuf.getvalue())
+                z.writestr(f"oesm{yy % 100:02d}nat/field_descriptions.xlsx", xbuf.getvalue()[:0] or b"")
+            (out / f"oesm{yy % 100:02d}nat.zip").write_bytes(buf.getvalue())
+        else:
+            write(d, f"oesm{yy % 100:02d}nat.zip")
     det = base[base["O_GROUP"] == "detailed"]
     metros = []
     for area, title, k in (("41860", "San Francisco-Oakland-Fremont, CA", 0.02), ("12420", "Austin-Round Rock-San Marcos, TX", 0.01)):
