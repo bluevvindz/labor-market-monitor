@@ -20,7 +20,7 @@ MONTHLY = {"CES0000000001": 150000, "CES0500000001": 128000, "CES0500000003": 30
            "JTS000000000000000LDR": 1.2, "JTS000000000000000JOL": 7000, "JTS000000000000000HIL": 5600,
            "JTS000000000000000LDL": 1800, "JTS510000000000000LDR": 1.3, "JTS510000000000000HIR": 3.1,
            "JTS000000060000000JOR": 4.4, "JTS000000060000000HIR": 3.6, "JTS000000060000000LDR": 1.1,
-           "JTS000000480000000LDR": 1.0, "LASST060000000000003": 5.0, "LASST480000000000003": 4.0,
+           "JTS000000480000000LDR": 1.0, "JTS000000160000000LDR": 1.1, "LASST060000000000003": 5.0, "LASST480000000000003": 4.0,
            "LNS14000000": 4.0, "LNS14027662": 2.2, "LNS14000012": 12.0, "LNS14000036": 7.0,
            "LNS11300000": 62.5, "LNS12300060": 80.0}
 QUARTERLY = {"PRS85006093": 100.0, "PRS85006033": 100.0, "PRS85006043": 100.0}
@@ -40,6 +40,8 @@ def bls() -> dict:
                 v = base * (1 + 0.002 * t + 0.01 * math.sin(t / 5))
                 if (y, m) in ((2020, 4), (2020, 5)) and sid.startswith("CES"):
                     v *= 0.86  # pandemic drop
+                if sid == "JTS000000160000000LDR" and (y, m) == (2025, 12):
+                    v = 10.9  # Idaho Dec 2025 as BLS published it: must be held, not published
                 data.append({"year": str(y), "period": f"M{m:02d}", "periodName": "", "value": f"{v:.1f}",
                              "footnotes": [{}]})
         series.append({"seriesID": sid, "data": data[::-1]})

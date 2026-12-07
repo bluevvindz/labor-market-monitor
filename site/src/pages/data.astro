@@ -14,7 +14,8 @@ const period = (d) => (d.latest_period == null ? 'n/a' : d.dataset === 'producti
 const files = man.datasets.filter((d) => d.name !== 'data_dates');
 const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
 const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
-const stateLag = stJ && natJ && stJ < natJ ? `In the data we pull from the BLS API, the newest state openings, hires and layoffs estimates are for ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}.` : '';
+const held = rows('suppressed_values');
+const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs end in ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}: in 2026 BLS moved its state JOLTS release from monthly to once a year.` : '';
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
   <h1>Data dates and downloads</h1>
@@ -23,6 +24,15 @@ const stateLag = stJ && natJ && stJ < natJ ? `In the data we pull from the BLS A
     <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Series</th></tr></thead>
     <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}</td><td class="n">{d.series}</td></tr>)}</tbody>
   </table></div>
+
+  {held.length > 0 && <>
+    <h2 class="band">Values we hold back</h2>
+    <p>These numbers were published by the source but sit far outside their usual range, so the site leaves them out. We can't confirm they are wrong. A person reviewed each one; if the source revises a value, the hold lapses and the new value is checked again.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Where</th><th>Month</th><th class="n">Published value</th><th>Why</th></tr></thead>
+      <tbody>{held.map((h) => <tr><td>{h.place || h.fips}, {({ layoffs_rate: 'layoffs rate, % of jobs', hires_rate: 'hires rate, % of jobs', openings_rate: 'job openings rate, %' })[h.measure] || h.measure}</td><td>{monthLabel(h.month)}</td><td class="n">{h.value}</td><td>{h.reason}</td></tr>)}</tbody>
+    </table></div>
+  </>}
 
   <h2 class="band">Downloads</h2>
   <p>Each dataset as JSON (with source and notes) and CSV. Pipeline run: {dayLabel(man.generated_at)}.</p>

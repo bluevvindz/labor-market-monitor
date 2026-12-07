@@ -28,6 +28,8 @@ seeds:
       +column_types: {fips: varchar, abbr: varchar}
     eras:
       +column_types: {start_month: date, end_month: date}
+    held_values:
+      +column_types: {dataset: varchar, fips: varchar, month: date, measure: varchar, value: float, reviewed: date, note: varchar}
 
 data_tests:
   # failing rows land in the audit schema so the run log and alert can name them
