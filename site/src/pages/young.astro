@@ -26,7 +26,7 @@ const avg = (arr, a, b) => { let s = 0, k = 0; for (let i = months.indexOf(a); i
 const stats = eras.filter((e) => months.includes(e.start) && months.includes(e.end)).map((e) => ({ ...e, prime: avg(S.prime, e.start, e.end), y2024: avg(S.y2024, e.start, e.end), y2534: avg(S.y2534, e.start, e.end), y1619: avg(S.y1619, e.start, e.end) }))
   .filter((e) => e.prime != null && e.y2024 != null && e.y2534 != null && e.y1619 != null);
 
-// Headline, generated from the data: the AI-era ratio against the range of every earlier era.
+// Headline, generated from the data: the latest era's ratio (since Aug 2023) against the range of every earlier era.
 const ai = stats.find((e) => e.ai);
 const before = stats.filter((e) => !e.ai);
 const ratio = (e, k = 'y2024') => (e && e[k] != null && e.prime ? e[k] / e.prime : null);
@@ -54,7 +54,7 @@ const client = { months, S, stats, last };
       <button class="chip" type="button" data-m="ratio" aria-pressed="false">Young ÷ age 25 to 54</button>
     </div>
     <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
-    {where && <p class="lede short-m" style="margin-top:12px">For people aged 20 to 24: in the AI era ({monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}), they were unemployed at {r.toFixed(2)} times the rate of 25 to 54 year olds. That is {where}. The ratio was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
+    {where && <p class="lede short-m" style="margin-top:12px">For people aged 20 to 24: from {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')} (this site's latest era), they were unemployed at {r.toFixed(2)} times the rate of 25 to 54 year olds. That is {where}. The ratio was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
     <p class="hint">This is every young person, not only those in jobs AI can do, so an effect confined to a few occupations can hide inside it. Payroll studies that split age by occupation, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, are where an AI effect on young workers has been reported. This monthly survey cannot split that finely.</p>
     <p class="source">BLS Current Population Survey, seasonally adjusted unemployment rates, averaged over each era's months. Eras come from this site's eras table; rows named by years fill the stretches between them (gaps under a year are left out). No October 2025 survey was published. Latest: {latest}.</p>
   </section>
@@ -117,7 +117,7 @@ const client = { months, S, stats, last };
         s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 4}" y2="${H - 8}" stroke="${rule}" stroke-width="1"/><text x="${x(v)}" y="${T - 10}" text-anchor="middle" font-size="11" fill="${mute}">${ratio ? `${v.toFixed(v % 1 ? 2 : 0)}×` : `${v}%`}</text>`;
       }
       if (ratio) {
-        // range of the eras before the AI era, so the AI row reads against it
+        // range of the eras before the latest one, so the latest row reads against it
         const pre = Y.stats.filter((e) => !e.ai).map(val);
         s += `<rect x="${x(Math.min(...pre))}" y="${T - 2}" width="${x(Math.max(...pre)) - x(Math.min(...pre))}" height="${rowH * Y.stats.length}" fill="${slate}" opacity=".10"/>`;
       }
@@ -137,7 +137,7 @@ const client = { months, S, stats, last };
         s += '</g>';
       });
       if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap, pts'}</text>`;
-      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The shaded band spans every era before the AI era (red dot).` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
+      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The grey band is the range of every earlier era, lowest to highest. The red dot is August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
       svg.innerHTML = s;
     }
     const showTip = (ev, i) => {
