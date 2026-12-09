@@ -21,10 +21,11 @@ export function heatmap(box, opts) {
     const narrow = W < 560;
     const font = getComputedStyle(document.body).fontFamily, fs = narrow ? 11 : 12.5;
     const g = cv.getContext('2d');
-    // the label column fits the longest row name (bold, for the selected row), up to a cap
+    // the label column fits the longest short row name (bold, for the selected row), up to a cap, so
+    // the grid keeps most of the width; the tooltip gives the full name
     g.font = `700 ${fs}px ${font}`;
     const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.label).width)) + 10;
-    const labelW = Math.round(Math.min(need, narrow ? Math.max(130, W * 0.42) : 300)), top = 44, bottom = 24;
+    const labelW = Math.round(Math.min(need, narrow ? Math.max(130, W * 0.42) : 220)), top = 57, bottom = 24;
     const rowH = Math.max(narrow ? 13 : 15, Math.min(24, Math.floor(560 / Math.max(1, st.rows.length))));
     const H = top + rowH * st.rows.length + bottom;
     const dpr = window.devicePixelRatio || 1;
@@ -38,7 +39,7 @@ export function heatmap(box, opts) {
     const xOf = (i) => labelW + (i - st.i0) * cw, gridH = rowH * st.rows.length;
     // era strip along the top: each era its own segment (regimes alternate tones, recessions darker),
     // names centred above on two text rows; hover the strip for an era's dates
-    const barY = 28, barH = 10;
+    const barY = 41, barH = 10;
     g.font = `600 11px ${font}`; g.fillStyle = mute; g.fillText('Eras', 0, barY + 9);
     const segs = [];
     let alt = 0;
@@ -50,11 +51,13 @@ export function heatmap(box, opts) {
     for (const sg of segs.filter((q) => q.kind !== 'recession')) { g.fillStyle = sg.alt ? 'rgba(127,127,127,.34)' : 'rgba(127,127,127,.16)'; g.fillRect(sg.x0 + 1, barY, sg.x1 - sg.x0 - 2, barH); }
     for (const sg of segs.filter((q) => q.kind === 'recession')) { g.fillStyle = ink; g.globalAlpha = 0.75; g.fillRect(sg.x0, barY - 2, Math.max(2, sg.x1 - sg.x0), barH + 4); g.globalAlpha = 1; }
     g.font = `500 11px ${font}`;
-    for (const L of placeEraLabels(segs, (t) => g.measureText(t).width, [labelW, W - 4])) {
-      const y = L.row ? 11 : 23, cx = Math.max(L.seg.x0, Math.min(L.seg.x1, L.x));
-      g.font = `${L.seg.kind === 'recession' ? 700 : 500} 11px ${font}`;
+    const placed = placeEraLabels(segs, (t) => g.measureText(t).width + 4, [labelW, W - 4], 3);
+    for (const L of placed) {
+      const y = 36 - 12 * L.row, cx = Math.max(L.seg.x0, Math.min(L.seg.x1, L.x));
+      g.font = `${L.seg.kind === 'recession' || L.seg.id === 'pandemic' ? 700 : 500} 11px ${font}`;
       g.fillStyle = ink; g.textAlign = 'center'; g.fillText(L.text, L.x, y); g.textAlign = 'start';
-      g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3);
+      // leader line from an upper-row name down to its band, unless a lower name is in the way
+      if (!L.row || !placed.some((o) => o.row < L.row && Math.abs(o.x - cx) < o.w / 2 + 3)) { g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3); }
     }
     geo.segs = segs; geo.barY = barY; geo.barH = barH;
     // cells
@@ -68,7 +71,7 @@ export function heatmap(box, opts) {
       g.fillStyle = r.id === st.selected ? ink : css('--ink');
       g.globalAlpha = r.id === st.selected || !st.selected ? 1 : 0.8;
       g.font = `${r.id === st.selected ? 700 : 400} ${fs}px ${font}`;
-      let label = narrow && r.short ? r.short : r.label;
+      let label = r.short || r.label;
       while (g.measureText(label).width > labelW - 8 && label.length > 4) label = `${label.slice(0, -2)}…`;
       g.fillText(label, 0, y + rowH * 0.72);
       g.globalAlpha = 1;
