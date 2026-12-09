@@ -5,8 +5,9 @@ const path = require('path');
 const font = 'file://' + require.resolve('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2');
 const cards = {
   home: ['Public data, updated on its own', 'Who is hiring, and who is cutting', 'US jobs by industry and era, from BLS data and Indeed job postings.'],
-  industries: ['Industries', 'Pick an industry, any period', 'Jobs, hiring and layoffs against the 2017 to 2019 normal. Compare any two.'],
+  industries: ['Industries', 'Every industry, every month since 2001', 'Jobs, hiring and layoffs against the 2017 to 2019 normal. Compare any two.'],
   ai: ['Your job and AI', 'How exposed is your job to AI?', 'Look up any occupation: its AI exposure score, how many people do it, and what it pays.'],
+  young: ['Young workers', 'Are young people being shut out of work?', 'Unemployment for young people against everyone aged 25 to 54, era by era since 1990.'],
   data: ['Data', 'Data dates and downloads', 'How current each source is, and every dataset as CSV and JSON.'],
 };
 const html = ([eyebrow, title, sub]) => `<!doctype html><html><head><style>
