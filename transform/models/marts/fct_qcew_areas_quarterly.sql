@@ -20,8 +20,11 @@ select q.area_fips, q.area_title, q.area_type, q.ownership, q.year, q.qtr, q.qua
        case when q.suppressed then null else q.qtrly_estabs end as establishments,
        case when q.suppressed then null else q.month3_emplvl end as employment,
        case when q.suppressed then null else q.avg_wkly_wage end as avg_wkly_wage,
-       case when q.suppressed then null else q.oty_month3_emplvl_pct_chg end as emp_pct_1y,
-       case when q.suppressed then null else q.oty_avg_wkly_wage_pct_chg end as wage_pct_1y,
+       -- QCEW moved metros to OMB's 2023 boundaries with its 2024 data, and BLS's 2024 over-the-year
+       -- changes for a redrawn metro compare the new area with the old one (Atlantic City +28.6% and
+       -- Bend +18.2% in 2024 Q1, with pay falling). Metro changes for 2024 are left out.
+       case when q.suppressed or (q.area_type = 'msa' and q.year = 2024) then null else q.oty_month3_emplvl_pct_chg end as emp_pct_1y,
+       case when q.suppressed or (q.area_type = 'msa' and q.year = 2024) then null else q.oty_avg_wkly_wage_pct_chg end as wage_pct_1y,
        case when q.area_type <> 'msa' and not q.suppressed and coalesce(b.disclosure_code, '') <> 'N'
             then 100 * ({{ safe_div('q.month3_emplvl', 'b.month3_emplvl') }} - 1) end as emp_pct_vs_2019,
        q.disclosure_code

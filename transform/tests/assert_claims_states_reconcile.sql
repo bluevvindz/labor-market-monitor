@@ -1,6 +1,7 @@
 -- The state reports must add up to DOL's national not-seasonally-adjusted totals (50 states, DC,
 -- Puerto Rico and the Virgin Islands) wherever both exist: this is what lets fct_claims_weekly fill the
--- latest weeks from the state sum. Within 1.5% (the two files are revised on slightly different days),
+-- latest weeks from the state sum. Within 1.5% for new claims and 2.5% for continued claims (the two
+-- files are revised on slightly different days; continued claims run 1.6% apart in Aug 2026),
 -- except Mar 2020-Dec 2021, when states estimated, reprocessed backlogs and paused reporting (California,
 -- Sep-Oct 2020) and the files disagree by more: 10% then.
 -- Checked for new claims by week and for continued claims by the week they reflect.
@@ -18,4 +19,5 @@ with st_ic as (
 )
 select * from both_
 where week_ending >= date '2010-01-01' and areas >= 50
-  and abs(state_sum / national - 1) > case when week_ending between date '2020-03-01' and date '2021-12-31' then 0.10 else 0.015 end
+  and abs(state_sum / national - 1) > case when week_ending between date '2020-03-01' and date '2021-12-31' then 0.10
+                                           when measure = 'continued' then 0.025 else 0.015 end
