@@ -78,7 +78,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         <span class="v">{usd(g.avg_median_wage)}</span>
       </div>)}
     </div></div>
-    <p class="source">Bars: employment-weighted average of each occupation's median annual wage. Leaves out jobs with no published median, mainly occupations paid above the top wage BLS publishes, such as many doctors, so the groups holding them read a little low. BLS Occupational Employment and Wage Statistics, May {year}; exposure scores: Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
+    <p class="source">Bars: employment-weighted average of each occupation's median annual wage. Leaves out the few jobs with no published annual median, such as performers paid by the hour. BLS Occupational Employment and Wage Statistics, May {year}; exposure scores: Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
   </section>
 
   {top.length > 0 && <section class="band">
