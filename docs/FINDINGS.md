@@ -82,3 +82,9 @@ Method notes:
 
 - From Dec 7 ~18:00 UTC to Dec 9 00:16 UTC every pipeline run failed `min_rows` on fct_occupation_ai: LMM_USER_AGENT was not set yet, so OEWS was "waiting", its marts were empty, and the test blocked the whole publish (alert issue 14 opened and later closed itself). The site stayed on its last good version. Cause: PR 11 added row-count tests to an optional source's marts.
 - Fix: the CLI passes sources that are waiting for a secret and hold no raw rows to dbt as `waiting_sources`; the OEWS marts' min_rows tests switch off for them. Regression test in tests/test_pipeline_offline.py. Rule for future sources: a missing secret never blocks other sources.
+
+## Dec 9: interactive heroes (Kevin: "the live demo isn't fun")
+
+- Homepage leads with a playable bubble chart: every sector, x = 12-month job change, y = 3-month layoff (or hiring) rate vs its 2017-19 normal, size = jobs, colour = growing or shrinking. Play runs every month since 2001; chips jump to named moments from the eras table; click a bubble for its job and rate history; URL keeps the view.
+- AI page leads with a bubble chart of every occupation: exposure score vs median pay (log), size = jobs, colour = job family (SOC major groups folded into seven). Family filter chips and one-click example jobs; the search moved below.
+- Reviewer fixes: the "no median wage" note is now built from data (the 5 such jobs are performers paid hourly, not doctors); Play no longer writes the URL every frame (Safari limit); shared JOLTS groups are named in tooltips; chip names match the eras ("End of the hot market", not "Peak hiring boom").
