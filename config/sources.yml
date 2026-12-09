@@ -60,3 +60,9 @@ sae:
   stale_after_hours: 1200
   critical: false
   requires_env: LMM_USER_AGENT
+
+qcew_industry:
+  enabled: true
+  cadence_hours: 72         # quarterly release; re-reads recent quarters for revisions
+  stale_after_hours: 2400   # about 100 days between quarterly releases
+  critical: false

@@ -9,3 +9,5 @@ models:
     data_tests: [{unique_combination: {columns: [area_code, measure, seasonal, month]}}]
   - name: stg_sae
     data_tests: [{unique_combination: {columns: [state_fips, area_code, industry_code, seasonal, month]}}]
+  - name: stg_qcew_industry
+    data_tests: [{unique_combination: {columns: [area_fips, industry_code, year, qtr]}}]

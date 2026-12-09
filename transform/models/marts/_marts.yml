@@ -233,3 +233,13 @@ models:
     columns:
       - name: metro
         data_tests: [not_null]
+  - name: fct_county_industry_quarterly
+    description: QCEW private jobs and pay by industry for every county, state and the U.S., 2019 and since 2023; suppressed cells null.
+    data_tests:
+      - unique_combination: {columns: [fips, industry_code, quarter_start]}
+      - min_rows: {min_count: 100000, config: {severity: warn}}
+  - name: fct_county_industry_latest
+    description: Newest quarter of fct_county_industry_quarterly.
+    data_tests:
+      - unique_combination: {columns: [fips, industry_code]}
+      - min_rows: {min_count: 30000, config: {severity: warn}}

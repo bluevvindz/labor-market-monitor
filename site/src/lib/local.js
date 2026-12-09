@@ -132,3 +132,59 @@ export function stateIndex() {
       postings_month: months[k] ?? null, postings_latest: post };
   });
 }
+
+// QCEW private jobs by industry (supersector) for every county, each state and the U.S., newest quarter.
+// A cell BLS suppressed (to protect an employer's confidentiality) is { hidden: true }: never zero.
+export const QCEW_INDUSTRIES = [
+  ['10', 'Total private', 'All private jobs'],
+  ['1011', 'Natural resources and mining', 'Farming and mining'],
+  ['1012', 'Construction', 'Construction'],
+  ['1013', 'Manufacturing', 'Manufacturing'],
+  ['1021', 'Trade, transportation, and utilities', 'Trade and transport'],
+  ['1022', 'Information', 'Information'],
+  ['1023', 'Financial activities', 'Finance'],
+  ['1024', 'Professional and business services', 'Business services'],
+  ['1025', 'Education and health services', 'Education and health'],
+  ['1026', 'Leisure and hospitality', 'Leisure and hospitality'],
+  ['1027', 'Other services', 'Other services'],
+];
+const pct1 = (a, b) => (a == null || !b ? null : Math.round(1000 * (a / b - 1)) / 10);
+const shortName = (n) => (n === 'U.S. TOTAL' ? 'United States' : (n || '').replace(/,\s*[A-Za-z .]+$/, '').replace(/ -- Statewide$/, ''));
+
+let qcache;
+export function countyIndustries() {
+  if (qcache) return qcache;
+  const all = rows('county_industry_latest');
+  const areas = new Map();
+  let quarter = null;
+  for (const r of all) {
+    if (!quarter && r.year) quarter = `${r.year}-Q${r.qtr}`;
+    if (!areas.has(r.fips)) areas.set(r.fips, { fips: r.fips, type: r.area_type, name: shortName(r.name), cells: {} });
+    const hidden = r.suppressed === true || r.suppressed === 'true' || r.suppressed === 1;
+    const e = whole(r.employment);
+    areas.get(r.fips).cells[r.industry_code] = hidden || e == null ? { hidden: true } : {
+      jobs: e,
+      change_1y: r.emp_1y_ago == null ? null : e - whole(r.emp_1y_ago),
+      pct_1y: pct1(r.employment, r.emp_1y_ago),
+      change_vs_2019: r.emp_2019 == null ? null : e - whole(r.emp_2019),
+      pct_vs_2019: pct1(r.employment, r.emp_2019),
+      share_pct: r.share == null ? null : r2(100 * Number(r.share)),
+      lq: r2(r.lq),
+      weekly_pay: whole(r.avg_wkly_wage),
+    };
+  }
+  qcache = { quarter, industries: QCEW_INDUSTRIES.map(([code, name, short]) => ({ code, name, short })), areas };
+  return qcache;
+}
+
+// One state's counties (and the state and U.S. for comparison), for /data/states/{fips}.json. Compact:
+// each county's cells are industry code -> array in CELL_FIELDS order, or the string 'hidden'.
+export const CELL_FIELDS = ['jobs', 'change_1y', 'pct_1y', 'change_vs_2019', 'pct_vs_2019', 'share_pct', 'lq', 'weekly_pay'];
+const pack = (cells) => Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.hidden ? 'hidden' : CELL_FIELDS.map((f) => c[f])]));
+export function stateCountyIndustries(fips) {
+  const { quarter, industries, areas } = countyIndustries();
+  if (!quarter) return null;
+  const area = (a) => (a ? { fips: a.fips, name: a.name, cells: pack(a.cells) } : null);
+  const counties = [...areas.values()].filter((a) => a.type === 'county' && a.fips.startsWith(fips)).map(area);
+  return { quarter, industries, fields: CELL_FIELDS, us: area(areas.get('US000')), state: area(areas.get(`${fips}000`)), counties };
+}
