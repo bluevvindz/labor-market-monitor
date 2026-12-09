@@ -24,4 +24,5 @@ sources:
       - name: laus_areas
       - name: sae
       - name: sae_areas
+      - name: qcew_industry
       - name: pipeline_state

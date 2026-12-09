@@ -52,3 +52,14 @@ sae_metro,47900,jobs_nsa_k,2026-09-01,3294.4,0.005,https://www.bls.gov/news.rele
 sae_metro,47900,jobs_nsa_k,2025-09-01,3353.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (Washington DC metro; not seasonally adjusted),2026-12-09
 sae_metro,12420,jobs_nsa_k,2026-09-01,1419.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (Austin; not seasonally adjusted),2026-12-09
 sae_metro,35620,jobs_nsa_k,2026-09-01,10026.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (New York metro; not seasonally adjusted),2026-12-09
+qcew_ind,US000:10,employment,2026-04-01,134833000,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (U.S. private industry; QCEW county by industry),2026-12-09
+qcew_ind,US000:1012,employment,2026-04-01,8597200,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (U.S. construction),2026-12-09
+qcew_ind,US000:1022,employment,2026-04-01,2821800,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (U.S. information),2026-12-09
+qcew_ind,US000:1022,avg_wkly_wage,2026-04-01,3573,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (U.S. information),2026-12-09
+qcew_ind,US000:1026,employment,2026-04-01,17553800,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (U.S. leisure and hospitality),2026-12-09
+qcew_ind,06037:10,employment,2026-04-01,3939100,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County private industry),2026-12-09
+qcew_ind,06037:1022,employment,2026-04-01,161900,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County information),2026-12-09
+qcew_ind,06037:1022,avg_wkly_wage,2026-04-01,3239,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County information),2026-12-09
+qcew_ind,06037:1025,employment,2026-04-01,1019300,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County education and health),2026-12-09
+qcew_ind,06037:1026,employment,2026-04-01,540100,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County leisure and hospitality),2026-12-09
+qcew_ind,06037:1013,avg_wkly_wage,2026-04-01,2139,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County manufacturing),2026-12-09

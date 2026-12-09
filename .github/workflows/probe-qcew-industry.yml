@@ -1,30 +1,54 @@
 name: probe-qcew-industry
+# Branch-only dry run on real data (deleted before merge): ingest qcew_industry onto a copy of the
+# data branch, build and test everything, print aggregates. Pushes nothing.
 on:
   push:
     branches: [claude/project-thread-j4jbeh]
     paths: [.github/workflows/probe-qcew-industry.yml]
 permissions: {contents: read}
 jobs:
-  probe:
+  dryrun:
     runs-on: ubuntu-latest
+    env:
+      LMM_DATA_DIR: ${{ github.workspace }}/data
+      LMM_WAREHOUSE: ${{ github.workspace }}/warehouse/lmm.duckdb
+      LMM_USER_AGENT: ${{ secrets.LMM_USER_AGENT }}
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
     steps:
-      - name: probe
-        env:
-          UA: ${{ secrets.LMM_USER_AGENT }}
+      - uses: actions/checkout@v4
+      - run: git fetch --depth 1 origin data && git worktree add data FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: dry run
         run: |
-          true
-          cat > p.py <<'PY'
-          import os, re, requests
-          h = {"User-Agent": os.environ["UA"]}
-          r = requests.get("https://www.bls.gov/news.release/cewqtr.t02.htm", headers=h, timeout=60)
-          body = re.sub(r"<(script|style).*?</\1>", "", r.text, flags=re.S)
-          print(r.status_code, len(r.text))
-          txt = re.sub(r"<[^>]+>", "|", body)
-          txt = re.sub(r"[ \t]+", " ", txt)
-          txt = re.sub(r"(\| ?)+", "|", txt)
-          lines = [l.strip() for l in txt.splitlines() if l.strip(" |")]
-          i = next((k for k, l in enumerate(lines) if "Table 2" in l), 0)
-          for l in lines[i:i + 260]:
-              print(l[:200])
+          python -m lmm run --only qcew_industry > run.log 2>&1 || true
+          grep -E "qcew_industry|gate|status|HELD" run.log | cut -c1-400 | head -20
+          python - <<'PY'
+          import json
+          r = json.load(open("data/run_report.json"))
+          print("STATUS", r["status"], r["gate"])
+          for e in r["dbt"].get("errors", []):
+              print("ERR", e.get("node"), e.get("message"))
+              for row in (e.get("rows") or [])[:25]:
+                  print("   ", row)
           PY
-          python p.py
+      - name: facts
+        run: |
+          python - <<'PY'
+          import duckdb, os
+          c = duckdb.connect(os.environ["LMM_WAREHOUSE"], read_only=True)
+          def q(s):
+              for r in c.sql(s).fetchall(): print("  ", r)
+          print("rows by type"); q("select area_type, count(*), sum(case when suppressed then 1 else 0 end) from marts.fct_county_industry_latest group by 1")
+          print("quarters"); q("select min(quarter_start), max(quarter_start), count(distinct quarter_start) from marts.fct_county_industry_quarterly")
+          print("lq vs bls ratio dist (jobs>=1000)"); q("select quantile_cont(lq/bls_lq, [0.01,0.5,0.99]), count(*) from marts.fct_county_industry_latest where bls_lq>0 and employment>=1000")
+          print("share of private jobs in hidden cells (counties)"); q("select industry_code, round(100*sum(case when suppressed then 1 else 0 end)/count(*),1) as pct_cells_hidden from marts.fct_county_industry_latest where area_type='county' group by 1 order by 1")
+          print("biggest county job gains 1y by industry (jobs)"); q("select name, industry, employment, employment-emp_1y_ago, round(emp_pct_1y,1) from marts.fct_county_industry_latest where area_type='county' and industry_code<>'10' and emp_1y_ago is not null order by employment-emp_1y_ago desc limit 8")
+          print("biggest losses"); q("select name, industry, employment, employment-emp_1y_ago, round(emp_pct_1y,1) from marts.fct_county_industry_latest where area_type='county' and industry_code<>'10' and emp_1y_ago is not null order by employment-emp_1y_ago asc limit 8")
+          print("most concentrated (lq, jobs>=20k)"); q("select name, industry, employment, round(lq,2) from marts.fct_county_industry_latest where area_type='county' and industry_code<>'10' and employment>=20000 order by lq desc limit 8")
+          print("DC"); q("select industry_code, employment, round(emp_pct_1y,1), round(emp_pct_vs_2019,1) from marts.fct_county_industry_latest where fips='11001' order by 1")
+          print("Santa Clara"); q("select industry_code, employment, round(emp_pct_1y,1), round(emp_pct_vs_2019,1), round(lq,2), avg_wkly_wage from marts.fct_county_industry_latest where fips='06085' order by 1")
+          print("info counties shrinking vs growing (jobs>=1000)"); q("select sum(case when emp_pct_1y<0 then 1 else 0 end), sum(case when emp_pct_1y>0 then 1 else 0 end) from marts.fct_county_industry_latest where area_type='county' and industry_code='1022' and emp_1y_ago>=1000")
+          print("CT, null names"); q("select count(*) filter (where name is null), count(*) filter (where fips like '091%') from marts.fct_county_industry_latest where area_type='county'")
+          PY

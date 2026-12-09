@@ -153,3 +153,39 @@ def route(url: str) -> str | None:
         return listing(["la.area", "la.data.2.AllStatesU", "la.data.3.AllStatesS", "la.data.60.Metro", "la.data.64.County"] if survey == "la"
                        else ["sm.area", "sm.state", "sm.data.1.AllData"])
     return la_file(name) if survey == "la" else sm_file(name)
+
+
+# --- QCEW county by industry (lmm/sources/qcew_industry.py) -------------------------------------
+# Private jobs by supersector for the fixture counties. Each state is the sum of its fixture counties
+# (so the county-sum check holds exactly) and the U.S. is the sum of the states. DC's county cells are
+# suppressed, as BLS publishes them, and so are most of Loving County's.
+QI_SHARES = {"1011": 0.01, "1012": 0.06, "1013": 0.08, "1021": 0.18, "1022": 0.04, "1023": 0.06,
+             "1024": 0.18, "1025": 0.17, "1026": 0.12, "1027": 0.04}
+QI_COUNTIES = {"06085": 0.95e6, "06037": 3.9e6, "06999": 40, "11001": 0.5e6, "48453": 0.78e6, "48301": 60}
+QI_HEAD = ("area_fips,own_code,industry_code,agglvl_code,size_code,year,qtr,disclosure_code,qtrly_estabs,"
+           "month1_emplvl,month2_emplvl,month3_emplvl,total_qtrly_wages,avg_wkly_wage,lq_disclosure_code,lq_month3_emplvl")
+
+
+def qcew_industry_csv(y: int, q: int, code: str) -> bytes:
+    t = (y - 2014) * 4 + q
+    tilt = {"06085": {"1022": 2.5, "1024": 1.4}, "48453": {"1012": 1.5}, "48301": {"1011": 40.0}}
+    emp, rows = {}, []
+    for fips, base in QI_COUNTIES.items():
+        share = QI_SHARES[code] * tilt.get(fips, {}).get(code, 1.0)
+        e = round(base * share * (1 + (0.006 if code in ("1025", "1012") else 0.002) * t))
+        hidden = fips == "11001" or (fips == "48301" and code != "1011")
+        emp[fips] = (e, hidden)
+    by_state = {}
+    for fips, (e, _) in emp.items():
+        by_state[fips[:2]] = by_state.get(fips[:2], 0) + e
+    us = sum(by_state.values())
+    wage = round(1200 * (1 + 0.009 * t) * (1.8 if code == "1022" else 1.0))
+    rows.append(("US000", 13, "", us, wage))
+    rows += [(f"{s}000", 53, "", e, wage) for s, e in by_state.items()]
+    rows += [(f, 73, "N" if h else "", 0 if h else e, 0 if h else wage) for f, (e, h) in emp.items()]
+    out = [QI_HEAD]
+    for f, lvl, disc, e, w in rows:
+        out.append(f"{f},5,{code},{lvl},0,{y},{q},{disc},{max(1, round(e / 30))},{e},{e},{e},{e * w * 13},{w},{disc},"
+                   f"{0 if disc else 1.0}")
+        out.append(f"{f},3,{code},{lvl},0,{y},{q},,1,5,5,5,500,800,,1.0")   # local government rows are dropped
+    return ("\n".join(out) + "\n").encode()

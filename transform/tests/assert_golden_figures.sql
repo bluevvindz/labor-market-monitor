@@ -65,6 +65,10 @@ with ours as (
     select 'sae_state', fips, 'jobs_k', month, total_nonfarm from {{ ref('fct_local_state_industry_monthly') }}
     union all
     select 'sae_metro', cbsa, 'jobs_nsa_k', month, jobs_nsa_k from {{ ref('fct_local_metro_monthly') }}
+    union all
+    select 'qcew_ind', fips || ':' || industry_code, 'employment', quarter_start, employment from {{ ref('fct_county_industry_quarterly') }}
+    union all
+    select 'qcew_ind', fips || ':' || industry_code, 'avg_wkly_wage', quarter_start, avg_wkly_wage from {{ ref('fct_county_industry_quarterly') }}
 )
 -- held values: the anomaly check left these out on purpose (named in the alert and on the Data page), so
 -- a missing golden value there is a hold, not a failure. Matched by source and period.

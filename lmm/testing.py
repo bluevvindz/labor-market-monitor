@@ -94,6 +94,11 @@ class FixtureHttp:
             return FakeResponse(gzip.decompress((FIX / "claims" / "national.xml.gz").read_bytes()))
         if "oui.doleta.gov/unemploy/csv/ar539.csv" in url:
             return FakeResponse(gzip.decompress((FIX / "claims" / "ar539.csv.gz").read_bytes()))
+        if "data.bls.gov/cew/data/api/" in url and "/industry/10" in url and not url.endswith("/industry/10.csv"):
+            from lmm.testing_local import qcew_industry_csv
+            y, q = (int(p) for p in url.split("/api/")[1].split("/")[:2])
+            code = url.rsplit("/", 1)[1].removesuffix(".csv")
+            return FakeResponse(qcew_industry_csv(y, q, code)) if (y, q) <= (2026, 2) else FakeResponse(b"", 404)
         if "data.bls.gov/cew/data/api/" in url:
             y, q = (int(p) for p in url.split("/api/")[1].split("/")[:2])
             return FakeResponse(qcew_csv(y, q)) if (y, q) <= (2026, 2) else FakeResponse(b"", 404)
