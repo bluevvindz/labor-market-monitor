@@ -1,6 +1,7 @@
 // A tweened, clickable bubble chart in plain SVG, shared by the homepage hiring map and the AI page.
-// chart.update({ points, selected, big, trail, domain }) moves every bubble smoothly to its new place.
+// chart.update({ points, selected, big, trail, trailStart, domain }) moves every bubble smoothly to its new place.
 //   point: { id, x, y, v (size value), color, label, tip (html), faint }
+// opts.xEnds: ['← left meaning', 'right meaning →'] under the x axis; opts.xZero / yZero name the 0 tick.
 // Hover shows a tooltip, click or Enter selects (opts.onSelect), and the axes ease with the data
 // unless a fixed domain is given.
 const NS = 'http://www.w3.org/2000/svg';
@@ -27,7 +28,7 @@ export function bubbleChart(box, opts) {
   svg.append(gBig, gQuad, gAxes, gTrail, gDots, gLabels);
   const xF = opts.xFmt || ((v) => v.toFixed(1)), yF = opts.yFmt || ((v) => v.toFixed(1));
   const logY = !!opts.logY;
-  let orderKey = '', pts = [], sel = null, hover = null, trail = [], fixed = null, raf = 0, dims = null;
+  let orderKey = '', pts = [], sel = null, hover = null, trail = [], trailStart = '', fixed = null, raf = 0, dims = null;
   const cur = new Map(); // id -> {x, y, r}
   let dom = null, domT = null; // eased and target axis domains [x0, x1, y0, y1]
   const nodes = new Map();
@@ -41,6 +42,12 @@ export function bubbleChart(box, opts) {
   const yv = (v) => (logY ? Math.log10(Math.max(v, 1)) : v);
   const sx = (v) => dims.L + ((v - dom[0]) / (dom[1] - dom[0] || 1)) * (dims.W - dims.L - dims.R);
   const sy = (v) => dims.H - dims.B - ((yv(v) - dom[2]) / (dom[3] - dom[2] || 1)) * (dims.H - dims.T - dims.B);
+
+  function pos(c) {
+    const x = sx(c.x), y = sy(c.y), m = 2;
+    const cx = Math.max(dims.L + m, Math.min(dims.W - dims.R - m, x)), cy = Math.max(dims.T + m, Math.min(dims.H - dims.B - m, y));
+    return [cx, cy, cx !== x || cy !== y];
+  }
 
   function targetDomain() {
     if (fixed) return [fixed[0], fixed[1], yv(fixed[2]), yv(fixed[3])];
@@ -69,20 +76,26 @@ export function bubbleChart(box, opts) {
     for (const v of xt) {
       const x = sx(v);
       gAxes.append(el('line', { x1: x, x2: x, y1: T, y2: H - B, stroke: v === 0 && !opts.noZero ? mute : rule, 'stroke-width': v === 0 && !opts.noZero ? 1.2 : 1, 'stroke-dasharray': v === 0 && !opts.noZero ? '' : '2 4' }));
-      const t = el('text', { x, y: H - B + 16, 'text-anchor': 'middle', 'font-size': 11.5, fill: mute }); t.textContent = xF(v); gAxes.append(t);
+      const t = el('text', { x, y: H - B + 16, 'text-anchor': 'middle', 'font-size': 11.5, fill: mute }); t.textContent = v === 0 && opts.xZero ? opts.xZero : xF(v); gAxes.append(t);
     }
     for (const v of ytRaw) {
       const tv = logY ? Math.log10(v) : v;
       if (tv < dom[2] || tv > dom[3]) continue;
       const y = H - B - ((tv - dom[2]) / (dom[3] - dom[2])) * (H - T - B);
       gAxes.append(el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: v === 0 && !logY && !opts.noZero ? mute : rule, 'stroke-width': v === 0 && !logY && !opts.noZero ? 1.2 : 1, 'stroke-dasharray': v === 0 && !logY && !opts.noZero ? '' : '2 4' }));
-      const t = el('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: mute }); t.textContent = yF(v); gAxes.append(t);
+      const t = el('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: mute }); t.textContent = v === 0 && opts.yZero ? opts.yZero : yF(v); gAxes.append(t);
     }
-    const xl = el('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12.5, fill: css('--ink'), 'font-weight': 600 }); xl.textContent = opts.xLabel || ''; gAxes.append(xl);
+    // x axis: plain-language ends ('← Losing jobs', 'Adding jobs →') with the title between them
+    const ink = css('--ink');
+    if (opts.xEnds) {
+      const a = el('text', { x: L, y: H - 6, 'text-anchor': 'start', 'font-size': 12.5, fill: ink, 'font-weight': 600 }); a.textContent = opts.xEnds[0]; gAxes.append(a);
+      const b = el('text', { x: W - R, y: H - 6, 'text-anchor': 'end', 'font-size': 12.5, fill: ink, 'font-weight': 600 }); b.textContent = opts.xEnds[1]; gAxes.append(b);
+    }
+    if (!narrow || !opts.xEnds) { const xl = el('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12.5, fill: opts.xEnds ? mute : ink, 'font-weight': opts.xEnds ? 400 : 600 }); xl.textContent = opts.xLabel || ''; gAxes.append(xl); }
     // phones: the y label sits above the plot, where it cannot collide with the tick labels
-    const yl = narrow ? el('text', { x: 4, y: 12, 'text-anchor': 'start', 'font-size': 12, fill: css('--ink'), 'font-weight': 600 })
-      : el('text', { x: 12, y: T + (H - T - B) / 2, 'text-anchor': 'middle', 'font-size': 12.5, fill: css('--ink'), 'font-weight': 600, transform: `rotate(-90 12 ${T + (H - T - B) / 2})` });
-    yl.textContent = (narrow ? '↑ ' : '') + (opts.yLabel || ''); gAxes.append(yl);
+    const yl = narrow ? el('text', { x: 4, y: 12, 'text-anchor': 'start', 'font-size': 12, fill: ink, 'font-weight': 600 })
+      : el('text', { x: 12, y: T + (H - T - B) / 2, 'text-anchor': 'middle', 'font-size': 12.5, fill: ink, 'font-weight': 600, transform: `rotate(-90 12 ${T + (H - T - B) / 2})` });
+    yl.textContent = narrow ? (opts.yLabelShort || `↑ ${opts.yLabel || ''}`) : (opts.yLabel || ''); gAxes.append(yl);
     gQuad.innerHTML = '';
     if (opts.quadrants && !logY) {
       const [tl, tr, bl, br] = opts.quadrants, f = narrow ? 10.5 : 12;
@@ -136,7 +149,9 @@ export function bubbleChart(box, opts) {
       if (p.x == null || p.y == null || !c) { n.setAttribute('display', 'none'); continue; }
       n.removeAttribute('display');
       const on = p.id === sel, hv = p.id === hover;
-      n.setAttribute('cx', sx(c.x)); n.setAttribute('cy', sy(c.y)); n.setAttribute('r', c.r);
+      // while the axes catch up with a fast move, a bubble is held at the plot's edge, never lost
+      const [px, py] = pos(c);
+      n.setAttribute('cx', px); n.setAttribute('cy', py); n.setAttribute('r', c.r);
       n.setAttribute('fill', p.color);
       n.setAttribute('fill-opacity', on || hv ? 0.95 : sel && opts.dimOthers !== false ? (p.faint ? 0.18 : 0.35) : (p.faint ? 0.35 : 0.72));
       n.setAttribute('stroke', on ? brick : hv ? ink : panel);
@@ -147,24 +162,51 @@ export function bubbleChart(box, opts) {
       for (const p of order) gDots.append(nodes.get(p.id));
       if (sel && nodes.has(sel)) gDots.append(nodes.get(sel));
     }
-    // labels: the selected bubble, the hovered one, and any the caller marks
+    // labels: the selected and hovered bubbles first, then the rest by size. Each label tries inside
+    // its bubble (when it fits), then right, left, above and below, and is skipped when every spot
+    // would cover another label or run off the chart.
     const want = pts.filter((p) => p.x != null && p.y != null && cur.has(p.id) && (p.id === sel || p.id === hover || p.showLabel));
-    const placed = [];
-    for (const p of want.sort((a, b) => (a.id === sel ? -1 : b.id === sel ? 1 : 0))) {
-      const c = cur.get(p.id);
-      let x = sx(c.x) + c.r + 4, y = sy(c.y) + 4, anchor = 'start';
-      if (x + (p.short || p.label).length * (dims.narrow ? 6 : 6.8) > dims.W - 4) { x = sx(c.x) - c.r - 4; anchor = 'end'; }
-      if (placed.some((q) => Math.abs(q - y) < 13) && p.id !== sel) continue;
-      placed.push(y);
-      const t = el('text', { x, y, 'text-anchor': anchor, 'font-size': dims.narrow ? 11 : 12.5, 'font-weight': p.id === sel ? 700 : 500, fill: ink, 'paint-order': 'stroke', stroke: css('--page'), 'stroke-width': 3, 'pointer-events': 'none' });
-      t.textContent = p.short || p.label;
+    const rank = (p) => (p.id === sel ? 0 : p.id === hover ? 1 : 2);
+    want.sort((a, b) => rank(a) - rank(b) || (b.v || 0) - (a.v || 0));
+    const fs = dims.narrow ? 11 : 12.5, cw = fs * 0.55, placed = [];
+    // the trail's dated start point is placed first, so bubble names keep clear of it
+    const trS = trail.filter((q) => q[0] != null && q[1] != null)[0];
+    let trailLab = null;
+    if (trS && trail.length > 1 && trailStart) {
+      const x0 = Math.max(dims.L, Math.min(dims.W - dims.R, sx(trS[0]))), y0 = Math.max(dims.T, Math.min(dims.H - dims.B, sy(trS[1])));
+      const w = trailStart.length * 6.6, right = x0 < (dims.L + dims.W) / 2;
+      trailLab = { x: x0 + (right ? 7 : -7), y: y0 - 7, a: right ? 'start' : 'end' };
+      placed.push(right ? [x0 + 6, y0 - 19, x0 + 8 + w, y0 - 4] : [x0 - 8 - w, y0 - 19, x0 - 6, y0 - 4]);
+    }
+    const hit = (r) => placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    const inside = (r) => r[0] >= dims.L && r[2] <= dims.W - 2 && r[1] >= dims.T - 2 && r[3] <= dims.H - dims.B;
+    for (const p of want) {
+      const c = cur.get(p.id), [cx, cy] = pos(c), txt = p.short || p.label, w = txt.length * cw, h = fs + 2;
+      const spots = [];
+      if (c.r * 2 > w + 6 && c.r > h) spots.push([cx - w / 2, cy - h / 2, 'middle']);
+      spots.push([cx + c.r + 4, cy - h / 2, 'start'], [cx - c.r - 4 - w, cy - h / 2, 'end'], [cx - w / 2, cy - c.r - 3 - h, 'middle'], [cx - w / 2, cy + c.r + 3, 'middle']);
+      let ok = null;
+      for (const [x, y, a] of spots) { const r = [x - 1, y, x + w + 1, y + h]; if (inside(r) && (!hit(r) || p.id === sel)) { ok = [x, y, a, r]; break; } }
+      if (!ok) continue;
+      placed.push(ok[3]);
+      const tx = ok[2] === 'start' ? ok[0] : ok[2] === 'end' ? ok[0] + w : ok[0] + w / 2;
+      const t = el('text', { x: tx, y: ok[1] + h - 3.5, 'text-anchor': ok[2], 'font-size': fs, 'font-weight': p.id === sel ? 700 : 500, fill: ink, 'paint-order': 'stroke', stroke: css('--page'), 'stroke-width': 3, 'pointer-events': 'none' });
+      t.textContent = txt;
       gLabels.append(t);
     }
+    // trail: the selected bubble's path over the recent past, from a dated start point to the bubble
     gTrail.innerHTML = '';
-    if (trail.length > 1) {
-      const d = trail.filter((q) => q[0] != null && q[1] != null).map((q, i) => `${i ? 'L' : 'M'}${sx(q[0]).toFixed(1)},${sy(q[1]).toFixed(1)}`).join('');
-      gTrail.append(el('path', { d, fill: 'none', stroke: brick, 'stroke-width': 1.6, 'stroke-opacity': 0.55, 'stroke-linejoin': 'round' }));
-      for (const q of trail) if (q[0] != null && q[1] != null) gTrail.append(el('circle', { cx: sx(q[0]), cy: sy(q[1]), r: 2.2, fill: brick, 'fill-opacity': 0.5 }));
+    const tr = trail.filter((q) => q[0] != null && q[1] != null);
+    if (tr.length > 1) {
+      const d = tr.map((q, i) => `${i ? 'L' : 'M'}${sx(q[0]).toFixed(1)},${sy(q[1]).toFixed(1)}`).join('');
+      gTrail.append(el('path', { d, fill: 'none', stroke: ink, 'stroke-width': 1.5, 'stroke-opacity': 0.45, 'stroke-dasharray': '4 3', 'stroke-linejoin': 'round' }));
+      for (const q of tr.slice(1, -1)) gTrail.append(el('circle', { cx: sx(q[0]), cy: sy(q[1]), r: 1.8, fill: ink, 'fill-opacity': 0.4 }));
+      const [x0, y0] = [sx(tr[0][0]), sy(tr[0][1])];
+      gTrail.append(el('circle', { cx: x0, cy: y0, r: 4, fill: css('--panel'), stroke: ink, 'stroke-width': 1.5 }));
+      if (trailLab) {
+        const t = el('text', { x: trailLab.x, y: trailLab.y, 'text-anchor': trailLab.a, 'font-size': 11.5, 'font-weight': 600, fill: ink, 'paint-order': 'stroke', stroke: css('--page'), 'stroke-width': 3, 'pointer-events': 'none' });
+        t.textContent = trailStart; gTrail.append(t);
+      }
     }
   }
 
@@ -172,6 +214,9 @@ export function bubbleChart(box, opts) {
     raf = 0;
     let moving = false;
     const k = opts.ease || 0.22;
+    // the axes widen at once when data moves outward (so no bubble leaves the plot) and narrow gently
+    if (domT[0] < dom[0]) dom[0] = domT[0]; if (domT[1] > dom[1]) dom[1] = domT[1];
+    if (domT[2] < dom[2]) dom[2] = domT[2]; if (domT[3] > dom[3]) dom[3] = domT[3];
     for (let i = 0; i < 4; i++) { const d = domT[i] - dom[i]; if (Math.abs(d) > 1e-4 * (Math.abs(domT[1] - domT[0]) + 1)) { dom[i] += d * k; moving = true; } else dom[i] = domT[i]; }
     for (const p of pts) {
       if (p.x == null || p.y == null) continue;
@@ -200,6 +245,7 @@ export function bubbleChart(box, opts) {
       pts = state.points;
       sel = state.selected ?? null;
       trail = state.trail || [];
+      trailStart = state.trailStart || '';
       fixed = state.domain || null;
       gBig.textContent = state.big || '';
       ensureNodes();

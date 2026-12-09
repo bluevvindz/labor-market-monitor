@@ -10,7 +10,7 @@ const last = (() => { for (let i = months.length - 1; i >= 0; i--) if (S.y2024[i
 
 // Era rows: the site's eras table (the 2020 recession folds into the pandemic row, which it overlaps),
 // with the stretches between eras filled in so every month since 1990 sits in exactly one row.
-const tbl = rows('eras').filter((e) => e.era_id !== 'covid_recession').map((e) => ({ id: e.era_id, label: e.label, start: ym(e.start_month), end: e.end_month && /^\d{4}-\d{2}/.test(String(e.end_month)) ? ym(e.end_month) : months[last], ai: e.era_id === 'ai_era' }))
+const tbl = rows('eras').filter((e) => e.era_id !== 'covid_recession').map((e) => ({ id: e.era_id, label: e.label, start: ym(e.start_month), end: e.end_month && /^\d{4}-\d{2}/.test(String(e.end_month)) ? ym(e.end_month) : months[last], ai: e.era_id === 'ai_era', kind: e.kind }))
   .sort((a, b) => (a.start < b.start ? -1 : 1));
 const prev = (m) => months[months.indexOf(m) - 1], next = (m) => months[months.indexOf(m) + 1];
 const eras = [];
@@ -63,8 +63,7 @@ const client = { months, S, stats, last };
     <h2 id="line-h">Month by month</h2>
     <div class="panel">
       <div class="fig" id="line"></div>
-      <div class="legend" id="line-legend"></div>
-      <p class="hint">Drag across the chart to zoom in. Shading marks the eras.</p>
+      <p class="hint">Drag across the chart to zoom in. Shaded bands mark the eras, named along the top; hover the chart to see which era a month is in.</p>
     </div>
     <div class="panel" style="margin-top:14px">
       <h3 id="ratio-h">Young rate ÷ age 25 to 54 rate</h3>
@@ -162,19 +161,18 @@ const client = { months, S, stats, last };
       charts.forEach((c) => c.destroy()); charts = [];
       const e = Y.stats.find((z) => z.id === St.e);
       const from = e ? e.start : Y.months[0], to = e ? e.end : Y.months[Y.last];
-      const bands = Y.stats.filter((z) => !z.id.startsWith('gap_')).map((z) => ({ start: z.start, end: z.end, kind: 'regime', label: z.label }));
+      const bands = Y.stats.filter((z) => !z.id.startsWith('gap_')).map((z) => ({ start: z.start, end: z.end, kind: z.kind === 'recession' ? 'recession' : 'regime', label: z.label }));
       const onBrush = (a, b) => { St.e = ''; writeState(St, DEF); drawDumb(); draw(a, b); };
       const draw = (a, b) => {
         charts.forEach((c) => c.destroy()); charts = [];
         $('line-h').textContent = e && a === e.start ? `Month by month: ${e.label}` : 'Month by month';
-        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
+        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: '% of the labor force', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
           series: [{ name: NAME[St.k], color: css('--brick'), values: Y.S[St.k] }, { name: 'Aged 25 to 54', color: css('--ink'), values: Y.S.prime }] }));
         const rr = Y.S[St.k].map((v, i) => (v == null || !Y.S.prime[i] ? null : v / Y.S.prime[i]));
-        charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
+        charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: 'Times the rate for ages 25 to 54', fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
       };
       draw(from, to);
       $('ratio-h').textContent = `${NAME[St.k]} rate ÷ aged 25 to 54 rate`;
-      $('line-legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>${NAME[St.k]}</span><span><i style="background:${css('--ink')}"></i>Aged 25 to 54</span>`;
     }
     $('age').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.k = b.dataset.k; render(); });
     $('mode').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.m = b.dataset.m; render(); });

@@ -33,7 +33,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
   <section class="band" id="detail" hidden>
     <h2 id="d-title"></h2>
     <div class="detail">
-      <div class="panel"><h3>Unemployment rate</h3><div class="legend-row" id="d-leg" style="margin-bottom:6px"></div><div class="fig short" id="d-ur"></div></div>
+      <div class="panel"><h3>Unemployment rate</h3><div class="fig short" id="d-ur"></div></div>
       <div class="panel"><h3 id="d-rh">Layoffs, % of jobs a month</h3><div class="fig short" id="d-rate"></div><p class="hint" id="d-note" style="margin:6px 0 0"></p></div>
     </div>
   </section>
@@ -118,11 +118,10 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       const tv = MEAS[S.m].v(st, t);
       $('d-title').textContent = tv == null ? st.name : `${st.name}: ${MEAS[S.m].fmt(tv)}, ${monthName(M[t])}`;
       const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
-      $('d-leg').innerHTML = `<span><i style="background:${css('--brick')}"></i>${esc(st.name)}</span><span><i style="background:${css('--ink')}"></i>United States</span>`;
-      charts.push(lineChart($('d-ur'), { months: M, from: M[0], to: M[SPAN.ur[1]], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `Unemployment rate, ${st.name}`, series: [{ name: st.name, color: css('--brick'), values: st.ur }, { name: 'United States', color: css('--ink'), values: D.us }] }));
+      charts.push(lineChart($('d-ur'), { months: M, from: M[0], to: M[SPAN.ur[1]], eras: bands, unit: '% of the labor force', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: `Unemployment rate, ${st.name}`, series: [{ name: st.name, color: css('--brick'), values: st.ur }, { name: 'United States', color: css('--ink'), values: D.us }] }));
       const k = S.m === 'hire' ? 'hire' : 'lay';
       $('d-rh').textContent = k === 'hire' ? 'Hires, % of jobs a month, 3-month average' : 'Layoffs, % of jobs a month, 3-month average';
-      charts.push(lineChart($('d-rate'), { months: M, from: M[0], to: M[Math.max(SPAN.lay[1], SPAN.hire[1])], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `${k === 'hire' ? 'Hires' : 'Layoffs'}, ${st.name}`, series: [{ name: `${st.name}, 3-month average`, color: css('--brick'), values: st[k].map((_, i) => avg3(st[k], i)) }], refs: [{ name: '2017-19 average', value: st.n[k] }] }));
+      charts.push(lineChart($('d-rate'), { months: M, from: M[0], to: M[Math.max(SPAN.lay[1], SPAN.hire[1])], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `${k === 'hire' ? 'Hires' : 'Layoffs'}, ${st.name}`, series: [{ name: `${st.name}, 3-month average`, color: css('--brick'), values: st[k].map((_, i) => avg3(st[k], i)) }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: st.n[k] }], unit: '% of jobs per month', direct: 'refs' }));
       const lastK = (() => { for (let i = M.length - 1; i >= 0; i--) if (st[k][i] != null) return i; return -1; })();
       $('d-note').textContent = `Dashed line: ${st.name}'s 2017 to 2019 average. Latest for ${st.name}: ${lastK < 0 ? 'none' : monthName(M[lastK])}.`;
     }
