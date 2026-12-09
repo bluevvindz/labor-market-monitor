@@ -1,6 +1,6 @@
 // Small SVG line chart for the explorers: shared month axis, era bands, hover readout, and a
 // drag-to-zoom brush that reports the chosen range back to the page (which updates every chart).
-import { placeEraLabels } from './eras.js';
+import { placeEraLabels, eraKey } from './eras.js';
 const NS = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -64,11 +64,13 @@ export function lineChart(box, opts) {
     for (const q of segs.filter((z) => z.kind === 'recession')) g += `<rect x="${q.x0}" y="${T}" width="${Math.max(1.5, q.x1 - q.x0)}" height="${H - T - B}" fill="${css('--ink')}" opacity="0.2"/>`;
     const fsE = narrow ? 10.5 : 11;
     const labs = placeEraLabels(segs, (t) => t.length * fsE * 0.6, [L, W - R], 3);
-    for (const lb of labs) {
+    eraKey(box, labs);
+    for (const lb of labs.filter((o) => o.marker)) g += `<text x="${lb.x}" y="${T + 12}" text-anchor="middle" font-size="${fsE}" font-weight="700" fill="${css('--ink')}">${esc(lb.text)}</text>`;
+    for (const lb of labs.filter((o) => !o.marker)) {
       const y = T - 4 - lb.row * 13, cx = Math.max(lb.seg.x0, Math.min(lb.seg.x1, lb.x));
       g += `<text x="${lb.x}" y="${y}" text-anchor="middle" font-size="${fsE}" fill="${css('--ink')}" ${lb.seg.kind === 'recession' || lb.seg.id === 'pandemic' ? 'font-weight="700"' : ''}>${esc(lb.text)}</text>`;
       // a connector from an upper-row name down to its band, unless a lower-row name sits in the way
-      if (lb.row && !labs.some((o) => o.row < lb.row && Math.abs(o.x - cx) < o.w / 2 + 3)) g += `<line x1="${cx}" x2="${cx}" y1="${y + 3}" y2="${T}" stroke="${css('--mute')}" stroke-width="0.8"/>`;
+      if (lb.row && !labs.some((o) => !o.marker && o.row < lb.row && Math.abs(o.x - cx) < o.w / 2 + 3)) g += `<line x1="${cx}" x2="${cx}" y1="${y + 3}" y2="${T}" stroke="${css('--mute')}" stroke-width="0.8"/>`;
     }
     for (const v of niceTicks(lo, hi, narrow ? 4 : 6)) {
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`;
