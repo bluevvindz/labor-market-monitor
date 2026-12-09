@@ -19,11 +19,19 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
   </ul>
   <p>Every dataset can be downloaded from the <a href={u('/data')}>Data page</a>, which also shows how current each source is.</p>
 
+  <h2 class="band">Words we use</h2>
+  <ul>
+    <li><strong>Payroll jobs</strong>: jobs where an employer pays a worker and reports it. They don't include self-employed people, farm work, or household workers like nannies.</li>
+    <li><strong>Seasonally adjusted</strong>: with the usual ups and downs of the calendar taken out, such as holiday hiring in December, so one month can be compared with the next.</li>
+    <li><strong>Percentage points</strong>: the plain difference between two percentages. Going from 4% to 5% is 1 point, even though it is 25% more.</li>
+    <li><strong>Postings index</strong>: Indeed job ads compared with 1 February 2020. 100 means the same number as then; 80 means 20% fewer.</li>
+  </ul>
+
   <h2 class="band">The normal we compare against</h2>
   <p>Rates such as layoffs and hires are compared with their 2017 to 2019 average. Those were steady years before the pandemic, so they make a fair yardstick. They were also a strong job market, so "below normal" hiring means below a strong period, not below a weak one.</p>
 
   <h2 class="band">Eras</h2>
-  <p>The job market works differently in a recession, a lockdown or a boom, so the site never averages across those periods as if they were one. Charts shade these eras, and you can jump to any of them. Recession dates are from NBER; the other eras are our own grouping.</p>
+  <p>The job market works differently in a recession, a lockdown or a boom, so the site never averages across those periods as if they were one. Charts shade these eras, and you can jump to any of them. Official recession dates come from NBER, the group that dates US recessions; the other eras are our own grouping.</p>
   <div class="scroll"><table>
     <thead><tr><th>Era</th><th>Months</th><th>What marks it</th></tr></thead>
     <tbody>{eras.map((e) => <tr><td>{e.label}</td><td>{span(e)}</td><td>{e.note}</td></tr>)}</tbody>

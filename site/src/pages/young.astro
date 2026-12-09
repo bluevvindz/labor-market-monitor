@@ -32,7 +32,7 @@ const before = stats.filter((e) => !e.ai);
 const ratio = (e, k = 'y2024') => (e && e[k] != null && e.prime ? e[k] / e.prime : null);
 const rs = before.map((e) => ratio(e)).filter((v) => v != null);
 const lo = Math.min(...rs), hi = Math.max(...rs), r = rs.length >= 3 ? ratio(ai) : null;
-const where = r == null ? null : r > hi ? 'higher than in any earlier era since 1990' : r < lo ? 'lower than in any earlier era since 1990' : `inside the range of earlier eras since 1990 (${lo.toFixed(2)} to ${hi.toFixed(2)} times)`;
+const where = r == null ? null : r > hi ? 'higher than in any earlier era since 1990' : r < lo ? 'lower than in any earlier era since 1990' : `${r >= lo + 0.8 * (hi - lo) ? 'near the top of, but still inside,' : 'inside'} the range of earlier eras since 1990 (${lo.toFixed(2)} to ${hi.toFixed(2)} times)`;
 // name every era that rounds to the lowest or highest value, so a near tie is not shown as a clear winner
 const near = (v) => before.filter((e) => ratio(e) != null && ratio(e).toFixed(2) === v.toFixed(2)).map((e) => e.label.toLowerCase());
 const andJoin = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
@@ -43,7 +43,7 @@ const client = { months, S, stats, last };
 <Base title="Young workers" description="Are young people being shut out of work? Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.">
   <section class="hero">
     <h1>Are young people being shut out of work?</h1>
-    <p class="lede">If AI were taking entry-level jobs, young people's unemployment should rise relative to everyone else's, so the ratio between the two should go up. Each row is an era since 1990: the dark dot is unemployment for people aged 25 to 54, the red dot is young people's. A longer line means a wider gap. Click a row to see its months below.</p>
+    <p class="lede">If AI were taking entry-level jobs, young people's unemployment would climb faster than older workers'. Each row compares the two, era by era since 1990. Click a row to see its months below.</p>
     <div class="chips" id="age" role="group" aria-label="Which young age group" style="margin:12px 0 6px">
       <button class="chip" type="button" data-k="y2024" aria-pressed="true">Aged 20 to 24</button>
       <button class="chip" type="button" data-k="y2534" aria-pressed="false">Aged 25 to 34</button>
@@ -51,12 +51,12 @@ const client = { months, S, stats, last };
     </div>
     <div class="chips" id="mode" role="group" aria-label="What to show" style="margin:0 0 10px">
       <button class="chip" type="button" data-m="rates" aria-pressed="true">Unemployment rates</button>
-      <button class="chip" type="button" data-m="ratio" aria-pressed="false">Young ÷ age 25 to 54</button>
+      <button class="chip" type="button" data-m="ratio" aria-pressed="false">How many times higher</button>
     </div>
     <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
-    {where && <p class="lede short-m" style="margin-top:12px">For people aged 20 to 24: from {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')} (this site's latest era), they were unemployed at {r.toFixed(2)} times the rate of 25 to 54 year olds. That is {where}. The ratio was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
-    <p class="hint">This is every young person, not only those in jobs AI can do, so an effect confined to a few occupations can hide inside it. Payroll studies that split age by occupation, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, are where an AI effect on young workers has been reported. This monthly survey cannot split that finely.</p>
-    <p class="source">BLS Current Population Survey, seasonally adjusted unemployment rates, averaged over each era's months. Eras come from this site's eras table; rows named by years fill the stretches between them (gaps under a year are left out). No October 2025 survey was published. Latest: {latest}.</p>
+    {where && <p class="lede short-m" style="margin-top:12px">From {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}, people aged 20 to 24 were unemployed at {r.toFixed(2)} times the rate of people aged 25 to 54. That is {where}{where.includes('inside') ? ', so this measure shows no clear break from the past' : ''}. It was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
+    <p class="hint">This counts all young people, not just those in jobs AI can do, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, have reported an AI effect on young workers. This survey can't zoom in that far.</p>
+    <p class="source">Source: BLS household survey (Current Population Survey), seasonally adjusted, averaged over each era. Rows named by years fill the gaps between eras. No October 2025 survey was published. Latest: {latest}.</p>
   </section>
 
   <section class="band">
@@ -66,7 +66,7 @@ const client = { months, S, stats, last };
       <p class="hint">Drag across the chart to zoom in. Shaded bands mark the eras, named along the top; hover the chart to see which era a month is in.</p>
     </div>
     <div class="panel" style="margin-top:14px">
-      <h3 id="ratio-h">Young rate ÷ age 25 to 54 rate</h3>
+      <h3 id="ratio-h">How many times higher</h3>
       <div class="fig short" id="ratio"></div>
     </div>
   </section>
@@ -97,7 +97,7 @@ const client = { months, S, stats, last };
 
     function drawDumb() {
       const W = box.clientWidth; if (!W || !ok) return;
-      const narrow = W < 560, LW = narrow ? 112 : 190, RW = narrow ? 44 : 64, T = 26, rowH = narrow ? 30 : 34;
+      const narrow = W < 560, LW = narrow ? 112 : 190, RW = narrow ? 48 : 96, T = 26, rowH = narrow ? 30 : 34;
       const H = T + rowH * Y.stats.length + 8;
       box.style.height = `${H}px`;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -135,8 +135,8 @@ const client = { months, S, stats, last };
         }
         s += '</g>';
       });
-      if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap, pts'}</text>`;
-      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The grey band is the range of every earlier era, lowest to highest. The red dot is August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
+      if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap (points)'}</text>`;
+      $('dumb-cap').textContent = ratio ? `How many times higher young people's unemployment was than for ages 25 to 54. Grey band: the range of every earlier era. Red dot: August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in points: 9% against 5% is a 4-point gap.`;
       svg.innerHTML = s;
     }
     const showTip = (ev, i) => {
@@ -166,13 +166,13 @@ const client = { months, S, stats, last };
       const draw = (a, b) => {
         charts.forEach((c) => c.destroy()); charts = [];
         $('line-h').textContent = e && a === e.start ? `Month by month: ${e.label}` : 'Month by month';
-        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: '% of the labor force', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
+        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: 'Out of work, as a % of people working or looking for work', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
           series: [{ name: NAME[St.k], color: css('--brick'), values: Y.S[St.k] }, { name: 'Aged 25 to 54', color: css('--ink'), values: Y.S.prime }] }));
         const rr = Y.S[St.k].map((v, i) => (v == null || !Y.S.prime[i] ? null : v / Y.S.prime[i]));
         charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: 'Times the rate for ages 25 to 54', fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
       };
       draw(from, to);
-      $('ratio-h').textContent = `${NAME[St.k]} rate ÷ aged 25 to 54 rate`;
+      $('ratio-h').textContent = `How many times higher: ${NAME[St.k].toLowerCase()} against ages 25 to 54`;
     }
     $('age').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.k = b.dataset.k; render(); });
     $('mode').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.m = b.dataset.m; render(); });

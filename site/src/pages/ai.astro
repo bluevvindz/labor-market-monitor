@@ -21,7 +21,7 @@ const lastAi = ai.filter((r) => r.days == null || r.days >= 20).at(-1);
 const eraAi = aiEra ? ai.find((r) => String(r.month).slice(0, 7) === String(aiEra.start_month).slice(0, 7)) : null;
 // if the tracker does not reach back to the era start, compare with its first month and say so
 const firstAi = eraAi ?? ai[0];
-const firstWhy = eraAi ? "the start of this site's latest era" : 'the earliest month this site holds';
+const firstWhy = eraAi ? 'the start of the "Since Aug 2023" era on this site' : 'the earliest month this site holds';
 const wageLow = groups.find((g) => g.exposure_quintile === 1)?.avg_median_wage, wageHigh = groups.find((g) => g.exposure_quintile === 5)?.avg_median_wage;
 // The wage sentence is generated from the data: which verb it uses depends on the five group wages.
 const gs = [...groups].sort((a, b) => a.exposure_quintile - b.exposure_quintile);
@@ -46,13 +46,14 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 ---
 <Base title="Your job and AI" description="Look up any occupation: how many of its tasks 2023-era AI could speed up, how many people do it and what it pays, and how exposed your metro's jobs are.">
   <h1>Which jobs are most exposed to AI?</h1>
-  <p class="lede short-m">Every bubble is an occupation, sized by how many people do it. Further right, more of the job's tasks a language model could speed up, by a published 2023 research estimate. Higher up, better paid. Click a bubble, or a group below, to explore. Exposure is not job loss: a task AI helps with may get faster rather than disappear.</p>
+  <p class="lede short-m">Each bubble is a job. Further right means AI could speed up more of its tasks. Higher up means better paid. Bigger means more people do it. Exposed does not mean lost: a task AI helps with may just get faster.</p>
+  <p class="how">Click a bubble or a job family to explore. The scores come from a 2023 research study.</p>
   {!ready && <p class="panel band">The occupation data has not loaded yet. This page fills in after the next pipeline run that includes it.</p>}
   {ready && <>
   <div class="chips scroll" id="fam" role="group" aria-label="Show a job family" style="margin-top:6px"></div>
   <div class="chips scroll" id="picks" role="group" aria-label="Jump to a job" style="margin-top:8px"></div>
   <div class="panel" style="padding:8px 8px 4px;margin-top:10px"><div id="occmap" class="bub"></div></div>
-  <p class="hint">Pay axis is a log scale.{noWage.length > 0 && <> {noWage.length === 1 ? 'One job has' : `${noWage.length} jobs have`} no published median annual wage and {noWage.length === 1 ? 'is' : 'are'} left off the chart but kept in the data: {listJoin(noWage.map((r) => r.occ_title))}.</>}</p>
+  <p class="hint">Each step up the pay axis is a bigger jump in dollars, so low and high pay both fit.{noWage.length > 0 && <> {noWage.length === 1 ? 'One job has' : `${noWage.length} jobs have`} no published median annual wage and {noWage.length === 1 ? 'is' : 'are'} left off the chart but kept in the data: {listJoin(noWage.map((r) => r.occ_title))}.</>}</p>
 
   <section class="band" aria-live="polite">
     <div class="controls">
@@ -70,7 +71,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
   <section class="band">
     <h2>Who is most exposed</h2>
-    <p>All US wage and salary jobs in {year}, split by exposure score into five groups{evenFifths ? ' of roughly a fifth of jobs each' : ''}; occupations with the same score stay together.{wageLine && <> {wageLine}: the average job in the most exposed group is in an occupation with a median wage of {usd(wageHigh)}, against {usd(wageLow)} in the least exposed group.</>}{bigTop.length === 3 && <> The biggest occupations in the most exposed group: {listJoin(bigTop.map((r) => `${r.occ_title} (${fmtK(r.employment)})`))}.</>}</p>
+    <p>We sorted every US payroll job in {year} by its score and split them into five groups{evenFifths ? ' of about a fifth of jobs each' : ''}.{wageLine && <> {wageLine}: jobs in the most exposed group pay about {usd(wageHigh)} a year on average, against {usd(wageLow)} in the least exposed (using each job's median pay).</>}{bigTop.length === 3 && <> The biggest occupations in the most exposed group: {listJoin(bigTop.map((r) => `${r.occ_title} (${fmtK(r.employment)})`))}.</>}</p>
     <div class="panel"><div class="bars" role="list">
       {groups.map((g) => <div class="bar" role="listitem" style="cursor:default">
         <span>{['Least exposed', 'Low', 'Middle', 'High', 'Most exposed'][g.exposure_quintile - 1]} <span class="mute small">(scores {(g.exposure_min * 100).toFixed(0)}% to {(g.exposure_max * 100).toFixed(0)}%; {shares[g.exposure_quintile - 1].toFixed(0)}% of jobs)</span></span>
@@ -78,7 +79,8 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         <span class="v">{usd(g.avg_median_wage)}</span>
       </div>)}
     </div></div>
-    <p class="source">Bars: employment-weighted average of each occupation's median annual wage. Leaves out the few jobs with no published annual median, such as performers paid by the hour. BLS Occupational Employment and Wage Statistics, May {year}; exposure scores: Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
+    <p class="source">Bars: average yearly pay in each group, using each job's median pay. Source: BLS job and wage survey (OEWS), May {year}; exposure scores from Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
+    <details class="more"><summary>More about this chart</summary><p>Each bar is the average of each occupation's median annual wage, weighted by how many people hold it. It leaves out the few jobs with no published annual median, such as performers paid by the hour.</p></details>
   </section>
 
   {top.length > 0 && <section class="band">
@@ -88,7 +90,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
       <div class="panel"><h3>Most exposed</h3><table><tbody>{top.slice(0, 8).map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>
       <div class="panel"><h3>Least exposed</h3><table><tbody>{top.slice(-8).reverse().map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>
     </div> : <div class="panel"><table><tbody>{top.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td></tr>)}</tbody></table></div>}
-    <p class="source">BLS OEWS, May {year}. Counts only the job counts BLS publishes for each metro.</p>
+    <p class="source">BLS job and wage survey (OEWS), May {year}. Uses only the job counts BLS publishes for each metro.</p>
   </section>}
 
   {lastAi && firstAi && firstAi !== lastAi && <section class="band">
@@ -99,7 +101,8 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
   <section class="band">
     <h2>What the score means</h2>
-    <p>The score is the share of an occupation's listed tasks that a worker using a language model could do at least twice as fast at the same quality, counting tasks that would also need software built on top of the model at half weight. It counts tasks, not time spent on them. Annotators familiar with language models, several linked to OpenAI, rated each work activity in early 2023 using the authors' rubric; the paper discusses that bias. GPT-4's own rating is shown alongside. The score says nothing about whether employers will cut jobs, and it does not update as models improve. Where the exposure file has no score for an occupation, it is the plain average of related occupations, and the page says so.</p>
+    <p>The score is the share of a job's tasks that AI could help someone do at least twice as fast and just as well. It is a 2023 estimate, and it does not say whether employers will cut jobs.</p>
+    <details class="more"><summary>How the score was made</summary><p>The score is the share of an occupation's listed tasks that a worker using a language model could do at least twice as fast at the same quality, counting tasks that would also need software built on top of the model at half weight. It counts tasks, not time spent on them. Annotators familiar with language models, several linked to OpenAI, rated each work activity in early 2023 using the authors' rubric; the paper discusses that bias. GPT-4's own rating is shown alongside. The score says nothing about whether employers will cut jobs, and it does not update as models improve. Where the exposure file has no score for an occupation, it is the plain average of related occupations, and the page says so.</p></details>
     <p><a href={u('/data')}>Download the occupation data</a>.</p>
   </section>
   </>}
@@ -135,7 +138,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
       const fmtK = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
       const chart = bubbleChart($('occmap'), {
         label: 'Bubble chart of every occupation: AI exposure score against median pay, sized by jobs',
-        xLabel: 'AI exposure score (share of tasks)', yLabel: 'Median pay (log scale)', logY: true, noZero: true,
+        xLabel: 'Share of tasks AI could speed up', yLabel: 'Typical pay a year', logY: true, noZero: true,
         xFmt: (v) => `${Math.round(v)}%`, yFmt: (v) => `$${Math.round(v / 1000)}k`, yTicks: [25000, 35000, 50000, 75000, 100000, 150000, 200000, 300000, 500000],
         rMax: 30, rMin: 2.2, maxV: Math.max(...O.map((o) => o.e)), dimOthers: false, ease: 0.25,
         onSelect: (id) => { S.o = id; render(); },
@@ -171,10 +174,11 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         writeState(S, DEF);
         const o = by.get(S.o);
         $('o-title').textContent = o.t;
+        if (document.activeElement !== $('pick')) $('pick').value = o.t;
         $('o-tiles').innerHTML = [
-          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating: ${pct(o.g)}`],
-          ['Compared with other jobs', `${o.b}%`, `of US wage and salary jobs score lower. This job is in the ${group[o.q - 1]} group.`],
-          ['People in this job', o.e.toLocaleString('en-US'), 'wage and salary jobs, May survey'],
+          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating (2023): ${pct(o.g)}`],
+          ['Compared with other jobs', `${o.b}%`, `of US payroll jobs score lower. This job is in the ${group[o.q - 1]} group.`],
+          ['People in this job', o.e.toLocaleString('en-US'), 'people on a payroll, May survey'],
           ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS publishes only an hourly wage for this job, or no median at all' : 'a year'],
         ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d mute">${esc(d)}</div></div>`).join('');
         $('o-note').textContent = notes[o.m] ?? '';
@@ -192,6 +196,13 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
       }
       $('pick').addEventListener('input', () => pick(false));
       $('pick').addEventListener('change', () => pick(true));
+      // a browser's suggestion list only shows titles matching what is in the box, so with a job already
+      // chosen it would show just that one: on focus the box empties (the current job stays as the
+      // placeholder) so the whole list opens, and it comes back if nothing new is picked
+      const box = $('pick'), hint0 = box.placeholder;
+      box.addEventListener('focus', () => { box.dataset.prev = box.value; if (box.value) { box.placeholder = box.value; box.value = ''; } });
+      box.addEventListener('blur', () => { box.value = by.get(S.o).t; box.placeholder = hint0; });
+      box.value = by.get(S.o).t;
       $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share-msg').textContent = 'Link copied.'; } catch { $('share-msg').textContent = location.href; } });
       render();
     }
