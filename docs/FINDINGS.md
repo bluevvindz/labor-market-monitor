@@ -129,3 +129,9 @@ Verdict "share after fixes". The headline numbers recomputed from the CSVs, and 
 - check-fetch-targets now fails if it matches no fetch calls.
 - Removed a private draft link from this log (it stays in git history; no rewrite).
 Open, waiting on Kevin: era labels and the hot-market end date (decision card). Still to do: Information tag and preliminary-month marking, postings baseline on /ai, exposure sensitivity (human vs GPT-4), yearly young ratios, staleness by data age, LICENSE file (owner's choice).
+
+## Dec 9: eras renamed and re-dated (Kevin chose option A on the era card)
+
+- "AI era" is now "Since Aug 2023" (id ai_era kept so links and code still work). Reason (hostile review): the era starts at the last Fed hike, not at an AI event, and the old label implied cause.
+- Hot market now ends Jul 2022 (was Feb 2022); rate hikes now Aug 2022 to Jul 2023. Reason: job openings peaked in Mar 2022 (7.5%) and stayed at 6.9% or more through Jul 2022, so the old dates put the hottest months inside "rate hikes".
+- Effect on /young: the ratio since Aug 2023 is still 2.15 and still inside the earlier range, now 1.86 to 2.20. The highest earlier era is now the 2001 recession (the shortened rate-hikes era no longer tops it), so the line "highest during the rate hikes" no longer holds and was never fixed copy.

@@ -15,13 +15,13 @@ const client = occ.map((r) => ({ c: r.occ_code, t: r.occ_title, e: Math.round(r.
 const fmtK = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
 const usd = (v) => (v == null ? 'n/a' : `$${Math.round(v / 1000)}k`);
 const top = [...metros].sort((a, b) => b.pct_jobs_top_fifth - a.pct_jobs_top_fifth);
-// AI postings: latest full month against the first month of the site's AI era (from the eras table)
+// AI postings: latest full month against the first month of the site's latest era (Aug 2023, from the eras table)
 const aiEra = rows('eras').find((e) => e.era_id === 'ai_era');
 const lastAi = ai.filter((r) => r.days == null || r.days >= 20).at(-1);
 const eraAi = aiEra ? ai.find((r) => String(r.month).slice(0, 7) === String(aiEra.start_month).slice(0, 7)) : null;
 // if the tracker does not reach back to the era start, compare with its first month and say so
 const firstAi = eraAi ?? ai[0];
-const firstWhy = eraAi ? "when this site's AI era starts" : 'the earliest month this site holds';
+const firstWhy = eraAi ? "the start of this site's latest era" : 'the earliest month this site holds';
 const wageLow = groups.find((g) => g.exposure_quintile === 1)?.avg_median_wage, wageHigh = groups.find((g) => g.exposure_quintile === 5)?.avg_median_wage;
 // The wage sentence is generated from the data: which verb it uses depends on the five group wages.
 const gs = [...groups].sort((a, b) => a.exposure_quintile - b.exposure_quintile);
