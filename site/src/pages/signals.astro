@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import { signals } from './data/signals.json.js';
+import { monthLabel } from '../lib/data.js';
+const { signals: S } = signals();
+const fire = S.filter((s) => s.group === 'fire'), hire = S.filter((s) => s.group === 'hire');
+const newest = S.map((s) => s.last).filter(Boolean).sort().at(-1);
+---
+<Base title="How far from normal" description={`${S.length} gauges of the US job market, each placed between its normal (2017 to 2019) and the worst of 2008 to 2010. Press play to watch them move since 2008.`}>
+  <section class="hero">
+    <h1>How far from normal?</h1>
+    <p class="lede">{S.length} gauges of the job market. Each bar shows where a signal sits between its normal (the 2017 to 2019 average, solid line) and the worst it got in 2008 to 2010 (dashed mark). Press play to watch them move from the 2008 crash through the pandemic to today, or click a gauge.</p>
+    <div class="playbar">
+      <button class="btn" id="play" type="button">Play</button>
+      <span class="when" id="when" aria-live="polite"></span>
+      <input type="range" id="t" min="0" max="1" value="1" aria-label="Month" />
+    </div>
+    <div class="panel">
+      <div class="sig-groups">
+        <div><h2 class="sig-h">Losing jobs <span class="hint">({fire.length} signals)</span></h2><div class="sig-list" id="g-fire"></div></div>
+        <div><h2 class="sig-h">Finding jobs again <span class="hint">({hire.length} signals)</span></h2><div class="sig-list" id="g-hire"></div></div>
+      </div>
+      <div class="legend-row" id="key" style="margin-top:10px"></div>
+    </div>
+    <p class="lede short-m" id="say" style="margin-top:12px"></p>
+    <p class="hint">How to read: a red bar grows to the right as a signal gets worse than normal; reaching the dashed mark means as bad as the worst month of 2008 to 2010. A blue bar to the left of the solid line means better than normal. It starts in 2008. Job openings and quits ran at lower levels before about 2010 for structural reasons, so 2017 to 2019 is a harsh normal for those two in 2008 to 2010, and earlier years are left out. In the 2020 pandemic several signals went far past their 2008-10 worst; the bars stop just past the mark and the text gives the size. This compares levels; it does not predict a recession.</p>
+  </section>
+
+  <section class="band" id="detail">
+    <h2 id="d-title"></h2>
+    <p class="hint" id="d-what"></p>
+    <div class="panel"><div class="fig" id="d-chart"></div><p class="hint" id="d-note" style="margin:6px 0 0"></p></div>
+    <p class="source">Sources: U.S. Department of Labor (weekly unemployment insurance claims); BLS Job Openings and Labor Turnover Survey, Current Population Survey and Current Employment Statistics; Federal Reserve Bank of Atlanta Wage Growth Tracker (reproduced with attribution, non-commercial). Seasonally adjusted. No October 2025 household survey was published. Newest reading: {newest ? monthLabel(newest + '-01') : 'n/a'}.</p>
+  </section>
+
+  <style>
+    .sig-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+    @media (max-width: 760px) { .sig-groups { grid-template-columns: 1fr; } }
+    .sig-h { font-size: 1rem; margin: 0 0 8px; }
+    .sig-list { display: grid; gap: 6px; }
+    .sig-list :global(.sig) { display: grid; grid-template-columns: minmax(118px, 36%) 1fr; gap: 10px; align-items: center; padding: 5px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+    .sig-list :global(.sig:hover), .sig-list :global(.sig[aria-pressed="true"]) { border-color: var(--rule); background: var(--soft); }
+    .sig-list :global(.sig b) { font-size: .92rem; display: block; }
+    .sig-list :global(.sig small) { color: var(--mute); font-size: .78rem; display: block; line-height: 1.25; }
+    .sig-list :global(.gauge) { position: relative; height: 22px; }
+    .sig-list :global(.gauge svg) { width: 100%; height: 22px; display: block; overflow: visible; }
+  </style>
+
+  <script>
+    import { lineChart, readState, writeState, esc, monthName } from '../scripts/chart.js';
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+    let D;
+    try { D = await (await fetch(`${base}/data/signals.json`)).json(); } catch { D = { months: [], signals: [], eras: [] }; }
+    if (!D.signals.length) { document.querySelector('.sig-groups').textContent = 'Data unavailable right now.'; throw new Error('no signals data'); }
+    const M = D.months, $ = (id) => document.getElementById(id);
+    // where a value sits: 0 = its 2017-19 normal, 1 = its worst month of 2008-10 (negative = better than normal)
+    const pos = (s, i) => (s.values[i] == null ? null : (s.values[i] - s.normal) / (s.worst - s.normal));
+    const fmtV = (s, v) => `${s.id === 'temp' && v > 0 ? '+' : ''}${v.toFixed(s.d)}${s.unit.startsWith('%') ? '%' : ''}`;
+    const howFar = (p) => (p > 1.05 ? `past its 2008-10 worst (${p.toFixed(1)} times as far from normal)` : `${Math.round(p * 100)}% of the way to its 2008-10 worst`);
+    const EPS = 0.05; // within 5% of the way to 2008-10 counts as about normal
+    // the months to play: from the first month most signals have, to the newest month any has
+    const have = (i) => D.signals.filter((s) => s.values[i] != null).length;
+    let a0 = Math.max(0, M.indexOf('2008-01')); while (a0 < M.length - 1 && have(a0) < D.signals.length - 2) a0++;
+    // the newest month with a reading carried forward for every signal (JOLTS and the wage tracker come later)
+    // (never across a gap the data leaves on purpose, such as time on benefits in the pandemic)
+    const latestOf = (s, i) => { for (let k = i; k >= 0 && k > i - 3; k--) { if (s.values[k] != null) return k; if (s.id === 'ccic' && M[k] >= '2020-03' && M[k] <= '2021-09') return -1; } return -1; };
+    let b0 = M.length - 1; while (b0 > a0 && D.signals.filter((s) => latestOf(s, b0) >= 0).length < D.signals.length) b0--;
+    const DEF = { s: 'claims', t: '' };
+    const S = readState(DEF);
+    if (!D.signals.some((x) => x.id === S.s)) S.s = D.signals[0].id;
+    let t = M.indexOf(S.t) >= a0 && M.indexOf(S.t) <= b0 ? M.indexOf(S.t) : b0;
+    const hex = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const col = (p, alpha) => { const c = hex(css(p > EPS ? '--brick' : p < -EPS ? '--slate' : '--mute')); return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`; };
+
+    function row(s) {
+      const k = latestOf(s, t), p = k < 0 ? null : pos(s, k), stale = k >= 0 && k < t;
+      const W = 100, x0 = 32, x1 = 92; // percent of the bar: the normal line at 32%, the 2008-10 mark at 92%
+      const X = (q) => x0 + Math.max(-0.5, Math.min(1.12, q)) * (x1 - x0);
+      let g = `<rect x="0" y="9" width="${W}%" height="4" rx="2" fill="${css('--rule')}" opacity=".6"/>`;
+      g += `<line x1="${x0}%" x2="${x0}%" y1="1" y2="21" stroke="${css('--slate')}" stroke-width="2"/>`;
+      g += `<line x1="${x1}%" x2="${x1}%" y1="3" y2="19" stroke="${css('--brick')}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      if (p != null) {
+        const a = Math.min(X(0), X(p)), b = Math.max(X(0), X(p));
+        g += `<rect x="${a}%" y="5" width="${Math.max(0.6, b - a)}%" height="12" rx="3" fill="${col(p, stale ? 0.45 : 0.9)}"/>`;
+      }
+      const txt = p == null ? 'no data for this month' : `${fmtV(s, s.values[k])}${Math.abs(p) <= EPS ? ', about normal' : p > 0 ? `, ${howFar(p).replace('its 2008-10', '2008-10')}` : ', better than normal'}${stale ? ` (${monthName(M[k])})` : ''}${s.note && p != null ? `; ${s.note}` : ''}`;
+      return `<div class="sig" role="button" tabindex="0" data-s="${s.id}" aria-pressed="${S.s === s.id}"><div><b>${esc(s.name)}</b><small>${esc(txt)}</small></div><div class="gauge"><svg role="img" aria-label="${esc(s.name)}: ${esc(txt)}">${g}</svg></div></div>`;
+    }
+    let chart = null;
+    function drawDetail() {
+      const s = D.signals.find((x) => x.id === S.s);
+      $('d-title').textContent = `${s.name}, ${s.unit}`;
+      $('d-what').textContent = s.what;
+      if (chart) chart.destroy();
+      const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
+      chart = lineChart($('d-chart'), { months: M, from: M[a0], to: M[M.length - 1], eras: bands, unit: s.unit, fmt: (v) => v.toFixed(s.d), label: `${s.name} since ${M[a0].slice(0, 4)}`,
+        series: [{ name: s.name, color: css('--ink'), values: s.values }],
+        refs: [{ name: '2017-19 normal', label: 'Normal (2017-19)', value: s.normal, color: css('--slate') }, { name: 'Worst of 2008-10', label: 'Worst 2008-10', value: s.worst, color: css('--brick') }], direct: 'refs' });
+      $('d-note').textContent = `Normal: ${s.normal.toFixed(s.d)} (2017 to 2019 average). Worst of 2008 to 2010: ${s.worst.toFixed(s.d)} (${monthName(s.worstMonth)}). Latest: ${s.last ? `${fmtV(s, s.values[M.indexOf(s.last)])}, ${monthName(s.last)}` : 'n/a'}.`;
+    }
+    const range = $('t');
+    function render(skipState) {
+      t = Math.min(b0, Math.max(a0, t));
+      range.min = a0; range.max = b0; range.value = t;
+      $('when').textContent = monthName(M[t]);
+      $('g-fire').innerHTML = D.signals.filter((s) => s.group === 'fire').map(row).join('');
+      $('g-hire').innerHTML = D.signals.filter((s) => s.group === 'hire').map(row).join('');
+      $('key').innerHTML = `<span><i style="background:${col(1, 0.9)};border-radius:2px"></i>Worse than normal</span><span><i style="background:${col(-1, 0.9)};border-radius:2px"></i>Better than normal</span><span><i style="background:none;border-left:2px solid ${css('--slate')};height:12px;border-radius:0"></i>Normal (2017-19)</span><span><i style="background:none;border-left:2px dashed ${css('--brick')};height:12px;border-radius:0"></i>Worst of 2008-10</span>`;
+      // a sentence from the data on screen
+      const say = (g) => { const xs = D.signals.filter((s) => s.group === g).map((s) => [s, latestOf(s, t)]).filter(([, k]) => k >= 0).map(([s, k]) => [s, pos(s, k), k]); return { n: xs.length, worse: xs.filter(([, p]) => p > EPS), xs }; };
+      const f = say('fire'), h = say('hire');
+      const top = [...f.xs, ...h.xs].sort((p, q) => q[1] - p[1])[0];
+      const carried = [...f.xs, ...h.xs].filter(([, , k]) => k < t).length;
+      $('say').textContent = `In ${monthName(M[t])}, ${f.worse.length} of ${f.n} job-loss signals and ${h.worse.length} of ${h.n} job-finding signals were worse than normal.${carried ? ` ${carried} of the ${f.n + h.n} readings are from an earlier month, because those surveys come out later.` : ''}${top && top[1] > EPS ? ` Furthest from normal: ${top[0].name.toLowerCase()}, ${howFar(top[1])}${top[2] < t ? ` (${monthName(M[top[2]])})` : ''}.` : ''}`;
+      if (!skipState) { S.t = t === b0 ? '' : M[t]; writeState(S, DEF); }
+    }
+    const pick = (ev) => { const b = ev.target.closest('.sig'); if (!b) return; S.s = b.dataset.s; render(); drawDetail(); document.querySelector(`.sig[data-s="${S.s}"]`)?.focus(); };
+    document.querySelector('.sig-groups').addEventListener('click', pick);
+    document.querySelector('.sig-groups').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(ev); } });
+    let timer = null;
+    function stop() { if (!timer) return; clearInterval(timer); timer = null; $('play').textContent = 'Play'; render(); }
+    $('play').addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (t >= b0) t = a0;
+      $('play').textContent = 'Pause';
+      timer = setInterval(() => { if (t >= b0) { stop(); return; } t++; render(true); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 90);
+    });
+    range.addEventListener('input', () => { stop(); t = +range.value; render(true); });
+    range.addEventListener('change', () => render());
+    window.addEventListener('themechange', () => { render(); drawDetail(); });
+    render(); drawDetail();
+  </script>
+</Base>
