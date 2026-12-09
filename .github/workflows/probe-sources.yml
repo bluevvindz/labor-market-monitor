@@ -1,0 +1,18 @@
+name: probe-sources
+# Temporary, branch-only: checks new public sources are reachable from runners. Deleted before merge.
+on:
+  push:
+    branches: [claude/project-thread-2yyqtn]
+    paths: [.github/workflows/probe-sources.yml, scripts/probe_sources.py]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pandas openpyxl requests
+      - run: python scripts/probe_sources.py
