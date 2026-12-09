@@ -57,3 +57,12 @@ def test_rerun_refetches_a_missed_quarter_and_the_revise_window(tmp_path, monkey
     r = qcew_industry.run({}, FixtureHttp())
     assert "2024Q1" in r.detail["quarters_read"] and "2026Q2" in r.detail["quarters_read"]
     assert "2023Q2" not in r.detail["quarters_read"]   # held and outside the revise window
+
+
+def test_export_refuses_a_file_github_would_reject(tmp_path, monkeypatch):
+    from lmm import export
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(export, "MAX_FILE_BYTES", 10)
+    spec = {"name": "big", "description": "d", "source": {"name": "s", "url": "u"}}
+    with pytest.raises(ValueError, match="big"):
+        export.write_dataset(spec, pd.DataFrame({"a": range(100)}), "t")
