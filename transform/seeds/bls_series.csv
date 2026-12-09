@@ -382,3 +382,9 @@ LNS12300060,cps,rate,,"Employment-population ratio, 25-54",0,,M,1990,percent
 PRS85006093,productivity,productivity_index,,Nonfarm business,0,,Q,1948,index 2017=100
 PRS85006033,productivity,hours_index,,Nonfarm business,0,,Q,1948,index 2017=100
 PRS85006043,productivity,output_index,,Nonfarm business,0,,Q,1948,index 2017=100
+LNS13327709,cps,rate,,"U-6 underutilization rate",0,,M,1994,percent
+LNS12032194,cps,level,,"Part time for economic reasons",0,,M,1990,thousands
+LNS13025703,cps,rate,,"Unemployed 27 weeks and over, share of unemployed",0,,M,1990,percent
+LNS11300060,cps,rate,,"Labor force participation rate, 25-54",0,,M,1990,percent
+CES0500000013,ces_real,real_avg_hourly_earnings,05000000,"Total private, 1982-84 dollars",1,,M,2006,constant dollars
+CUSR0000SA0,cpi,index,,"CPI-U, all items",0,,M,1990,index

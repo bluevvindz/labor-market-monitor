@@ -22,3 +22,27 @@ oews:
   stale_after_hours: 10000  # about 14 months: the next May file should be out by then
   critical: false
   requires_env: LMM_USER_AGENT   # bls.gov file downloads want a contact User-Agent
+
+claims:
+  enabled: true
+  cadence_hours: 20         # DOL publishes every Thursday; state files update during the week
+  stale_after_hours: 336    # two missed weeks
+  critical: false
+
+qcew:
+  enabled: true
+  cadence_hours: 72         # quarterly release; re-reads recent quarters for revisions
+  stale_after_hours: 2400   # about 100 days between quarterly releases
+  critical: false
+
+bfs:
+  enabled: true
+  cadence_hours: 20         # monthly release, around the middle of the month
+  stale_after_hours: 1200
+  critical: false
+
+wage_tracker:
+  enabled: true
+  cadence_hours: 20         # monthly, a few days after the CPS microdata
+  stale_after_hours: 1200
+  critical: false

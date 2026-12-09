@@ -54,6 +54,26 @@ def describe(report: dict) -> tuple[str, str, str]:
         problems += [f"  - {d}" for d in ver.get("failed", [])[:10]]
         if ver.get("error"):
             problems.append(f"  - verifier error: {ver['error']}")
+    anom = report.get("anomalies") or {}
+    import datetime as dt
+    cut = dt.datetime.now(dt.UTC) - dt.timedelta(days=30)
+    fresh = [h for h in anom.get("holds", []) if dt.datetime.fromisoformat(h.get("first_flagged", "1970-01-01T00:00:00+00:00")) >= cut]
+    older = len(anom.get("holds", [])) - len(fresh)
+    anom = {**anom, "holds": fresh}
+    if anom.get("holds"):
+        problems.append("- **Values held for review** (lmm/anomaly.py): each moved far more than its series usually does, "
+                        "so it is left off the site while the rest updates. A hold ends when the next value confirms the "
+                        "new level, the publisher revises it, or a person accepts it in transform/seeds/reviewed_anomalies.csv "
+                        "(copy the id):")
+        problems += [f"  - `{h['id']}`: {h['value']:g} after {h['previous']:g} ({h['ratio']:g}x the usual move)"
+                     for h in anom["holds"][:20]]
+    if older > 0:
+        # still held, still off the site: say so every run until someone reviews them
+        problems.append(f"- **{older} older held value{'s' if older > 1 else ''} still await review** (flagged over 30 days "
+                        "ago, still left off the site; listed in anomaly_holds.json and on the Data page)")
+    if anom.get("error"):
+        problems.append(f"- Anomaly check crashed: no new values were judged this run; the holds from the last run "
+                        f"still apply. Error: {anom['error']}")
     claims = report.get("claims") or {}
     if claims.get("failed"):
         problems.append("- **Claim guards failed: nothing was published.** The site and the data branch keep their last "
@@ -66,6 +86,7 @@ def describe(report: dict) -> tuple[str, str, str]:
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
     names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
     names += [f"incomplete: {p['table']}" for p in incomplete]
+    names += [f"held value: {h['table']} {'/'.join(h['key'].values())} {h['period']}" for h in anom.get("holds", [])[:3]]
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 

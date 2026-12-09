@@ -27,6 +27,16 @@ OEWS = {"name": "U.S. Bureau of Labor Statistics, Occupational Employment and Wa
 EXPOSURE = {"name": "Eloundou, Manning, Mishkin and Rock (2023), GPTs are GPTs",
             "url": "https://github.com/openai/GPTs-are-GPTs", "license": "MIT",
             "attribution": "AI exposure scores: Eloundou et al. (2023), MIT licence"}
+DOL = {"name": "U.S. Department of Labor, Office of Unemployment Insurance", "url": "https://oui.doleta.gov/unemploy/claims.asp",
+       "license": "Public domain (U.S. government work)"}
+QCEW = {"name": "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages", "url": "https://www.bls.gov/cew/",
+        "license": "Public domain (U.S. government work)"}
+CENSUS_BFS = {"name": "U.S. Census Bureau, Business Formation Statistics", "url": "https://www.census.gov/econ/bfs/",
+              "license": "Public domain (U.S. government work)"}
+ATLANTA_FED = {"name": "Federal Reserve Bank of Atlanta, Wage Growth Tracker",
+               "url": "https://www.atlantafed.org/en/research-and-data/data/wage-growth-tracker",
+               "license": "Federal Reserve Bank of Atlanta terms of use: non-commercial reproduction with attribution",
+               "attribution": "Wage Growth Tracker: Federal Reserve Bank of Atlanta"}
 INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
              "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
 
@@ -95,6 +105,43 @@ DATASETS: list[dict[str, Any]] = [
     {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
      "source": BLS, "date_col": "quarter_start",
      "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100)."},
+    {"name": "claims_weekly", "table": "fct_claims_weekly", "order": "week_ending",
+     "source": DOL, "date_col": "week_ending",
+     "description": "National unemployment insurance claims, weekly since 1967: new (initial) and continued claims, seasonally adjusted, with 4-week averages.",
+     "notes": ["basis: 'dol_national' from DOL's national file; 'state_sum' for the latest weeks that file doesn't have yet, computed as the sum of the state reports divided by DOL's own seasonal factor and rounded to the thousand.",
+               "ic_per_100k: new claims (4-week average) per 100,000 jobs covered by unemployment insurance.",
+               "cc_per_ic: continued claims per new claim (4-week averages), a rough read on how long people stay on benefits.",
+               "Claims count only people who apply and qualify for state benefits; many unemployed people don't."]},
+    {"name": "claims_state_weekly", "table": "fct_claims_state_weekly", "order": "state, week_ending",
+     "source": DOL, "date_col": "week_ending",
+     "description": "Weekly unemployment insurance claims by state since 2017 (not seasonally adjusted), with 13-week averages against the same weeks of 2017-19.",
+     "notes": ["iur: insured unemployment rate, continued claims / covered employment, percent. ic_per_100k: new claims per 100,000 covered jobs.",
+               "Continued claims in a row reflect the week before the row's week, as DOL reports them.",
+               "States differ in who qualifies and for how long, so compare a state with its own past, not with other states."]},
+    {"name": "qcew_areas_quarterly", "table": "fct_qcew_areas_quarterly", "order": "area_type, area_fips, ownership, quarter_start",
+     "source": QCEW, "date_col": "quarter_start",
+     "description": "Jobs and average weekly pay for the U.S., states and metro areas, quarterly since 2017 (QCEW).",
+     "notes": ["employment is the third month of the quarter. emp_pct_1y and wage_pct_1y are BLS's over-the-year changes.",
+               "Wages include bonuses and exercised stock options, so pay can jump in quarters when stock vests.",
+               "QCEW counts jobs covered by unemployment insurance (about 95% of jobs); it leaves out most self-employed people."]},
+    {"name": "qcew_county_quarterly", "table": "fct_qcew_county_quarterly", "order": "fips, quarter_start",
+     "source": QCEW, "date_col": "quarter_start",
+     "description": "Jobs and average weekly pay for every county, quarterly since 2019 (QCEW).",
+     "notes": ["Small counties can swing with one employer; read changes with the job count beside them."]},
+    {"name": "business_applications_monthly", "table": "fct_business_applications_monthly", "order": "geo, month",
+     "source": CENSUS_BFS, "date_col": "month",
+     "description": "Applications to start a business (for an employer ID), seasonally adjusted, U.S. and states, monthly.",
+     "notes": ["An application is intent, not a business. with_planned_wages counts applications that name a date to start paying wages; high_propensity is Census's model of applications likely to become employers."]},
+    {"name": "wage_growth_monthly", "table": "fct_wage_growth_monthly", "order": "smoothing, series, month",
+     "source": ATLANTA_FED, "date_col": "month",
+     "description": "Median 12-month growth in hourly pay of the same workers a year apart, by group (Atlanta Fed Wage Growth Tracker), percent.",
+     "notes": ["'Switcher premium' is ours: job switchers minus job stayers, 3-month averages.",
+               "Reproduced under the Federal Reserve Bank of Atlanta's terms: non-commercial use with attribution."]},
+    {"name": "labor_slack_monthly", "table": "fct_labor_slack_monthly", "order": "month",
+     "source": BLS, "date_col": "month",
+     "description": "Slack and pay beyond the headline rate: U-6, part time for economic reasons, long-term unemployed share, prime-age participation and employment, real hourly pay, CPI.",
+     "notes": ["real_ahe: BLS average hourly earnings of private employees in 1982-84 dollars (deflated by CPI-U).",
+               "October 2025 CPS and CPI were never published because of the federal shutdown."]},
     {"name": "eras", "table": "eras", "schema": "reference", "order": "start_month",
      "source": {"name": "Labor Market Monitor (our definitions; recession dates from NBER)",
                 "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"},
@@ -155,6 +202,11 @@ def export() -> dict:
     for spec in DATASETS:
         df = q(f"select * from {spec.get('schema', 'marts')}.{spec['table']} order by {spec['order']}")
         manifest.append(write_dataset(spec, df, generated_at))
+    # values the anomaly check is holding for review (lmm/anomaly.py), so the Data page can list them
+    from lmm.anomaly import load_state
+    holds = [{k: h.get(k) for k in ("id", "table", "column", "key", "period", "value", "previous", "ratio", "first_flagged")}
+             for h in load_state().get("holds", [])]
+    (public_dir() / "anomaly_holds.json").write_text(json.dumps({"generated_at": generated_at, "holds": holds}, indent=1, default=str))
     (public_dir() / "manifest.json").write_text(json.dumps(
         {"generated_at": generated_at, "schema_version": SCHEMA_VERSION, "datasets": manifest}, indent=1))
     log.info("exported %s datasets", len(manifest))

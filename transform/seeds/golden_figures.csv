@@ -12,3 +12,20 @@ jolts,000000,quits_rate,2026-10-01,2.1,0.15,https://www.bls.gov/news.release/jol
 jolts,000000,layoffs_rate,2026-10-01,1.0,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
 jolts,510000,layoffs_rate,2026-10-01,2.7,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
 jolts,540099,layoffs_rate,2026-10-01,1.6,0.15,https://www.bls.gov/news.release/jolts.t05.htm,2026-12-07
+cps,national,u6_rate,2026-11-01,7.5,0.15,https://www.bls.gov/news.release/empsit.t15.htm,2026-12-09
+cps,national,long_term_share,2026-11-01,28.0,0.15,https://www.bls.gov/news.release/empsit.t12.htm,2026-12-09
+claims,US,ic_nsa,2026-11-28,182427,0.02,https://www.dol.gov/ui/data.pdf (release of 2026-12-03; advance unadjusted; unadjusted figures aren't touched by the spring seasonal-factor revision),2026-12-09
+claims,US,ic_nsa,2026-11-21,214399,0.01,https://www.dol.gov/ui/data.pdf (release of 2026-12-03; unadjusted),2026-12-09
+claims,US,cc_nsa,2026-11-21,1505466,0.02,https://www.dol.gov/ui/data.pdf (release of 2026-12-03; advance unadjusted insured unemployment),2026-12-09
+claims,US,ic_sa,2026-11-21,191000,0.04,https://www.dol.gov/ui/data.pdf (release of 2026-12-03; revised; 4% allows DOL's spring seasonal-factor revision),2026-12-09
+claims,US,cc_sa,2026-11-21,1730000,0.04,https://www.dol.gov/ui/data.pdf (release of 2026-12-03; advance; 4% allows the spring seasonal-factor revision),2026-12-09
+qcew,US000,employment,2026-04-01,157300000,0.002,https://www.bls.gov/news.release/cewqtr.nr0.htm (Q2 2026: 157.3 million),2026-12-09
+qcew,US000,emp_pct_1y,2026-04-01,0.5,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
+qcew,US000,avg_wkly_wage,2026-04-01,1500,0.005,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
+qcew,US000,wage_pct_1y,2026-04-01,4.5,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
+qcew,06085,avg_wkly_wage,2026-04-01,4516,0.005,https://www.bls.gov/news.release/cewqtr.t01.htm (Santa Clara County),2026-12-09
+qcew,11001,emp_pct_1y,2026-04-01,-4.1,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm (Washington DC),2026-12-09
+bfs,US,applications,2026-10-01,501609,0.03,https://www.census.gov/econ/bfs/current/index.html (release of 2026-11-12; seasonally adjusted and re-estimated each month: 3% tolerance),2026-12-09
+wgt,Overall,3mma,2026-09-01,3.9,0.15,https://fred.stlouisfed.org/data/FRBATLWGT3MMAUMHWGO (FRED copy of the Atlanta Fed series),2026-12-09
+oews,29-1141,employment,2025-05-01,3400000,0.02,https://www.bls.gov/news.release/ocwage.nr0.htm (May 2025: registered nurses 3.4 million),2026-12-09
+oews,41-2031,employment,2025-05-01,3900000,0.02,https://www.bls.gov/news.release/ocwage.nr0.htm (May 2025: retail salespersons 3.9 million),2026-12-09
