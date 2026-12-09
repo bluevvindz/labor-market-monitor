@@ -18,9 +18,13 @@ jobs:
           h = {"User-Agent": os.environ["UA"]}
           r = requests.get("https://www.bls.gov/news.release/cewqtr.t02.htm", headers=h, timeout=60)
           body = re.sub(r"<(script|style).*?</\1>", "", r.text, flags=re.S)
-          rows = re.findall(r"<tr.*?</tr>", body, re.S)
-          for row in rows[:140]:
-              cells = [re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", c)).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", row, re.S)]
-              print(" | ".join(cells)[:220])
+          print(r.status_code, len(r.text))
+          txt = re.sub(r"<[^>]+>", "|", body)
+          txt = re.sub(r"[ \t]+", " ", txt)
+          txt = re.sub(r"(\| ?)+", "|", txt)
+          lines = [l.strip() for l in txt.splitlines() if l.strip(" |")]
+          i = next((k for k, l in enumerate(lines) if "Table 2" in l), 0)
+          for l in lines[i:i + 260]:
+              print(l[:200])
           PY
           python p.py
