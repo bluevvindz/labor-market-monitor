@@ -93,6 +93,7 @@ jobs:
         run: cd site && npm ci --ignore-scripts && LMM_DATA_DIR="$GITHUB_WORKSPACE/data" node scripts/check-claims.mjs "$RUNNER_TEMP/claims_report.json"
 
       - name: Commit data snapshot
+        id: commit
         if: always() && github.ref == 'refs/heads/main' && steps.claims.outcome != 'failure'
         run: |
           cd data
@@ -105,7 +106,16 @@ jobs:
           git checkout -q --orphan data-squash
           # $RUNNER_TEMP/published tells the alert step this run's state is live.
           git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || { touch "$RUNNER_TEMP/published"; exit 0; }
-          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && touch "$RUNNER_TEMP/published" && break || sleep $((i*5)); done
+          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data 2> >(tee "$RUNNER_TEMP/push.err" >&2) && touch "$RUNNER_TEMP/published" && break || sleep $((i*5)); done
+          # A refused push (e.g. a file over GitHub's 100 MB limit, Dec 9 2026) publishes nothing: fail this
+          # step so the run fails, and leave the error for the alert step to put in the issue.
+          if [ ! -f "$RUNNER_TEMP/published" ]; then
+            sleep 1   # let tee finish writing push.err
+            grep -E "error|rejected|denied" "$RUNNER_TEMP/push.err" | grep -v "Trace:" | head -8 > "$RUNNER_TEMP/push_failed" || true
+            [ -s "$RUNNER_TEMP/push_failed" ] || echo "git push to the data branch failed 4 times" > "$RUNNER_TEMP/push_failed"
+            echo "::error::data branch push failed: nothing was published"
+            exit 1
+          fi
 
       # GitHub pauses scheduled workflows in public repos after 60 days without
       # repository activity. Bot pushes to the data branch may not count, so
@@ -133,6 +143,7 @@ jobs:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
           PUBLISHED_MARKER: ${{ runner.temp }}/published
+          PUSH_FAILED_MARKER: ${{ runner.temp }}/push_failed
         run: python scripts/alert.py
 
       - name: Upload run report
@@ -149,7 +160,7 @@ jobs:
       - name: Ping Healthchecks (result)
         if: always() && env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
         run: |
-          if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ] && [ "${{ steps.commit.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
           else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
 
       # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
@@ -165,5 +176,5 @@ jobs:
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
 
       - name: Fail the job when the run failed (triggers GitHub's own email)
-        if: steps.run.outcome != 'success' || steps.claims.outcome == 'failure'
+        if: always() && (steps.run.outcome != 'success' || steps.claims.outcome == 'failure' || steps.commit.outcome == 'failure')
         run: exit 1

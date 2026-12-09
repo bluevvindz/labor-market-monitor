@@ -31,6 +31,10 @@ def gh(method: str, path: str, **kw):
 
 def describe(report: dict) -> tuple[str, str, str]:
     problems = []
+    if report.get("push_error"):
+        problems.append("**Data push rejected: nothing was published.** The site and the public data keep their last "
+                        "good versions, and every run fails the same way until the cause is fixed. GitHub said:")
+        problems += [f"  - {line[:300]}" for line in report["push_error"].splitlines()[:8]]
     incomplete = report.get("completeness") or []
     if incomplete:
         problems.append("**Publish gate blocked: raw data shrank.** Nothing was published; the site and the public "
@@ -86,6 +90,7 @@ def describe(report: dict) -> tuple[str, str, str]:
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
     names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
     names += [f"incomplete: {p['table']}" for p in incomplete]
+    names = (["data push rejected"] if report.get("push_error") else []) + names
     names += [f"held value: {h['table']} {'/'.join(h['key'].values())} {h['period']}" for h in anom.get("holds", [])[:3]]
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
@@ -187,6 +192,11 @@ def main() -> int:
         if claims.get("failed"):
             report["claims"] = claims
             report["status"] = "failed"
+    # The data-branch push runs after the report is written; a refused push means nothing was published.
+    push_failed = Path(os.environ.get("PUSH_FAILED_MARKER", ""))
+    if os.environ.get("PUSH_FAILED_MARKER") and push_failed.is_file():
+        report["push_error"] = push_failed.read_text().strip() or "git push to the data branch failed"
+        report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
     # Only when this run's state reached the data branch: otherwise the next run logs the same change again.
     marker = os.environ.get("PUBLISHED_MARKER")
