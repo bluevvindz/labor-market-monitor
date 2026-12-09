@@ -155,7 +155,10 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       let L = last; while (L > 0 && rows.some((r) => r.values[L] == null)) L--;
       // the map opens on every year from 2001; z = '2017' starts at 2017, the first of the 2017-19 'normal'
       // years used across the site; z = an era id zooms to that era with six months either side
-      const zEra = D.eras.find((e) => e.id === S.z);
+      // an era zooms only if it overlaps the data; the 2020 recession months open the Pandemic zoom
+      if (S.z === 'covid_recession') S.z = 'pandemic';
+      const zEra = D.eras.find((e) => e.id === S.z && M.indexOf(e.start) >= 0);
+      if (S.z && S.z !== '2017' && !zEra) S.z = '';
       let i0 = Math.max(m === 'jobs' ? heatI0 : heatJ0, zEra ? M.indexOf(zEra.start) - 6 : S.z === '2017' ? M.indexOf('2017-01') : 0);
       let zEnd = zEra && zEra.end ? Math.min(L, M.indexOf(zEra.end) + 6) : L;
       if (!rows.length || zEnd <= i0) { $('heat').closest('.hero').hidden = true; return; }
@@ -175,12 +178,12 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       heat.update({ rows, months: M, i0, i1: zEnd, selected: sel, eras: bands, win: picked ? [S.from, S.to] : null });
       const zoomBtn = (z, t) => `<button class="linkbtn" type="button" data-z="${z}">${t}</button>`;
       $('heat-zoom').innerHTML = zEra
-        ? `Zoomed in: <b>${esc(zEra.label)}</b>, ${monthName(zEra.start)} to ${zEra.end ? monthName(zEra.end) : 'now'}, with six months either side. ${zoomBtn('', 'Show all years')}`
+        ? `Zoomed in: <b>${esc(zEra.label)}</b> (${monthName(zEra.start)} to ${zEra.end ? monthName(zEra.end) : 'now'}). Showing ${monthName(M[i0])} to ${monthName(M[zEnd])}. ${zoomBtn('', 'Show all years')}`
         : S.z === '2017' ? `Since 2017, the first of the 2017-19 years this site uses as normal. Click an era's name to zoom in. ${zoomBtn('', 'Show all years')}`
         : `Every month since 2001. Click an era's name to zoom in. ${zoomBtn('2017', 'Since 2017 (the normal years onward)')}`;
       const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
       // key[0] is always the bad side (brick), key[1] the good side (slate)
-      $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${me.ends} or more. Rows sorted by ${monthName(M[L])}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
+      $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${me.ends} or more. Rows sorted by ${monthName(M[L])}${zEra ? ', the latest month' : ''}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
       // one sentence from the data for the latest month
       const vals = rows.map((r) => r.values[L]);
       // JOLTS rates are noisy: within 0.05 points of normal counts as about normal, not above or below
@@ -201,8 +204,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       charts.forEach((c) => c.destroy()); charts = [];
       if (M.indexOf(S.from) < 0) S.from = DEF.from;
       if (M.indexOf(S.to) < 0 || M.indexOf(S.to) <= M.indexOf(S.from)) S.to = DEF.to;
-      writeState(S, DEF);
       renderHeat();
+      writeState(S, DEF);
       const x = byCode.get(S.i), y = S.c && S.c !== S.i ? byCode.get(S.c) : null;
       $('pick').value = x.name; $('cmp').value = y ? y.code : ''; $('from').value = S.from; $('to').value = S.to; $('lvl').value = S.lvl;
       for (const b of $('eras').querySelectorAll('.chip')) { const e = eras.find((z) => z.id === b.dataset.era); b.setAttribute('aria-pressed', String(e.start === S.from && (e.end || DEF.to) === S.to)); }

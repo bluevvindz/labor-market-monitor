@@ -25,7 +25,7 @@ export function heatmap(box, opts) {
     // the grid keeps most of the width; the tooltip gives the full name
     g.font = `700 ${fs}px ${font}`;
     const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.short || r.label).width)) + 10;
-    const labelW = Math.round(Math.min(need, narrow ? Math.max(120, W * 0.38) : 220)), top = 57, bottom = 24;
+    const labelW = Math.round(Math.min(need, narrow ? Math.max(132, W * 0.38) : 220)), top = 57, bottom = 24;
     const rowH = Math.max(narrow ? 13 : 15, Math.min(24, Math.floor(560 / Math.max(1, st.rows.length))));
     const H = top + rowH * st.rows.length + bottom;
     const dpr = window.devicePixelRatio || 1;
@@ -59,7 +59,8 @@ export function heatmap(box, opts) {
       // leader line from an upper-row name down to its band, unless a lower name is in the way
       if (!L.row || !placed.some((o) => o.row < L.row && Math.abs(o.x - cx) < o.w / 2 + 3)) { g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3); }
     }
-    geo.segs = segs; geo.barY = barY; geo.barH = barH;
+    // name boxes, so a click on a name goes to that name's era even where the name overhangs a neighbour
+    geo.segs = segs; geo.barY = barY; geo.barH = barH; geo.names = placed.map((L) => ({ seg: L.seg, x0: L.x - L.w / 2, x1: L.x + L.w / 2, y0: 36 - 12 * L.row - 11, y1: 36 - 12 * L.row + 3 }));
     // cells
     st.rows.forEach((r, ri) => {
       const y = top + ri * rowH;
@@ -78,7 +79,7 @@ export function heatmap(box, opts) {
     });
     // year lines through the grid: a thin gap at every January, a darker line every 5 years
     const yrs = (st.i1 - st.i0) / 12, every = yrs <= (narrow ? 5 : 12) ? 1 : narrow ? (yrs <= 12 ? 2 : 10) : 5;
-    for (let i = st.i0 + 1; i <= st.i1; i++) {
+    for (let i = st.i0; i <= st.i1; i++) {
       const m = st.months[i];
       // zoomed in far enough, quarters get a small tick and name
       if (!m.endsWith('-01') && cw >= 9 && /-(04|07|10)$/.test(m)) {
@@ -104,11 +105,12 @@ export function heatmap(box, opts) {
     for (const x of xs) g.fillRect(x - 0.5, barY + barH, 1, top - barY - barH + gridH);
     g.globalAlpha = 1;
     // hovering an era's name or bar lights up its months
-    if (hoverEra) {
+    const he = hoverEra && segs.find((q) => q.id === hoverEra.id);
+    if (he) {
       g.fillStyle = css('--panel') || '#fff'; g.globalAlpha = 0.6;
-      if (hoverEra.x0 > labelW) g.fillRect(labelW, top, hoverEra.x0 - labelW, gridH);
-      if (hoverEra.x1 < W - 4) g.fillRect(hoverEra.x1, top, W - 4 - hoverEra.x1, gridH);
-      g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(hoverEra.x0, top - 1, hoverEra.x1 - hoverEra.x0, gridH + 2);
+      if (he.x0 > labelW) g.fillRect(labelW, top, he.x0 - labelW, gridH);
+      if (he.x1 < W - 4) g.fillRect(he.x1, top, W - 4 - he.x1, gridH);
+      g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(he.x0, top - 1, he.x1 - he.x0, gridH + 2);
     }
     // dim the months outside the window the rest of the page is showing
     if (st.win) {
@@ -146,6 +148,8 @@ export function heatmap(box, opts) {
     if (!geo?.segs) return null;
     const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
     if (y > geo.top - 2) return null;
+    const nm = (geo.names || []).find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1);
+    if (nm) return { hits: [geo.segs.find((q) => q.id === nm.seg.id) || nm.seg], x, y };
     const strict = geo.segs.filter((q) => x >= q.x0 && x < q.x1), hits = strict.length ? strict : geo.segs.filter((q) => x >= q.x0 - 3 && x <= q.x1 + 3).slice(0, 1);
     return hits.length ? { hits, x, y } : null;
   }
@@ -178,7 +182,11 @@ export function heatmap(box, opts) {
   document.addEventListener('pointerdown', (ev) => { if (touch && ev.target !== cv && hover) { tapped = null; hide(); } });
   cv.addEventListener('click', (ev) => {
     // an era's name or band zooms the map to that era (opts.onEra); without it, the tap shows its dates
-    if (eraAt(ev)) { show(ev); if (opts.onEra && hoverEra) opts.onEra(hoverEra.id); return; }
+    if (eraAt(ev)) {
+      show(ev);
+      if (opts.onEra && hoverEra) { const id = hoverEra.id; hoverEra = null; hover = null; tip.style.display = 'none'; opts.onEra(id); }
+      return;
+    }
     const p = at(ev);
     if (!p) return;
     if (touch && tapped !== p.ri) { tapped = p.ri; show(ev); return; }
