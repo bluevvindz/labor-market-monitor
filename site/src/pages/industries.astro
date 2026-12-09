@@ -16,6 +16,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring vs normal</button>
     </div>
     <p class="how" id="heat-how"></p>
+    <p class="hint" id="heat-zoom" style="margin:0 0 6px"></p>
     <div class="panel">
       <div id="heat" role="img" aria-label="Heat map of industries by month"></div>
       <div class="legend-row" id="heat-key" style="margin-top:10px"></div>
@@ -86,7 +87,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
     // open on the latest era, so the first sentence never pools recessions, the pandemic and the hot market
     const latestEra = [...D.eras].filter((e) => e.kind === 'regime' && M.includes(e.start)).sort((a, b) => (a.start < b.start ? 1 : -1))[0];
-    const DEF = { i: '60541500', c: '', from: latestEra ? latestEra.start : M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs' };
+    const DEF = { i: '60541500', c: '', from: latestEra ? latestEra.start : M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs', z: '' };
     const S = readState(DEF);
     if (!byCode.has(S.i)) S.i = DEF.i;
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
@@ -152,8 +153,12 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       const rows = heatRows(m);
       // sort by the latest month every row has, so the right edge reads as a ranking
       let L = last; while (L > 0 && rows.some((r) => r.values[L] == null)) L--;
-      const i0 = m === 'jobs' ? heatI0 : heatJ0;
-      if (!rows.length || L <= i0) { $('heat').closest('.hero').hidden = true; return; }
+      // the map opens on every year from 2001; z = '2017' starts at 2017, the first of the 2017-19 'normal'
+      // years used across the site; z = an era id zooms to that era with six months either side
+      const zEra = D.eras.find((e) => e.id === S.z);
+      let i0 = Math.max(m === 'jobs' ? heatI0 : heatJ0, zEra ? M.indexOf(zEra.start) - 6 : S.z === '2017' ? M.indexOf('2017-01') : 0);
+      let zEnd = zEra && zEra.end ? Math.min(L, M.indexOf(zEra.end) + 6) : L;
+      if (!rows.length || zEnd <= i0) { $('heat').closest('.hero').hidden = true; return; }
       $('heat').closest('.hero').hidden = false;
       rows.sort((a, b) => (b.values[L] ?? -1e9) - (a.values[L] ?? -1e9));
       if (me.good === 'down') rows.reverse();
@@ -163,11 +168,16 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         return `rgba(${c[0]},${c[1]},${c[2]},${(0.06 + 0.94 * f).toFixed(3)})`;
       };
       const sel = m === 'jobs' ? (byCode.get(S.i)?.sector ? S.i : sectorOf(S.i)) : (rows.find((r) => r.jg === byCode.get(S.i)?.jolts) || {}).id;
-      if (!heat) heat = heatmap($('heat'), { color, fmt: (v) => me.fmt(v), onPick: (id) => { S.i = id; render(); $('title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+      if (!heat) heat = heatmap($('heat'), { color, fmt: (v) => me.fmt(v), onEra: (id) => { S.z = S.z === id ? '' : id; render(); }, onPick: (id) => { S.i = id; render(); $('title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
       heat.setOpts?.({ color, fmt: (v) => me.fmt(v) });
       // fade months outside the period only once the visitor has picked one, so the first view shows all 25 years
       const picked = S.from !== DEF.from || S.to !== DEF.to;
-      heat.update({ rows, months: M, i0, i1: L, selected: sel, eras: bands, win: picked ? [S.from, S.to] : null });
+      heat.update({ rows, months: M, i0, i1: zEnd, selected: sel, eras: bands, win: picked ? [S.from, S.to] : null });
+      const zoomBtn = (z, t) => `<button class="linkbtn" type="button" data-z="${z}">${t}</button>`;
+      $('heat-zoom').innerHTML = zEra
+        ? `Zoomed in: <b>${esc(zEra.label)}</b>, ${monthName(zEra.start)} to ${zEra.end ? monthName(zEra.end) : 'now'}, with six months either side. ${zoomBtn('', 'Show all years')}`
+        : S.z === '2017' ? `Since 2017, the first of the 2017-19 years this site uses as normal. Click an era's name to zoom in. ${zoomBtn('', 'Show all years')}`
+        : `Every month since 2001. Click an era's name to zoom in. ${zoomBtn('2017', 'Since 2017 (the normal years onward)')}`;
       const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
       // key[0] is always the bad side (brick), key[1] the good side (slate)
       $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${me.ends} or more. Rows sorted by ${monthName(M[L])}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
@@ -184,6 +194,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         ? 'BLS Current Employment Statistics, seasonally adjusted payroll jobs. Each cell is the change from the same month a year earlier.'
         : 'BLS JOLTS, seasonally adjusted. Each cell is the three-month average rate minus the group\'s own 2017 to 2019 average, in percentage points of jobs, so groups with high turnover (restaurants, arts) colour more strongly than low-turnover ones (government). JOLTS covers broad groups, so each row opens the closest industry below.';
     }
+    $('heat-zoom').addEventListener('click', (ev) => { const b = ev.target.closest('[data-z]'); if (!b) return; S.z = b.dataset.z; render(); });
     $('heat-m').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; S.h = b.dataset.m; render(); });
 
     function render() {

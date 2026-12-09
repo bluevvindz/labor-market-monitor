@@ -144,3 +144,4 @@ footer p { max-width: none; }
 .hero-ctl { margin: 12px 0 12px; }
 .btn.play { font-size: 17px; font-weight: 700; min-height: 48px; padding: 0 22px; background: var(--brick); border-color: var(--brick); color: #fff; }
 .note { min-height: 1.5em; margin: 6px 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.linkbtn { font: inherit; font-size: inherit; color: var(--brick); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; min-height: 32px; }

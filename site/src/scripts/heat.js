@@ -19,13 +19,13 @@ export function heatmap(box, opts) {
     const W = box.clientWidth;
     if (!W) return;
     const narrow = W < 560;
-    const font = getComputedStyle(document.body).fontFamily, fs = narrow ? 11 : 12.5;
+    const font = getComputedStyle(document.body).fontFamily, fs = narrow ? 10.5 : 12.5;
     const g = cv.getContext('2d');
     // the label column fits the longest short row name (bold, for the selected row), up to a cap, so
     // the grid keeps most of the width; the tooltip gives the full name
     g.font = `700 ${fs}px ${font}`;
-    const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.label).width)) + 10;
-    const labelW = Math.round(Math.min(need, narrow ? Math.max(130, W * 0.42) : 220)), top = 57, bottom = 24;
+    const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.short || r.label).width)) + 10;
+    const labelW = Math.round(Math.min(need, narrow ? Math.max(120, W * 0.38) : 220)), top = 57, bottom = 24;
     const rowH = Math.max(narrow ? 13 : 15, Math.min(24, Math.floor(560 / Math.max(1, st.rows.length))));
     const H = top + rowH * st.rows.length + bottom;
     const dpr = window.devicePixelRatio || 1;
@@ -77,9 +77,16 @@ export function heatmap(box, opts) {
       g.globalAlpha = 1;
     });
     // year lines through the grid: a thin gap at every January, a darker line every 5 years
-    const every = narrow ? 10 : 5;
+    const yrs = (st.i1 - st.i0) / 12, every = yrs <= (narrow ? 5 : 12) ? 1 : narrow ? (yrs <= 12 ? 2 : 10) : 5;
     for (let i = st.i0 + 1; i <= st.i1; i++) {
       const m = st.months[i];
+      // zoomed in far enough, quarters get a small tick and name
+      if (!m.endsWith('-01') && cw >= 9 && /-(04|07|10)$/.test(m)) {
+        const x = Math.round(xOf(i));
+        g.fillStyle = mute; g.fillRect(x, top + gridH, 1, 3);
+        if (cw >= 14) { g.font = `11px ${font}`; g.textAlign = 'center'; g.fillText(MONTHS[+m.slice(5, 7) - 1], x, H - 5); g.textAlign = 'start'; }
+        continue;
+      }
       if (!m.endsWith('-01')) continue;
       const x = Math.round(xOf(i)), yr = +m.slice(0, 4), major = yr % every === 0;
       if (cw * 12 > 14 || major) {
@@ -170,7 +177,8 @@ export function heatmap(box, opts) {
   cv.addEventListener('mouseleave', () => { if (!touch) hide(); });
   document.addEventListener('pointerdown', (ev) => { if (touch && ev.target !== cv && hover) { tapped = null; hide(); } });
   cv.addEventListener('click', (ev) => {
-    if (eraAt(ev)) { show(ev); return; }
+    // an era's name or band zooms the map to that era (opts.onEra); without it, the tap shows its dates
+    if (eraAt(ev)) { show(ev); if (opts.onEra && hoverEra) opts.onEra(hoverEra.id); return; }
     const p = at(ev);
     if (!p) return;
     if (touch && tapped !== p.ri) { tapped = p.ri; show(ev); return; }
