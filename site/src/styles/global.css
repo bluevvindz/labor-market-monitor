@@ -246,3 +246,5 @@ footer p { max-width: none; }
 .usmap .um-nums .um-zoom text { stroke-width: calc(3px / var(--k, 1)); }
 .usmap .um-nums .um-zoom .m { font-size: calc(30px * var(--s, 1) / var(--k, 1)); font-weight: 800; }
 .usmap .um-nums .um-zoom .s { font-size: calc(15px * var(--s, 1) / var(--k, 1)); font-weight: 600; }
+.mapwrap .side-m { display: none; font-size: 15px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+@media (max-width: 860px) { .mapwrap .side-m { display: block; } }

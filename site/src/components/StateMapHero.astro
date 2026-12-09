@@ -53,17 +53,17 @@ const NOTE = history
     const MEAS = {
       ur: { name: 'Unemployment', row: 'Unemployment', cap: 2.5, unit: 'pts', v: (s, i) => (s.ur[i] == null || s.nn.ur == null ? null : s.ur[i] - s.nn.ur), lab: (s, i) => (s.ur[i] == null ? null : [p1(s.ur[i]), sg(s.ur[i] - s.nn.ur)]),
         tip: (s, i) => (s.ur[i] == null ? 'No figure this month' : `${p1(s.ur[i])} unemployed<br>${sg(s.ur[i] - s.nn.ur)} points vs its 2017-19 normal of ${p1(s.nn.ur)}`), key: ['Higher unemployment than its normal', 'Lower'], what: 'unemployment was higher than its own 2017 to 2019 normal', other: 'lower', eps: 0.1, src: 'Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Normal: each state\'s own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market.' },
-      icn: { name: 'New jobless claims', row: 'New jobless claims', zsub: 'new jobless claims vs 2017-19', cap: 50, unit: '%', d: 0, v: (s, i) => (s.icn ? s.icn[i] : null), lab: (s, i) => (s.icn?.[i] == null ? null : [`${sg(s.icn[i], 0)}%`, '']),
+      icn: { name: 'New jobless claims', row: 'New jobless claims', zsub: 'claims vs 2017-19', cap: 50, unit: '%', d: 0, v: (s, i) => (s.icn ? s.icn[i] : null), lab: (s, i) => (s.icn?.[i] == null ? null : [`${sg(s.icn[i], 0)}%`, '']),
         tip: (s, i) => (s.icn?.[i] == null ? 'No figure this month' : `New jobless claims ${sg(s.icn[i], 0)}% vs the same weeks of 2017-19 (13-week average)`), key: ['More new claims than its normal', 'Fewer'], what: 'new jobless claims were more than 2% above their own 2017 to 2019 level', other: 'more than 2% below', eps: 2, src: 'New jobless claims: U.S. Department of Labor weekly claims per covered job, averaged over 13 weeks to the last week of each month, against the same weeks of 2017 to 2019 in that state. States differ in who can claim, so each is compared only with its own past.' },
-      iur: { name: 'People on jobless benefits', row: 'People on benefits', zsub: 'points on benefits vs 2017-19', cap: 1, unit: 'pts', v: (s, i) => (s.iur ? s.iur[i] : null), lab: (s, i) => (s.iur?.[i] == null ? null : [sg(s.iur[i]), 'pts']),
+      iur: { name: 'People on jobless benefits', row: 'People on benefits', zsub: 'pts on benefits vs 2017-19', cap: 1, unit: 'pts', v: (s, i) => (s.iur ? s.iur[i] : null), lab: (s, i) => (s.iur?.[i] == null ? null : [sg(s.iur[i]), 'pts']),
         tip: (s, i) => (s.iur?.[i] == null ? 'No figure this month' : `${sg(s.iur[i])} points of covered jobs on benefits vs the same weeks of 2017-19 (13-week average)`), key: ['More people on benefits than its normal', 'Fewer'], what: 'more people were on jobless benefits than in their own 2017 to 2019 normal', other: 'fewer', eps: 0.1, src: 'People on jobless benefits: U.S. Department of Labor continued claims as a share of covered jobs, averaged over 13 weeks to the last week of each month, against the same weeks of 2017 to 2019 in that state.' },
       ...(HIST ? {
-      lay: { name: 'Layoffs', row: 'Layoffs (ends 2025)', zsub: '% of workers laid off a month', cap: 0.6, unit: 'pts', v: (s, i) => { const a = avg3(s.lay, i); return a == null || s.nn.lay == null ? null : a - s.nn.lay; }, lab: (s, i) => { const a = avg3(s.lay, i); return a == null ? null : [p1(a), sg(a - s.nn.lay, 2)]; },
+      lay: { name: 'Layoffs', row: 'Layoffs (to 2025)', zsub: 'laid off a month', cap: 0.6, unit: 'pts', v: (s, i) => { const a = avg3(s.lay, i); return a == null || s.nn.lay == null ? null : a - s.nn.lay; }, lab: (s, i) => { const a = avg3(s.lay, i); return a == null ? null : [p1(a), sg(a - s.nn.lay, 2)]; },
         tip: (s, i) => { const a = avg3(s.lay, i); return a == null ? 'No figure this month' : `${p1(a)} of workers laid off a month (3-month average)<br>${sg(a - s.nn.lay, 2)} points vs its 2017-19 normal of ${p1(s.nn.lay)}`; }, key: ['More layoffs than its normal', 'Fewer'], what: 'layoffs were higher than their own 2017 to 2019 normal', other: 'lower', eps: 0.05, src: 'Layoffs: BLS state JOLTS, seasonally adjusted, 3-month average. BLS now publishes state JOLTS once a year, so it ends in December 2025.' },
-      hire: { name: 'Hiring', row: 'Hiring (ends 2025)', zsub: '% of workers hired a month', cap: 1, unit: 'pts', v: (s, i) => { const a = avg3(s.hire, i); return a == null || s.nn.hire == null ? null : s.nn.hire - a; }, lab: (s, i) => { const a = avg3(s.hire, i); return a == null ? null : [p1(a), sg(a - s.nn.hire, 2)]; },
+      hire: { name: 'Hiring', row: 'Hiring (to 2025)', zsub: 'hired a month', cap: 1, unit: 'pts', v: (s, i) => { const a = avg3(s.hire, i); return a == null || s.nn.hire == null ? null : s.nn.hire - a; }, lab: (s, i) => { const a = avg3(s.hire, i); return a == null ? null : [p1(a), sg(a - s.nn.hire, 2)]; },
         tip: (s, i) => { const a = avg3(s.hire, i); return a == null ? 'No figure this month' : `${p1(a)} of workers hired a month (3-month average)<br>${sg(a - s.nn.hire, 2)} points vs its 2017-19 normal of ${p1(s.nn.hire)}`; }, key: ['Less hiring than its normal', 'More'], what: 'hiring was lower than its own 2017 to 2019 normal', other: 'higher', eps: 0.05, src: 'Hiring: BLS state JOLTS, seasonally adjusted, 3-month average. BLS now publishes state JOLTS once a year, so it ends in December 2025.' },
       } : {}),
-      post: { name: 'Job postings', row: 'Job postings', zsub: 'job postings, 100 = Feb 2020', cap: 30, unit: '', d: 0, v: (s, i) => (s.post[i] == null ? null : 100 - s.post[i]), lab: (s, i) => (s.post[i] == null ? null : [String(Math.round(s.post[i])), '']),
+      post: { name: 'Job postings', row: 'Job postings', zsub: 'postings, 100 = Feb 2020', cap: 30, unit: '', d: 0, v: (s, i) => (s.post[i] == null ? null : 100 - s.post[i]), lab: (s, i) => (s.post[i] == null ? null : [String(Math.round(s.post[i])), '']),
         tip: (s, i) => (s.post[i] == null ? 'No figure this month' : `Job postings on Indeed: ${Math.round(s.post[i])}, where 100 = the level on 1 Feb 2020`), key: ['Fewer postings than on 1 Feb 2020', 'More'], what: 'job postings were more than 1 point below their 1 February 2020 level', other: 'more than 1 point above', eps: 1, src: 'Job postings: Indeed Hiring Lab (CC BY 4.0), monthly average, where 100 = the level on 1 Feb 2020. The data starts then, so there is no 2017 to 2019 comparison.' },
     };
     const gap = (s, i) => me.v(s, i);
@@ -94,7 +94,7 @@ const NOTE = history
       stateLabel: (a) => me.lab(by.get(a), t),
       dark: (v) => v != null && Math.abs(v) / CAP > 0.62,
       countyLabel: (c) => (S.m !== 'ur' || c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
-      zoomLabel: (a) => { if (S.m === 'ur') return null; const l = me.lab(by.get(a), t); return l && [l[0], me.zsub]; },
+      zoomLabel: (a) => { if (S.m === 'ur') return null; const l = me.lab(by.get(a), t); return l ? [l[0], `${me.zsub}, ${monthName(M[t])}`] : ['No figure', monthName(M[t])]; },
       onCounty: (f, name, cv) => { map.focusCounty(f); countyCard(name, cv?.get(f)); },
       onSelect: (a) => { S.s = a || ''; $('jump-state').value = S.s; save(); drawKey(); map.update(values()); drawSide(!!a); drawInd(); if (a && innerWidth < 860) setTimeout(() => $('side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 750); },
       onUserAction: () => stopSweep(),
@@ -180,9 +180,9 @@ const NOTE = history
         el.innerHTML = `${drawRows(null)}<div class="k">${esc(me.name)}, ${monthName(M[t])}</div><h3 class="side-h">Furthest on the worse side</h3><ul class="facts">${vs.slice(0, 3).map(li).join('')}</ul><h3 class="side-h">Furthest on the better side</h3><ul class="facts">${vs.slice(-3).reverse().map(li).join('')}</ul><p class="hint">Click any state on the map to zoom in.</p>`;
         return;
       }
-      const tu = S.m === 'ur' ? t : spanOf('ur')[1];
+      const [ua, ub] = spanOf('ur'), tu = Math.min(ub, Math.max(ua, t));
       const v = s.ur[tu] == null || s.n == null ? null : s.ur[tu] - s.n, ya = tu >= 12 ? s.ur[tu - 12] : null;
-      el.innerHTML = `${drawRows(s)}<div class="k">${esc(s.name)}, ${monthName(M[tu])}</div><div class="v"><span id="sv"></span></div><div class="d">unemployed</div>
+      el.innerHTML = `${drawRows(s)}${S.m !== 'ur' ? `<p class="side-m">${esc(me.name)}, ${monthName(M[t])}: ${((l) => (l ? `<b>${esc(l[0])}</b> ${esc(me.zsub)}${l[1] && l[1] !== 'pts' ? `, ${esc(l[1])} pts vs its 2017-19 normal` : ''}` : 'no figure'))(me.lab(s, t))}</p>` : ''}<div class="k">${esc(s.name)}, ${monthName(M[tu])}</div><div class="v"><span id="sv"></span></div><div class="d">unemployed</div>
         <ul class="facts">
           <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 normal (${s.n.toFixed(1)}%)</li>
           <li>${ya != null ? `<b>${ya.toFixed(1)}%</b> a year earlier` : M[tu - 12] === '2025-10' ? 'No October 2025 figure (2025 federal shutdown)' : 'No figure for a year earlier'}</li>
@@ -206,7 +206,7 @@ const NOTE = history
       drawSide(animate);
     }
     const sw = (v) => `<span><i style="background:${divColor(v, CAP)};border-radius:2px"></i>`;
-    function drawKey() { $('key').innerHTML = `${sw(CAP)}${esc(me.key[0])}</span>${sw(-CAP)}${esc(me.key[1])}</span><span>Full colour at ${CAP}${me.unit === '%' ? '%' : ' points'} or more</span>${S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment to colour counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; }
+    function drawKey() { $('key').innerHTML = `${sw(CAP)}${esc(me.key[0])}</span>${sw(-CAP)}${esc(me.key[1])}</span><span>Full colour at ${CAP}${me.unit === '%' ? '%' : CAP === 1 ? ' point' : ' points'} or more</span>${S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment to colour counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; }
     drawKey();
 
     // first visit: a three-second sweep from the pandemic to today, then it stays put on today
