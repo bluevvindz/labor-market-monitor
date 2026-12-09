@@ -166,3 +166,23 @@ def test_claims_combined_waits_for_complete_state_weeks():
     out = anomaly.claims_combined(nat, pd.DataFrame(rows)).set_index("week_ending")
     assert out.loc[weeks[-2], "basis"] == "state_sum" and out.loc[weeks[-2], "ic_sa"] == 200000
     assert weeks[-1] not in out.index
+
+
+def test_claims_holds_route_by_column_and_null_only_that_measure():
+    weeks = pd.date_range("2025-01-04", periods=40, freq="W-SAT")
+    nat = pd.DataFrame({"week_ending": weeks.date, "ic_nsa": [200000.0] * 39 + [None], "ic_sf": 100.0,
+                        "ic_sa": [200000.0] * 39 + [None], "cc_nsa": [1.5e6] * 38 + [None] * 2, "cc_sf": 100.0,
+                        "cc_sa": [1.5e6] * 38 + [None] * 2})
+    rows = [{"state": f"S{k}", "week_ending": w.date(), "reflect_week": (w - pd.Timedelta(weeks=1)).date(),
+             "initial_claims": 200000 / 53, "continued_claims": 1.5e6 / 53} for w in weeks for k in range(53)]
+    st = pd.DataFrame(rows)
+    out = anomaly.claims_combined(nat, st).set_index("week_ending")
+    # week -2 is in DOL's file for new claims, but its continued claims come from the states
+    assert out.loc[weeks[-2], "basis"] == "dol_national" and out.loc[weeks[-2], "basis_cc"] == "state_sum"
+    hold = {"table": "claims_combined", "column": "cc_sa", "key": {}, "period": str(weeks[-2].date()), "basis": "state_sum"}
+    after = anomaly.drop_held("claims_state", st, [hold])
+    assert len(after) == len(st)
+    assert after.loc[pd.to_datetime(after["reflect_week"]) == weeks[-2], "continued_claims"].isna().all()
+    assert after["initial_claims"].notna().all()
+    out2 = anomaly.claims_combined(nat, after).set_index("week_ending")
+    assert pd.isna(out2.loc[weeks[-2], "cc_sa"]) and out2.loc[weeks[-1], "ic_sa"] == 200000

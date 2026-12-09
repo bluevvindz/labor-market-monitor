@@ -111,6 +111,8 @@ def claims_combined(nat: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     nat["week_ending"] = pd.to_datetime(nat["week_ending"])
     nat = nat.sort_values("week_ending").set_index("week_ending")
     out = nat.loc[nat["ic_nsa"].notna(), ["ic_sa", "cc_sa"]].assign(basis="dol_national")
+    # continued claims lag a week: where DOL's file has no continued claims yet, they come from the states
+    out["basis_cc"] = nat["cc_nsa"].reindex(out.index).notna().map({True: "dol_national", False: "state_sum"})
     last = out.index.max()
     if not st.empty:
         st = st.copy()
@@ -127,6 +129,7 @@ def claims_combined(nat: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
             ccn = cc.reindex(new.index)
             fill["cc_sa"] = (ccn / nat["cc_sf"].reindex(new.index) * 100 / 1000).round() * 1000
             fill["basis"] = "state_sum"
+            fill["basis_cc"] = "state_sum"
             out = pd.concat([out, fill])
         # a continued-claims week missing from the national file is filled from the states as well
         gap = out.index[out["cc_sa"].isna() & (out.index > nat.index[nat["cc_nsa"].notna()].max())] \
@@ -151,8 +154,9 @@ def _series(spec: Spec, df: pd.DataFrame, units: dict[str, str]):
     for k, g in groups:
         k = k if isinstance(k, tuple) else (k,)
         key = dict(zip(spec.key, [str(v) for v in k], strict=True))
-        keep = ["period", spec.value] + (["basis"] if "basis" in g.columns else [])
-        g = g.sort_values("period")[keep].rename(columns={spec.value: "value"})
+        bcol = "basis_cc" if spec.value == "cc_sa" else "basis"
+        keep = ["period", spec.value] + ([bcol] if bcol in g.columns else [])
+        g = g.sort_values("period")[keep].rename(columns={spec.value: "value", bcol: "basis"})
         mode, floor = spec.transform, spec.floor
         if mode == "bls":
             unit = units.get(key.get("series_id", ""), "")
@@ -327,7 +331,10 @@ def load_state() -> dict:
     if not p.exists():
         return {"holds": []}
     try:
-        return json.loads(p.read_text())
+        state = json.loads(p.read_text())
+        if not isinstance(state, dict) or not isinstance(state.get("holds", []), list):
+            raise ValueError("not a holds object")
+        return state
     except (OSError, ValueError) as e:
         # a damaged file must not stop the load or export; the next scan rebuilds the holds from the data
         log.error("anomalies.json unreadable (%s); treating as no holds", e)
@@ -394,9 +401,11 @@ def drop_held(table: str, df: pd.DataFrame, holds: list[dict]) -> pd.DataFrame:
         return df
     df = df.copy()
     if table == "claims_state":
+        # null only the held measure for that week: the week then counts as incomplete and isn't filled,
+        # while the other measure in the same rows (a different week) is untouched
         for h in holds:
-            col = "reflect_week" if h["column"] == "cc_sa" else "week_ending"
-            df = df[pd.to_datetime(df[col]) != pd.Timestamp(h["period"])]
+            wcol, vcol = ("reflect_week", "continued_claims") if h["column"] == "cc_sa" else ("week_ending", "initial_claims")
+            df.loc[pd.to_datetime(df[wcol]) == pd.Timestamp(h["period"]), vcol] = None
         return df
     per = _qcew_period(df)["period"] if table == "qcew_areas" else None
     for h in holds:
