@@ -74,14 +74,14 @@ def build(golden: bool = True, waiting: tuple[str, ...] = ()) -> dict:
             rows = failing_rows(e.get("relation"))
             if rows:
                 e["rows"] = rows
-                log.error("failing rows for %s: %s", e["node"].split(".")[-1], rows)
+                log.error("failing rows for %s (first %d shown): %s", e["node"].split(".")[-1], len(rows), rows)
     else:
         log.info("dbt build ok: %s models, %s tests, %s warnings",
                  summary.get("models"), summary.get("tests"), len(summary["warnings"]))
     return summary
 
 
-def failing_rows(relation: str | None, limit: int = 5) -> list[dict]:
+def failing_rows(relation: str | None, limit: int = 15) -> list[dict]:
     """The first rows a failed test stored (store_failures), so an alert names what broke.
     Only public, aggregate data reaches these tables."""
     if not relation:
