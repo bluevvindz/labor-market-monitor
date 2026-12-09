@@ -9,6 +9,8 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 // small eastern states get a labelled box off the coast, like an election-night map
 const SMALL = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
+// label points where a state's centroid sits off its body or in a bay (map units, Albers USA 975 x 610)
+const LP = { FL: [790, 545], MI: [690, 182], LA: [562, 486], ID: [200, 165] };
 
 export function hot() { return css('--hot') || '#d06a1f'; }
 export function cool() { return css('--cool') || '#1f8a88'; }
@@ -26,18 +28,19 @@ export function usMap(box, geo, opts) {
   box.classList.add('usmap');
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(opts.label || 'Map of US states')}">
     <defs><filter id="um-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <g class="um-states"></g><path class="um-borders" fill="none"/><g class="um-counties"></g><g class="um-sel"></g><g class="um-small"></g><g class="um-labels"></g></svg>
+    <g class="um-states"></g><path class="um-borders" fill="none"/><g class="um-counties"></g><g class="um-sel"></g><g class="um-nums"></g><g class="um-cnums"></g><g class="um-small"></g><g class="um-labels"></g></svg>
     <button class="um-back btn ghost" type="button" hidden>← All states</button><div class="tip"></div>`;
   const svg = box.querySelector('svg'), gS = svg.querySelector('.um-states'), gC = svg.querySelector('.um-counties');
   const gSel = svg.querySelector('.um-sel'), gSmall = svg.querySelector('.um-small'), gLab = svg.querySelector('.um-labels');
   const back = box.querySelector('.um-back'), tip = box.querySelector('.tip');
+  const gNum = svg.querySelector('.um-nums'), gCN = svg.querySelector('.um-cnums');
   svg.querySelector('.um-borders').setAttribute('d', geo.borders);
   gS.innerHTML = geo.states.map((s) => `<path data-a="${s.abbr}" d="${s.d}" tabindex="0" role="button" aria-label="${esc(s.name)}"/>`).join('');
   const sp = new Map([...gS.querySelectorAll('path')].map((p) => [p.dataset.a, p]));
   // small-state boxes: a column off the Atlantic coast, joined to each state by a hairline
   gSmall.innerHTML = SMALL.filter((a) => by.has(a)).map((a, i) => {
-    const s = by.get(a), x = 922, y = 118 + i * 25;
-    return `<g data-a="${a}" role="button" tabindex="0" aria-label="${esc(s.name)}"><line x1="${s.c[0]}" y1="${s.c[1]}" x2="${x}" y2="${y + 9}"/><rect x="${x}" y="${y}" width="34" height="19" rx="3"/><text x="${x + 17}" y="${y + 13.5}" text-anchor="middle">${a}</text></g>`;
+    const s = by.get(a), x = 912, y = 112 + i * 26;
+    return `<g data-a="${a}" role="button" tabindex="0" aria-label="${esc(s.name)}"><line x1="${s.c[0]}" y1="${s.c[1]}" x2="${x}" y2="${y + 10}"/><rect x="${x}" y="${y}" width="60" height="21" rx="3"/><text x="${x + 6}" y="${y + 14.5}">${a}</text><text class="um-bv" x="${x + 55}" y="${y + 14.5}" text-anchor="end"></text></g>`;
   }).join('');
 
   let vb = [0, 0, W, H], sel = null, anim = 0, countyReq = 0, vals = new Map();
@@ -61,11 +64,20 @@ export function usMap(box, geo, opts) {
 
   function paint() {
     for (const [a, p] of sp) { const v = vals.get(a); p.setAttribute('fill', opts.color(v)); }
-    for (const g of gSmall.querySelectorAll('g')) g.querySelector('rect').setAttribute('fill', opts.color(vals.get(g.dataset.a)));
+    for (const g of gSmall.querySelectorAll('g')) { g.querySelector('rect').setAttribute('fill', opts.color(vals.get(g.dataset.a))); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
+    // the number on each state, like an election-night map; states too small to hold it use the boxes or hover
+    const px = box.clientWidth / W, narrow = box.clientWidth < 560;
+    gNum.innerHTML = sel || !opts.stateLabel ? '' : geo.states.filter((s) => !SMALL.includes(s.abbr)).map((s) => {
+      const l = opts.stateLabel(s.abbr); if (!l) return '';
+      const w = (s.box[2] - s.box[0]) * px, [x, y] = LP[s.abbr] || s.c;
+      if (w < (narrow ? 26 : 30)) return '';
+      const dark = opts.dark?.(vals.get(s.abbr));
+      return `<g class="${dark ? 'on-dark' : ''}"><text class="m" x="${x}" y="${y + (narrow || !l[1] ? 4 : 0)}">${esc(l[0])}</text>${!narrow && l[1] ? `<text class="s" x="${x}" y="${y + 13}">${esc(l[1])}</text>` : ''}</g>`;
+    }).join('');
     gLab.innerHTML = sel ? '' : (opts.callouts?.() || []).map(({ abbr, text }) => {
       const s = by.get(abbr); if (!s) return '';
       const small = SMALL.includes(abbr), i = SMALL.indexOf(abbr);
-      const [x, y] = small ? [922, 118 + i * 25 + 9] : s.c;
+      const [x, y] = small ? [912, 112 + i * 26 + 10] : s.c;
       const left = x > W * 0.62, tx = small ? x - 8 : left ? x - 14 : x + 14;
       return `<g class="um-call"><circle cx="${x}" cy="${y}" r="3.5"/><text x="${tx}" y="${y + 4}" text-anchor="${small || left ? 'end' : 'start'}">${esc(text)}</text></g>`;
     }).join('');
@@ -74,12 +86,13 @@ export function usMap(box, geo, opts) {
 
   let countyVals = null;
   function paintCounties() {
+    countyNums();
     for (const p of gC.querySelectorAll('path')) p.setAttribute('fill', countyVals ? opts.countyColor(countyVals.get(p.dataset.f)) : 'rgba(127,127,127,.06)');
   }
   async function select(a, quiet) {
     if (a === sel) return;
     sel = a; const s = by.get(a);
-    gC.innerHTML = ''; gSel.innerHTML = '';
+    gC.innerHTML = ''; gSel.innerHTML = ''; gCN.innerHTML = ''; gNum.innerHTML = '';
     box.classList.toggle('zoomed', !!s);
     back.hidden = !s || !!opts.noBack;
     for (const [k, p] of sp) p.classList.toggle('dim', !!s && k !== a);
@@ -97,14 +110,26 @@ export function usMap(box, geo, opts) {
     const [geoC, cv] = await Promise.all([fetch(`${opts.base}/geo/counties/${s.fips}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null), opts.countyValues ? opts.countyValues(s.fips) : null]);
     if (req !== countyReq || !geoC) return;
     countyVals = cv;
+    setTimeout(countyNums, reduced() ? 0 : 720);
     const far = Math.max(...geoC.counties.map((c) => Math.hypot(c.c[0] - s.c[0], c.c[1] - s.c[1])), 1);
+    countyGeo = geoC.counties;
     gC.innerHTML = geoC.counties.map((c) => `<path data-f="${c.fips}" data-n="${esc(c.name)}" d="${c.d}" style="animation-delay:${reduced() ? 0 : Math.round(380 + 520 * (Math.hypot(c.c[0] - s.c[0], c.c[1] - s.c[1]) / far))}ms"/>`).join('');
     paintCounties();
+  }
+  let countyGeo = [];
+  // county numbers where a county is wide enough on screen to hold one; hover or tap gives the rest
+  function countyNums() {
+    if (!sel || !opts.countyLabel || !countyVals) { gCN.innerHTML = ''; return; }
+    const k = W / vb[2], px = (box.clientWidth / W) * k;
+    gCN.innerHTML = countyGeo.map((c, i) => {
+      const t = opts.countyLabel(countyVals.get(c.fips)); if (!t || c.w * px < 30) return '';
+      return `<text x="${c.c[0]}" y="${c.c[1]}" style="animation-delay:${reduced() ? 0 : 700 + (i % 20) * 15}ms">${esc(t)}</text>`;
+    }).join('');
   }
 
   // pointer and keyboard
   const pick = (ev) => ev.target.closest('[data-a]')?.dataset.a;
-  svg.addEventListener('click', (ev) => { const a = pick(ev); if (a) { opts.onUserAction?.(); select(a === sel ? null : a); } else if (sel && !ev.target.closest('.um-counties')) select(null); });
+  svg.addEventListener('click', (ev) => { const cp = ev.target.closest('.um-counties path'); if (cp && opts.onCounty) { opts.onCounty(cp.dataset.f, cp.dataset.n, countyVals); return; } const a = pick(ev); if (a) { opts.onUserAction?.(); select(a === sel ? null : a); } else if (sel && !ev.target.closest('.um-counties')) select(null); });
   svg.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' && ev.key !== ' ') return; const a = pick(ev); if (a) { ev.preventDefault(); opts.onUserAction?.(); select(a === sel ? null : a); } });
   back.addEventListener('click', () => select(null));
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && sel && !opts.noBack) select(null); });
@@ -119,8 +144,9 @@ export function usMap(box, geo, opts) {
   });
   svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   // text in map units would shrink with the map on a phone: scale it back up to a readable size
-  new ResizeObserver(() => { const w = box.clientWidth; if (!w) return; svg.style.setProperty('--s', Math.max(1, (W / w) * 0.8).toFixed(2)); box.classList.toggle('narrow', w < 560); }).observe(box);
-  return { update, select, get selected() { return sel; }, byAbbr: by };
+  new ResizeObserver(() => { const w = box.clientWidth; if (!w) return; svg.style.setProperty('--s', Math.max(1, (W / w) * 0.8).toFixed(2)); box.classList.toggle('narrow', w < 560); if (vals.size) paint(); }).observe(box);
+  function focusCounty(f) { for (const p of gC.querySelectorAll('path')) p.classList.toggle('picked', p.dataset.f === f); }
+  return { update, select, focusCounty, get selected() { return sel; }, byAbbr: by };
 }
 
 // counts a number up from where it was; respects reduced motion
@@ -131,3 +157,16 @@ export function countUp(el, to, fmt, ms = 650) {
   const step = (now) => { const t = Math.min(1, (now - t0) / ms); el.textContent = fmt(from + (to - from) * ease(t)); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+
+// one county's numbers, for the hover tip and the county card: unemployment against its normal (monthly, not
+// seasonally adjusted) and jobs and pay from the quarterly census of employers
+const QM = ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'];
+export function countyLines(c, monthName) {
+  if (!c) return [];
+  const out = [];
+  if (c.ur_latest != null) out.push(`<b>${c.ur_latest.toFixed(1)}%</b> unemployed in ${monthName(c.month)}${c.ur_normal != null ? `, ${sgn(c.ur_latest - c.ur_normal)} pts vs its normal for that month (${c.ur_normal.toFixed(1)}%)` : ''}`);
+  if (c.jobs != null) out.push(`<b>${Math.round(c.jobs).toLocaleString('en-US')}</b> jobs, ${QM[c.qtr - 1]} ${c.year}${c.jobs_pct_1y != null ? `, ${sgn(c.jobs_pct_1y)}% vs a year earlier` : ''}`);
+  if (c.wage_wk != null) out.push(`<b>$${Math.round(c.wage_wk).toLocaleString('en-US')}</b> average weekly pay${c.wage_pct_1y != null ? `, ${sgn(c.wage_pct_1y)}% vs a year earlier` : ''}`);
+  return out;
+}
+const sgn = (v) => { const r = +v.toFixed(1); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(1)}`; };

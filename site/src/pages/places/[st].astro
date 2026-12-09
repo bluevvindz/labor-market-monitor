@@ -17,7 +17,7 @@ const the = abbr === 'DC' ? 'the ' : '';
   <p class="lede short-m" id="say"></p>
   <div class="mapwrap">
     <div class="panel map-panel"><div id="usmap"></div><div class="legend-row" id="key"></div><p class="hint" id="county-note" style="margin:6px 0 0"></p></div>
-    <aside class="panel side" id="side"></aside>
+    <div><aside class="panel side" id="side"></aside><aside class="panel side" id="cty" style="margin-top:12px" hidden><label class="field">Find a county <select id="cpick"><option value="">Pick a county</option></select></label><div id="ccard"></div></aside></div>
   </div>
 
   <section class="band">
@@ -61,13 +61,14 @@ const the = abbr === 'DC' ? 'the ' : '';
     window.__ST = { abbr: ABBR, fips: FIPS, the: ABBR === 'DC' ? 'the ' : '' };
   </script>
   <script>
-    import { usMap, divColor, countUp } from '../../scripts/usmap.js';
+    import { usMap, divColor, countUp, countyLines } from '../../scripts/usmap.js';
     import { lineChart, monthName, esc } from '../../scripts/chart.js';
     const { abbr: A, fips: F, the: THE } = window.__ST;
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const $ = (id) => document.getElementById(id);
-    const [G, D, P] = await Promise.all([
+    const [J, G, D, P] = await Promise.all([
+      fetch(`${base}/data/county-jobs/${F}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${base}/geo/states.json`).then((r) => r.json()),
       fetch(`${base}/data/states.json`).then((r) => r.json()),
       fetch(`${base}/data/states/${F}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -94,20 +95,34 @@ const the = abbr === 'DC' ? 'the ' : '';
 
     // ---- map: opens zoomed in on this state; another state goes to its page, "all states" goes home ----
     let countyMap = null;
-    if (P?.counties?.length) countyMap = new Map(P.counties.map((c) => [String(c.fips), c]));
+    if (P?.counties?.length) countyMap = new Map(P.counties.map((c) => [String(c.fips), { ...c }]));
+    if (J?.counties?.length) { countyMap ??= new Map(); for (const j of J.counties) countyMap.set(j.fips, { ...(countyMap.get(j.fips) || {}), ...j }); }
     const map = usMap($('usmap'), G, {
       base, label: `Map of ${S.name}'s counties`, noBack: true,
       color: (x) => divColor(x, CAP),
       countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP * 1.5)),
       countyValues: async () => countyMap,
-      countyTip: (f, nm, cv) => { const c = cv?.get(f); return `<b>${esc(nm)}</b>${c && c.ur_latest != null ? `<br>${c.ur_latest.toFixed(1)}% unemployed in ${monthName(c.month)}${c.ur_normal != null ? `<br>Normal for that month: ${c.ur_normal.toFixed(1)}%` : ''}${c.ur_year_ago != null ? `<br>A year earlier: ${c.ur_year_ago.toFixed(1)}%` : ''}` : ''}`; },
+      countyTip: (f, nm, cv) => `<b>${esc(nm)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
+      countyLabel: (c) => (c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
+      onCounty: (f, nm) => showCounty(f, nm),
       tip: (a) => { const s = by.get(a); const g = gap(s); return `<b>${esc(s.name)}</b><br>${s.ur[t] == null ? 'no figure' : `${s.ur[t].toFixed(1)}% unemployed, ${sg(g)} pts vs normal`}`; },
       onSelect: (a) => { if (a === A) return; location.href = a ? `${base}/places/${a.toLowerCase()}/` : `${base}/`; },
     });
     map.update(new Map(D.states.map((s) => [s.abbr, gap(s)])));
     map.select(A, true);
+    // a county's numbers on tap or from the list: the map's hover tip never reaches a phone
+    const cnames = await fetch(`${base}/geo/counties/${F}.json`).then((r) => r.json()).then((g) => g.counties.map((c) => [c.fips, c.name])).catch(() => []);
+    function showCounty(f, nm) {
+      map.focusCounty(f); $('cpick').value = f;
+      $('ccard').innerHTML = f ? `<h3 style="margin:10px 0 0;font-size:16px">${esc(nm)}</h3><ul class="facts">${countyLines(countyMap?.get(f), monthName).map((l) => `<li>${l}</li>`).join('') || '<li>No figures published</li>'}</ul><p class="hint">Unemployment here is not seasonally adjusted, so it is compared with the same month in 2017 to 2019; the newest month is preliminary. Jobs and pay: BLS Quarterly Census of Employment and Wages.</p>` : '';
+    }
+    if (cnames.length > 1) {
+      $('cty').hidden = false;
+      $('cpick').innerHTML += [...cnames].sort((a, b) => a[1].localeCompare(b[1])).map(([f, n]) => `<option value="${f}">${esc(n)}</option>`).join('');
+      $('cpick').addEventListener('change', () => { const f = $('cpick').value; showCounty(f, cnames.find((c) => c[0] === f)?.[1] || ''); });
+    }
     $('key').innerHTML = `<span><i style="background:${divColor(CAP, CAP)};border-radius:2px"></i>Higher unemployment than normal</span><span><i style="background:${divColor(-CAP, CAP)};border-radius:2px"></i>Lower</span>`;
-    $('county-note').textContent = countyMap ? 'Hover a county for its rate. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
+    $('county-note').textContent = countyMap ? 'Hover or tap a county for its numbers. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
 
     // ---- side panel ----
     const p = lastOf(S.post);
