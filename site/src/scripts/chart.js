@@ -37,7 +37,7 @@ export function lineChart(box, opts) {
     const lineNames = opts.direct && opts.direct !== 'refs';
     const endLabels = opts.direct ? [...(lineNames ? opts.series.map((q) => q.name) : []), ...(opts.refs || []).filter((r) => r.value != null && r.label).map((r) => r.label)] : [];
     const L = narrow ? 40 : 48, R = endLabels.length ? Math.min(narrow ? 96 : 140, 10 + Math.max(...endLabels.map((t) => t.length)) * charW) : 12;
-    const T = (opts.unit ? 18 : 0) + ((opts.eras || []).length ? 30 : 10), B = 26;
+    const T = (opts.unit ? 18 : 0) + ((opts.eras || []).length ? 43 : 10), B = 26;
     const i0 = Math.max(0, opts.months.indexOf(opts.from)), i1 = opts.months.indexOf(opts.to) < 0 ? opts.months.length - 1 : opts.months.indexOf(opts.to);
     const n = Math.max(1, i1 - i0);
     let lo = Infinity, hi = -Infinity;
@@ -63,12 +63,12 @@ export function lineChart(box, opts) {
     for (const q of segs.filter((z) => z.kind !== 'recession')) g += `<rect x="${q.x0 + 0.5}" y="${T}" width="${Math.max(1, q.x1 - q.x0 - 1)}" height="${H - T - B}" fill="${css('--ink')}" opacity="${q.alt ? 0.085 : 0.04}"/>`;
     for (const q of segs.filter((z) => z.kind === 'recession')) g += `<rect x="${q.x0}" y="${T}" width="${Math.max(1.5, q.x1 - q.x0)}" height="${H - T - B}" fill="${css('--ink')}" opacity="0.2"/>`;
     const fsE = narrow ? 10.5 : 11;
-    const labs = placeEraLabels(segs, (t) => t.length * fsE * 0.6, [L, W - R]);
+    const labs = placeEraLabels(segs, (t) => t.length * fsE * 0.6, [L, W - R], 3);
     for (const lb of labs) {
       const y = T - 4 - lb.row * 13, cx = Math.max(lb.seg.x0, Math.min(lb.seg.x1, lb.x));
       g += `<text x="${lb.x}" y="${y}" text-anchor="middle" font-size="${fsE}" fill="${css('--ink')}" ${lb.seg.kind === 'recession' ? 'font-weight="700"' : ''}>${esc(lb.text)}</text>`;
       // a connector from an upper-row name down to its band, unless a lower-row name sits in the way
-      if (lb.row && !labs.some((o) => !o.row && Math.abs(o.x - cx) < o.w / 2 + 3)) g += `<line x1="${cx}" x2="${cx}" y1="${y + 3}" y2="${T}" stroke="${css('--mute')}" stroke-width="0.8"/>`;
+      if (lb.row && !labs.some((o) => o.row < lb.row && Math.abs(o.x - cx) < o.w / 2 + 3)) g += `<line x1="${cx}" x2="${cx}" y1="${y + 3}" y2="${T}" stroke="${css('--mute')}" stroke-width="0.8"/>`;
     }
     for (const v of niceTicks(lo, hi, narrow ? 4 : 6)) {
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`;
@@ -112,7 +112,8 @@ export function lineChart(box, opts) {
       const i = at(ev);
       cursor.setAttribute('x1', X(i)); cursor.setAttribute('x2', X(i)); cursor.setAttribute('opacity', '0.35');
       const parts = opts.series.map((s) => s.values[i] == null ? null : `${esc(s.name)}: ${esc(fmt(s.values[i]))}`).filter(Boolean);
-      tip.innerHTML = `<b>${monthName(opts.months[i])}</b><br>${parts.join('<br>') || 'no data'}`;
+      const inEra = segs.filter((q) => { const m = opts.months[i]; return m >= q.start && (!q.end || m <= q.end); }).map((q) => esc(q.label));
+      tip.innerHTML = `<b>${monthName(opts.months[i])}</b>${inEra.length ? `<br><span style="opacity:.8">${inEra.join(', ')}</span>` : ''}<br>${parts.join('<br>') || 'no data'}`;
       tip.style.display = 'block';
       tip.style.left = `${Math.min(W - 70, Math.max(70, X(i)))}px`;
       tip.style.top = `${T + 8}px`;

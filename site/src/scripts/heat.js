@@ -136,7 +136,7 @@ export function heatmap(box, opts) {
     if (!geo?.segs) return null;
     const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
     if (y > geo.top - 2) return null;
-    const hits = geo.segs.filter((q) => x >= q.x0 - 2 && x <= q.x1 + 2);
+    const strict = geo.segs.filter((q) => x >= q.x0 && x < q.x1), hits = strict.length ? strict : geo.segs.filter((q) => x >= q.x0 - 3 && x <= q.x1 + 3).slice(0, 1);
     return hits.length ? { hits, x, y } : null;
   }
   function show(ev) {
@@ -144,7 +144,7 @@ export function heatmap(box, opts) {
     if (e) {
       hover = null;
       hoverEra = [...e.hits].sort((a, b) => (a.x1 - a.x0) - (b.x1 - b.x0))[0];
-      tip.innerHTML = e.hits.map((q) => `<b>${q.label}</b><br>${ym(q.start)} to ${q.end ? ym(q.end) : 'now'}`).join('<br>');
+      tip.innerHTML = [hoverEra].map((q) => `<b>${q.label}</b><br>${ym(q.start)} to ${q.end ? ym(q.end) : 'now'}`).join('<br>');
       tip.style.display = 'block';
       tip.style.left = `${Math.min(e.x + 14, box.clientWidth - tip.offsetWidth - 4)}px`;
       tip.style.top = `${e.y + 14}px`;

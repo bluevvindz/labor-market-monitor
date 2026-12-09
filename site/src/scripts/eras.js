@@ -5,8 +5,8 @@
 //   segs: [{ x0, x1, label, kind }]   measure: (text) => width in px   bounds: [left, right]
 // Returns [{ seg, text, x (centre), row: 0 lower | 1 upper }].
 export const shortEra = (e) => {
-  if (e.kind === 'recession') { const m = e.label.match(/^(\d{4})(?:-(\d{2}))? recession$/); return m ? [e.label, `${m[2] ? +m[1] + 1 : m[1]} recession`, m[2] ? String(+m[1] + 1) : m[1]] : [e.label]; }
-  const S = { 'Pre-pandemic': ['Pre-pandemic', 'Pre-covid'], Pandemic: ['Pandemic', 'Covid'], 'Hot market': ['Hot market', 'Hot'], 'Rate hikes': ['Rate hikes', 'Hikes'], 'Since Aug 2023': ['Since Aug 2023', 'Since 2023'] };
+  if (e.kind === 'recession') { const m = e.label.match(/^(\d{4})(?:-(\d{2}))? recession$/); return m ? [e.label, `${m[1]}${m[2] ? `-${m[2]}` : ''} rec.`] : [e.label]; }
+  const S = { 'Pre-pandemic': ['Pre-pandemic', 'Pre-covid'], Pandemic: ['Pandemic', 'Covid'], 'Hot market': ['Hot market', 'Hot'], 'Rate hikes': ['Rate hikes', 'Hikes'] };
   return S[e.label] || [e.label];
 };
 

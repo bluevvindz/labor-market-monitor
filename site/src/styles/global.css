@@ -140,11 +140,7 @@ footer p { max-width: none; }
 .tiles svg { display: block; width: 100%; height: 100%; }
 .tiles .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); font-size: 13px; line-height: 1.4; padding: 7px 9px; border-radius: 5px; max-width: 300px; display: none; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 
-/* homepage arrow chart and replay */
-.arrows { position: relative; }
-.arrows svg { display: block; overflow: visible; }
-.arrows [role="listitem"]:focus-visible rect:first-child { stroke-width: 2; }
-.arrows .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); font-size: 13px; line-height: 1.4; padding: 7px 9px; border-radius: 5px; max-width: 280px; display: none; z-index: 2; }
+/* homepage replay */
 .hero-ctl { margin: 12px 0 12px; }
 .btn.play { font-size: 17px; font-weight: 700; min-height: 48px; padding: 0 22px; background: var(--brick); border-color: var(--brick); color: #fff; }
 .note { min-height: 1.5em; margin: 6px 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }

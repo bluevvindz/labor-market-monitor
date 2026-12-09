@@ -169,6 +169,15 @@ export function bubbleChart(box, opts) {
     const rank = (p) => (p.id === sel ? 0 : p.id === hover ? 1 : 2);
     want.sort((a, b) => rank(a) - rank(b) || (b.v || 0) - (a.v || 0));
     const fs = dims.narrow ? 11 : 12.5, cw = fs * 0.55, placed = [];
+    // the trail's dated start point is placed first, so bubble names keep clear of it
+    const trS = trail.filter((q) => q[0] != null && q[1] != null)[0];
+    let trailLab = null;
+    if (trS && trail.length > 1 && trailStart) {
+      const x0 = Math.max(dims.L, Math.min(dims.W - dims.R, sx(trS[0]))), y0 = Math.max(dims.T, Math.min(dims.H - dims.B, sy(trS[1])));
+      const w = trailStart.length * 6.6, right = x0 < (dims.L + dims.W) / 2;
+      trailLab = { x: x0 + (right ? 7 : -7), y: y0 - 7, a: right ? 'start' : 'end' };
+      placed.push(right ? [x0 + 6, y0 - 19, x0 + 8 + w, y0 - 4] : [x0 - 8 - w, y0 - 19, x0 - 6, y0 - 4]);
+    }
     const hit = (r) => placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
     const inside = (r) => r[0] >= dims.L && r[2] <= dims.W - 2 && r[1] >= dims.T - 2 && r[3] <= dims.H - dims.B;
     for (const p of want) {
@@ -194,8 +203,8 @@ export function bubbleChart(box, opts) {
       for (const q of tr.slice(1, -1)) gTrail.append(el('circle', { cx: sx(q[0]), cy: sy(q[1]), r: 1.8, fill: ink, 'fill-opacity': 0.4 }));
       const [x0, y0] = [sx(tr[0][0]), sy(tr[0][1])];
       gTrail.append(el('circle', { cx: x0, cy: y0, r: 4, fill: css('--panel'), stroke: ink, 'stroke-width': 1.5 }));
-      if (trailStart) {
-        const right = x0 < (dims.L + dims.W) / 2, t = el('text', { x: x0 + (right ? 7 : -7), y: y0 - 7, 'text-anchor': right ? 'start' : 'end', 'font-size': 11.5, 'font-weight': 600, fill: ink, 'paint-order': 'stroke', stroke: css('--page'), 'stroke-width': 3, 'pointer-events': 'none' });
+      if (trailLab) {
+        const t = el('text', { x: trailLab.x, y: trailLab.y, 'text-anchor': trailLab.a, 'font-size': 11.5, 'font-weight': 600, fill: ink, 'paint-order': 'stroke', stroke: css('--page'), 'stroke-width': 3, 'pointer-events': 'none' });
         t.textContent = trailStart; gTrail.append(t);
       }
     }
