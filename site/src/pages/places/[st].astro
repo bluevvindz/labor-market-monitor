@@ -1,0 +1,159 @@
+---
+// One page per state. The map, unemployment, layoffs, hiring and postings come from the state series every
+// build has; jobs by industry, metros and counties fill in from /data/states/{fips}.json when that data is
+// published, and their sections stay hidden until then.
+import Base from '../../layouts/Base.astro';
+import { geo } from '../../lib/geo.js';
+import { u } from '../../lib/url.js';
+export function getStaticPaths() {
+  return geo().states.map((s) => ({ params: { st: s.abbr.toLowerCase() }, props: { abbr: s.abbr, fips: s.fips, name: s.name } }));
+}
+const { abbr, fips, name } = Astro.props;
+---
+<Base title={name} description={`${name}'s job market: unemployment against its own normal, layoffs, hiring, job postings, and its metro areas and counties.`}>
+  <p class="crumb"><a href={u('/')}>← US map</a> · <a href={u('/places')}>All states</a></p>
+  <h1>{name}</h1>
+  <p class="lede short-m" id="say"></p>
+  <div class="mapwrap">
+    <div class="panel map-panel"><div id="usmap"></div><div class="legend-row" id="key"></div><p class="hint" id="county-note" style="margin:6px 0 0"></p></div>
+    <aside class="panel side" id="side"></aside>
+  </div>
+
+  <section class="band">
+    <h2>Unemployment since 2000</h2>
+    <p class="how">{name} against the whole US. Shaded bands are eras; the dark ones are recessions.</p>
+    <div class="panel"><div class="fig" id="f-ur"></div></div>
+  </section>
+
+  <section class="band" id="s-jobs" hidden>
+    <h2>Which industries are adding jobs</h2>
+    <p class="how" id="jobs-how"></p>
+    <div class="panel"><div class="bars" id="jobs" role="list"></div></div>
+    <p class="source">BLS state payroll survey (Current Employment Statistics), seasonally adjusted where BLS adjusts it. Some states publish only combined groups, such as mining and construction together.</p>
+  </section>
+
+  <section class="band grid2">
+    <div class="panel"><h3>Layoffs, % of workers each month</h3><div class="fig short" id="f-lay"></div></div>
+    <div class="panel"><h3>Hiring, % of workers each month</h3><div class="fig short" id="f-hire"></div></div>
+  </section>
+  <p class="source">3-month averages. Dashed line: {name}'s 2017 to 2019 average. BLS state JOLTS, which BLS now publishes once a year, so these end in December 2025.</p>
+
+  <section class="band" id="s-metro" hidden>
+    <h2>Metro areas</h2>
+    <p class="how">Unemployment in each metro area, against the same month a year earlier. These rates are not seasonally adjusted, so only same-month comparisons are fair.</p>
+    <div class="panel scroll"><table id="metros"></table></div>
+  </section>
+
+  <section class="band" id="s-county" hidden>
+    <h2>Counties</h2>
+    <p class="how" id="county-how"></p>
+    <div class="grid2">
+      <div class="panel"><h3>Furthest above their normal</h3><table id="c-hi"></table></div>
+      <div class="panel"><h3>Furthest below their normal</h3><table id="c-lo"></table></div>
+    </div>
+    <p class="source">BLS Local Area Unemployment Statistics, not seasonally adjusted; the newest month is preliminary. Normal: the same calendar month's 2017 to 2019 average.</p>
+  </section>
+
+  <p class="source">Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Job postings: Indeed Hiring Lab (CC BY 4.0), 1 February 2020 = 100. <a href={u('/data')}>Data and downloads</a>.</p>
+
+  <script define:vars={{ ABBR: abbr, FIPS: fips }}>
+    window.__ST = { abbr: ABBR, fips: FIPS };
+  </script>
+  <script>
+    import { usMap, divColor, countUp } from '../../scripts/usmap.js';
+    import { lineChart, monthName, esc } from '../../scripts/chart.js';
+    const { abbr: A, fips: F } = window.__ST;
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const $ = (id) => document.getElementById(id);
+    const [G, D, P] = await Promise.all([
+      fetch(`${base}/geo/states.json`).then((r) => r.json()),
+      fetch(`${base}/data/states.json`).then((r) => r.json()),
+      fetch(`${base}/data/states/${F}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    const M = D.months, iOf = (m) => M.indexOf(m);
+    const by = new Map(D.states.map((s) => [s.abbr, s]));
+    const S = by.get(A);
+    const mean = (arr, a, b) => { let s = 0, k = 0; for (let i = iOf(a); i <= iOf(b); i++) if (arr[i] != null) { s += arr[i]; k++; } return k ? s / k : null; };
+    for (const s of D.states) s.n = { ur: mean(s.ur, '2017-01', '2019-12'), lay: mean(s.lay, '2017-01', '2019-12'), hire: mean(s.hire, '2017-01', '2019-12') };
+    const lastOf = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
+    const t = lastOf(S.ur);
+    const sg = (v, d = 1) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; };
+    const CAP = 2;
+    const gap = (s) => (s.ur[t] == null || s.n.ur == null ? null : s.ur[t] - s.n.ur);
+    const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
+
+    // ---- the lead sentence, from the data ----
+    const v = gap(S);
+    const rank = D.states.map((s) => [s.abbr, gap(s)]).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1]);
+    const pos = rank.findIndex(([a]) => a === A) + 1;
+    const ya = t >= 12 ? S.ur[t - 12] : null;
+    $('say').textContent = S.ur[t] == null ? `No unemployment figure for ${S.name} yet.`
+      : `In ${monthName(M[t])}, ${S.ur[t].toFixed(1)}% of ${S.name}'s workforce was unemployed, ${Math.abs(v) <= 0.1 ? 'about the same as' : `${Math.abs(v).toFixed(1)} points ${v > 0 ? 'above' : 'below'}`} its own 2017 to 2019 normal of ${S.n.ur.toFixed(1)}%.${ya != null ? ` A year earlier it was ${ya.toFixed(1)}%.` : ''}`;
+
+    // ---- map: opens zoomed in on this state; another state goes to its page, "all states" goes home ----
+    let countyMap = null;
+    if (P?.counties?.length) countyMap = new Map(P.counties.map((c) => [String(c.fips), c]));
+    const map = usMap($('usmap'), G, {
+      base, label: `Map of ${S.name}'s counties`, noBack: true,
+      color: (x) => divColor(x, CAP),
+      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP * 1.5)),
+      countyValues: async () => countyMap,
+      countyTip: (f, nm, cv) => { const c = cv?.get(f); return `<b>${esc(nm)}</b>${c && c.ur_latest != null ? `<br>${c.ur_latest.toFixed(1)}% unemployed in ${monthName(c.month)}${c.ur_normal != null ? `<br>Normal for that month: ${c.ur_normal.toFixed(1)}%` : ''}${c.ur_year_ago != null ? `<br>A year earlier: ${c.ur_year_ago.toFixed(1)}%` : ''}` : ''}`; },
+      tip: (a) => { const s = by.get(a); const g = gap(s); return `<b>${esc(s.name)}</b><br>${s.ur[t] == null ? 'no figure' : `${s.ur[t].toFixed(1)}% unemployed, ${sg(g)} pts vs normal`}`; },
+      onSelect: (a) => { if (a === A) return; location.href = a ? `${base}/places/${a.toLowerCase()}/` : `${base}/`; },
+    });
+    map.update(new Map(D.states.map((s) => [s.abbr, gap(s)])));
+    map.select(A, true);
+    $('key').innerHTML = `<span><i style="background:${divColor(CAP, CAP)};border-radius:2px"></i>Higher unemployment than normal</span><span><i style="background:${divColor(-CAP, CAP)};border-radius:2px"></i>Lower</span>`;
+    $('county-note').textContent = countyMap ? 'Hover a county for its rate. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
+
+    // ---- side panel ----
+    const p = lastOf(S.post);
+    $('side').innerHTML = `<div class="k">Unemployment, ${monthName(M[t])}</div><div class="v"><span id="sv"></span></div>
+      <ul class="facts">
+        <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 normal (${S.n.ur?.toFixed(1)}%)</li>
+        ${pos ? `<li>Ranks <b>${pos} of ${rank.length}</b>, where 1 is furthest above its own normal</li>` : ''}
+        ${p >= 0 ? `<li><b>${Math.round(S.post[p])}</b> job postings index, ${monthName(M[p])} (1 Feb 2020 = 100)</li>` : ''}
+      </ul>`;
+    countUp($('sv'), S.ur[t], (x) => `${x.toFixed(1)}%`, 800);
+
+    // ---- charts ----
+    lineChart($('f-ur'), { months: M, from: M[0], to: M[lastOf(D.us)], eras: bands, unit: '% unemployed', direct: true, fmt: (x) => `${x.toFixed(1)}%`, label: `Unemployment rate, ${S.name} and US`,
+      series: [{ name: S.name, color: css('--brick'), values: S.ur }, { name: 'United States', color: css('--ink'), values: D.us }] });
+    const avg3 = (arr, i) => (i < 2 || arr[i] == null || arr[i - 1] == null || arr[i - 2] == null ? null : (arr[i] + arr[i - 1] + arr[i - 2]) / 3);
+    for (const [k, id] of [['lay', 'f-lay'], ['hire', 'f-hire']]) {
+      const e = lastOf(S[k]);
+      if (e < 0) { $(id).textContent = 'No data published.'; continue; }
+      lineChart($(id), { months: M, from: '2001-01', to: M[e], eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of workers', direct: 'refs', label: `${k === 'lay' ? 'Layoffs' : 'Hiring'}, ${S.name}`,
+        series: [{ name: S.name, color: css('--brick'), values: S[k].map((_, i) => avg3(S[k], i)) }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: S.n[k] }] });
+    }
+
+    // ---- jobs by industry, metros and counties: only once the state data is published ----
+    if (P?.jobs?.industries?.length) {
+      const pm = P.months, e = (arr) => lastOf(arr);
+      const rows = P.jobs.industries.map((x) => { const i = e(x.emp); return { name: x.short || x.name, now: x.emp[i], yr: i >= 12 ? x.emp[i - 12] : null, i }; }).filter((r) => r.now != null && r.yr != null);
+      rows.forEach((r) => { r.ch = r.now - r.yr; });
+      rows.sort((a, b) => b.ch - a.ch);
+      const mx = Math.max(...rows.map((r) => Math.abs(r.ch)), 1), mi = rows[0]?.i;
+      $('jobs-how').textContent = `Change in jobs over the year to ${monthName(pm[mi])}. Blue: adding jobs. Red: losing them.`;
+      $('jobs').innerHTML = rows.map((r) => `<div class="bar" role="listitem" style="cursor:default"><span>${esc(r.name)}</span><span class="track"><b style="left:${r.ch < 0 ? 50 - (50 * -r.ch) / mx : 50}%;width:${(50 * Math.abs(r.ch)) / mx}%;background:${css(r.ch < 0 ? '--brick' : '--slate')}"></b></span><span class="v">${r.ch > 0 ? '+' : r.ch < 0 ? '−' : ''}${Math.abs(Math.round(r.ch)).toLocaleString('en-US')}${r.ch === 0 ? '' : ',000'}</span></div>`).join('');
+      $('s-jobs').hidden = false;
+    }
+    if (P?.metros?.length) {
+      const pm = P.months;
+      const mrows = P.metros.map((m) => { const i = lastOf(m.ur); return { name: m.name, ur: m.ur[i], ya: i >= 12 ? m.ur[i - 12] : null, month: pm[i] }; }).filter((r) => r.ur != null).sort((a, b) => b.ur - a.ur);
+      $('metros').innerHTML = `<thead><tr><th>Metro area</th><th class="n">Unemployed</th><th class="n">A year earlier</th><th class="n">Change</th></tr></thead><tbody>${mrows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.ur.toFixed(1)}%</td><td class="n">${r.ya == null ? 'n/a' : `${r.ya.toFixed(1)}%`}</td><td class="n">${r.ya == null ? '' : `${sg(r.ur - r.ya)} pts`}</td></tr>`).join('')}</tbody>`;
+      $('s-metro').hidden = false;
+    }
+    if (countyMap && countyMap.size > 1) {
+      const cs = [...countyMap.values()].filter((c) => c.ur_latest != null && c.ur_normal != null).map((c) => ({ ...c, g: c.ur_latest - c.ur_normal })).sort((a, b) => b.g - a.g);
+      const row = (c) => `<tr><td>${esc(c.name)}</td><td class="n">${c.ur_latest.toFixed(1)}%</td><td class="n">${sg(c.g)} pts</td></tr>`;
+      const k = Math.min(8, Math.floor(cs.length / 2));
+      $('county-how').textContent = `${cs.length} counties, ${monthName(cs[0]?.month || P.months.at(-1))}. Each county's rate against its own normal for the same month of the year.`;
+      $('c-hi').innerHTML = `<tbody>${cs.slice(0, k).map(row).join('')}</tbody>`;
+      $('c-lo').innerHTML = `<tbody>${cs.slice(-k).reverse().map(row).join('')}</tbody>`;
+      $('s-county').hidden = k < 1;
+    }
+  </script>
+</Base>

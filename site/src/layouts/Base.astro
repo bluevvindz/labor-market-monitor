@@ -39,7 +39,7 @@ const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who 
           <span>Labor Market Monitor</span>
         </a>
         <nav class="nav" aria-label="Main">
-          {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+          {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined}>{label}</a>)}
         </nav>
         <button class="theme" id="theme" type="button">Dark mode</button>
       </div>

@@ -32,7 +32,7 @@ export const CLAIMS = [
   {
     // state JOLTS went annual in 2026 (BLS notice), so the monthly state series stops at Dec 2025.
     // If a non-December month shows up, monthly releases are back and this sentence must change.
-    id: 'places.state-jolts-annual', page: 'places.astro',
+    id: 'places.state-jolts-annual', page: 'places/index.astro',
     quote: 'BLS now publishes state JOLTS once a year',
     check: (ctx) => {
       const last = ctx.states.filter((r) => r.layoffs_rate != null).map((r) => String(r.month).slice(0, 7)).sort().at(-1);

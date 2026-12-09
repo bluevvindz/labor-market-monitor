@@ -144,7 +144,9 @@ export function readState(defaults) {
   return Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, q.get(k) ?? v]));
 }
 export function writeState(state, defaults) {
-  const q = new URLSearchParams();
+  // keep keys that belong to other widgets on the same page
+  const q = new URLSearchParams(location.search);
+  for (const k of Object.keys(defaults)) q.delete(k);
   for (const [k, v] of Object.entries(state)) if (v != null && v !== '' && v !== defaults[k]) q.set(k, v);
   const s = q.toString();
   history.replaceState(null, '', s ? `?${s}` : location.pathname);

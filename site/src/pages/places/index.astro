@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { rows, monthLabel, ym } from '../lib/data.js';
+import Base from '../../layouts/Base.astro';
+import { rows, monthLabel, ym } from '../../lib/data.js';
 const st = rows('state_monthly');
 const layLast = st.filter((r) => r.layoffs_rate != null).map((r) => ym(r.month)).sort().at(-1);
 const urLast = st.filter((r) => r.unemployment_rate != null).map((r) => ym(r.month)).sort().at(-1);
@@ -22,7 +22,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       <input type="range" id="t" min="0" max="1" value="1" aria-label="Month" />
     </div>
     <div class="panel">
-      <div class="tiles" id="map" role="group" aria-label="Map of states"></div>
+      <div id="map" style="max-width:920px;margin:0 auto"></div>
       <div class="legend-row" id="key" style="margin-top:8px"></div>
       <label class="field" style="margin-top:10px">Or pick a state <select id="pick" style="max-width:280px"><option value="">Choose</option></select></label>
     </div>
@@ -32,6 +32,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
 
   <section class="band" id="detail" hidden>
     <h2 id="d-title"></h2>
+    <p><a id="d-link" class="side-cta" href="#"></a></p>
     <div class="detail">
       <div class="panel"><h3>Unemployment rate</h3><div class="fig short" id="d-ur"></div></div>
       <div class="panel"><h3 id="d-rh">Layoffs, % of jobs a month</h3><div class="fig short" id="d-rate"></div><p class="hint" id="d-note" style="margin:6px 0 0"></p></div>
@@ -40,7 +41,8 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
   <p class="source">BLS Local Area Unemployment Statistics and state JOLTS, seasonally adjusted; job postings from Indeed Hiring Lab (CC BY 4.0). Unemployment latest: {urLatest}. State layoffs and hiring end in {layLast ? monthLabel(layLast + '-01') : 'n/a'}: BLS now publishes state JOLTS once a year.</p>
 
   <script>
-    import { lineChart, readState, writeState, esc, monthName } from '../scripts/chart.js';
+    import { lineChart, readState, writeState, esc, monthName } from '../../scripts/chart.js';
+    import { usMap, divColor } from '../../scripts/usmap.js';
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const D = await (await fetch(`${base}/data/states.json`)).json();
@@ -73,48 +75,24 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     const sg = (v, d) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : ''}${(r === 0 ? 0 : r).toFixed(d)}`; };
     const hex = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
-    const box = $('map'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tip = document.createElement('div');
-    tip.className = 'tip'; box.append(svg, tip);
-    function color(v) {
-      const me = MEAS[S.m], isGood = me.good === 'up' ? v >= 0 : v <= 0, f = Math.min(1, Math.abs(v) / me.cap) ** 0.75, c = hex(css(isGood ? '--slate' : '--brick'));
-      return `rgba(${c[0]},${c[1]},${c[2]},${(0.08 + 0.92 * f).toFixed(3)})`;
-    }
-    function drawMap() {
-      const W = box.clientWidth; if (!W) return;
-      const sz = Math.min(60, (W - 4) / 12), gap = Math.max(2, sz * 0.06), H = sz * 8 + 4;
-      box.style.height = `${H}px`;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const x0 = (W - sz * 12) / 2, ink = css('--ink'), me = MEAS[S.m];
-      let s = '';
-      for (const [a, r, c] of GRID) {
-        const st = byAbbr.get(a); if (!st) continue;
-        const v = me.v(st, t), x = x0 + c * sz, y = r * sz, sel = S.s === a;
-        const fill = v == null ? 'rgba(127,127,127,.12)' : color(v);
-        const dark = v != null && Math.min(1, Math.abs(v) / me.cap) > 0.55;
-        s += `<g data-a="${a}" role="button" tabindex="-1" aria-label="${esc(st.name)}" style="cursor:pointer"><rect x="${x + gap / 2}" y="${y + gap / 2}" width="${sz - gap}" height="${sz - gap}" rx="${sz * 0.08}" fill="${fill}" stroke="${sel ? ink : 'none'}" stroke-width="${sel ? 2.5 : 0}"/>`;
-        s += `<text x="${x + sz / 2}" y="${y + sz * (sz > 40 ? 0.45 : 0.6)}" text-anchor="middle" font-size="${Math.max(9, sz * 0.26)}" font-weight="700" fill="${dark ? '#fff' : ink}">${a}</text>`;
-        if (sz > 40 && v != null) s += `<text x="${x + sz / 2}" y="${y + sz * 0.75}" text-anchor="middle" font-size="${sz * 0.2}" fill="${dark ? '#fff' : ink}" opacity=".85">${S.m === 'post' ? sg(v, 0) : sg(v, 1)}</text>`;
-        s += '</g>';
-      }
-      svg.innerHTML = s;
-    }
-    svg.addEventListener('mousemove', (ev) => {
-      const g = ev.target.closest('g[data-a]'); if (!g) { tip.style.display = 'none'; return; }
-      const st = byAbbr.get(g.dataset.a), v = MEAS[S.m].v(st, t);
-      tip.innerHTML = `<b>${esc(st.name)}</b>, ${monthName(M[t])}<br>${v == null ? 'no data' : MEAS[S.m].fmt(v)}${S.m === 'ur' && st.ur[t] != null ? `<br>Rate ${st.ur[t].toFixed(1)}%` : ''}`;
-      tip.style.display = 'block';
-      const b = box.getBoundingClientRect();
-      tip.style.left = `${Math.min(ev.clientX - b.left + 14, box.clientWidth - tip.offsetWidth - 4)}px`;
-      tip.style.top = `${ev.clientY - b.top + 14}px`;
+    const G = await (await fetch(`${base}/geo/states.json`)).json();
+    // worse than normal is positive for every measure, so orange always means worse
+    const worse = (v) => (v == null ? null : MEAS[S.m].good === 'up' ? -v : v);
+    function color(v) { return divColor(worse(v), MEAS[S.m].cap); }
+    const map = usMap($('map'), G, {
+      base, label: 'Map of US states',
+      color: (w) => divColor(w, MEAS[S.m].cap),
+      tip: (a) => { const st = byAbbr.get(a); if (!st) return null; const v = MEAS[S.m].v(st, t); return `<b>${esc(st.name)}</b>, ${monthName(M[t])}<br>${v == null ? 'no data' : MEAS[S.m].fmt(v)}${S.m === 'ur' && st.ur[t] != null ? `<br>Rate ${st.ur[t].toFixed(1)}%` : ''}`; },
+      onSelect: (a) => { S.s = a || ''; stop(); render(); if (S.s) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); },
     });
-    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-    svg.addEventListener('click', (ev) => { const g = ev.target.closest('g[data-a]'); if (!g) return; S.s = S.s === g.dataset.a ? '' : g.dataset.a; stop(); render(); if (S.s) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); });
+    function drawMap() { map.update(new Map(D.states.map((st) => [st.abbr, worse(MEAS[S.m].v(st, t))]))); }
 
     let charts = [];
     function drawDetail() {
       charts.forEach((c) => c.destroy()); charts = [];
       const st = byAbbr.get(S.s);
       $('detail').hidden = !st; if (!st) return;
+      $('d-link').href = `${base}/places/${st.abbr.toLowerCase()}/`; $('d-link').textContent = `Open ${st.name}'s page: metros, counties and industries →`;
       const tv = MEAS[S.m].v(st, t);
       $('d-title').textContent = tv == null ? st.name : `${st.name}: ${MEAS[S.m].fmt(tv)}, ${monthName(M[t])}`;
       const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
@@ -127,7 +105,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     }
 
     $('pick').innerHTML += [...D.states].sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<option value="${s.abbr}">${esc(s.name)}</option>`).join('');
-    $('pick').addEventListener('change', () => { S.s = $('pick').value; stop(); render(); });
+    $('pick').addEventListener('change', () => { map.select($('pick').value || null); });
     const range = $('t');
     function render(skipState) {
       const [a, b] = SPAN[S.m];
@@ -167,8 +145,8 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     range.addEventListener('input', () => { stop(); t = +range.value; render(true); });
     range.addEventListener('change', () => render());
     $('meas').addEventListener('click', (ev) => { const btn = ev.target.closest('.chip'); if (!btn) return; stop(); S.m = btn.dataset.m; if (t > SPAN[S.m][1] || t < SPAN[S.m][0]) t = SPAN[S.m][1]; render(); });
-    new ResizeObserver(drawMap).observe(box);
     window.addEventListener('themechange', () => render());
     render();
+    if (S.s) map.select(S.s, true);
   </script>
 </Base>
