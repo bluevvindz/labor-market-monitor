@@ -93,7 +93,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
 
     $('industry-list').innerHTML = D.industries.map((x) => `<option value="${esc(x.name)}"></option>`).join('');
     $('cmp').innerHTML += D.industries.map((x) => `<option value="${x.code}">${esc(x.name)}</option>`).join('');
-    const eras = [{ id: 'all', label: 'Since 2000', start: M[0], end: null }, { id: 'last3', label: 'Last 3 years', start: M[Math.max(0, last - 36)], end: null }, ...D.eras];
+    // eras that end before the data starts (the 1990-91 recession) get no chip
+    const eras = [{ id: 'all', label: 'Since 2000', start: M[0], end: null }, { id: 'last3', label: 'Last 3 years', start: M[Math.max(0, last - 36)], end: null }, ...D.eras.filter((e) => !e.end || e.end >= M[0])];
     $('eras').innerHTML = eras.map((e) => `<button class="chip" type="button" data-era="${e.id}" aria-pressed="false">${esc(e.label)}</button>`).join('');
     const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
 
