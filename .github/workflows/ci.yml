@@ -29,7 +29,7 @@ jobs:
       - run: pip install -r requirements.txt && python -m lmm run --offline --force
       - name: Claim guards, build and copy lint
         working-directory: site
-        run: npm ci && node scripts/check-claims.mjs && npm run build && node scripts/copy-lint.mjs --ci
+        run: npm ci && node scripts/check-claims.mjs && npm run build && node scripts/check-fetch-targets.mjs && node scripts/copy-lint.mjs --ci
 
   test-duckdb:
     runs-on: ubuntu-latest
