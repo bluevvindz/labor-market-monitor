@@ -133,8 +133,8 @@ def claims() -> None:
     """Synthetic DOL claims in the real layouts: the national r539cy XML (weekly since 1990, plus
     future weeks that carry only seasonal factors) and the ETA 539 state CSV (53 states and
     territories since mid-2016, two weeks newer than the national file, adding up to it). Gzipped."""
-    import gzip
     import datetime as dt
+    import gzip
     states = ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DC", "DE", "FL", "GA", "HI", "IA", "ID", "IL", "IN", "KS", "KY",
               "LA", "MA", "MD", "ME", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH",
               "OK", "OR", "PA", "PR", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VI", "VT", "WA", "WI", "WV", "WY"]
@@ -145,7 +145,7 @@ def claims() -> None:
     while d <= dt.date(2027, 3, 27):
         weeks.append(d)
         d += dt.timedelta(days=7)
-    fmt = lambda v: f"{v:,.0f}"
+    fmt = lambda v: f"{v:,.0f}"  # noqa: E731
     xml, state_rows = ['<r539cyNational rundate="12/9/2026">'], []
     for i, w in enumerate(weeks):
         sf_ic = 100 + 25 * math.cos(2 * math.pi * (w.timetuple().tm_yday - 10) / 365)
@@ -163,7 +163,7 @@ def claims() -> None:
         cparts["CA"] += nsa_cc - sum(cparts.values())
         has_nat = w <= last_nat
         blank = "&#160;"
-        xml.append("<week><weekEnded>%s</weekEnded><InitialClaims><NSA>%s</NSA><SF>%.1f</SF><SA>%s</SA><SA4WK>%s</SA4WK></InitialClaims>"
+        xml.append("<week><weekEnded>%s</weekEnded><InitialClaims><NSA>%s</NSA><SF>%.1f</SF><SA>%s</SA><SA4WK>%s</SA4WK></InitialClaims>"  # noqa: UP031
                    "<ContinuedClaims><NSA>%s</NSA><SF>%.1f</SF><SA>%s</SA><SA4WK>%s</SA4WK></ContinuedClaims>"
                    "<IUR><NSA>%s</NSA><SA>%s</SA></IUR><CoveredEmployment>%s</CoveredEmployment></week>" % (
                        w.strftime("%m/%d/%Y"), fmt(nsa_ic) if has_nat else blank, sf_ic, fmt(round(nsa_ic / sf_ic * 100, -3)) if has_nat else blank, blank,

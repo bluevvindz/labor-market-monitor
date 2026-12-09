@@ -23,8 +23,8 @@ from __future__ import annotations
 import csv
 import json
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 import pandas as pd
 
@@ -97,7 +97,7 @@ def _series(spec: Spec, df: pd.DataFrame, units: dict[str, str]):
     groups = df.groupby(spec.key, sort=False) if spec.key else [((), df)]
     for k, g in groups:
         k = k if isinstance(k, tuple) else (k,)
-        key = dict(zip(spec.key, [str(v) for v in k]))
+        key = dict(zip(spec.key, [str(v) for v in k], strict=True))
         g = g.sort_values("period")[["period", spec.value]].rename(columns={spec.value: "value"})
         mode, floor = spec.transform, spec.floor
         if mode == "bls":

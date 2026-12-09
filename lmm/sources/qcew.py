@@ -64,7 +64,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
     if have.empty:
         todo = list(quarters((START_YEAR, 1), end))
     else:
-        last = max(zip(have["year"].astype(int), have["qtr"].astype(int)))
+        last = max(zip(have["year"].astype(int), have["qtr"].astype(int), strict=True))
         all_q = list(quarters((START_YEAR, 1), end))
         i = all_q.index(last) if last in all_q else len(all_q) - 1
         todo = all_q[max(0, i - REVISE + 1):]
@@ -85,7 +85,8 @@ def run(cfg: dict, http: Http) -> SourceResult:
     if not {"area_fips", "area_title"} <= set(t.columns) or len(t) < 3000:
         raise SourceError(f"QCEW area titles: unexpected file ({len(t)} rows, {list(t.columns)[:3]})")
     write_parquet(t[["area_fips", "area_title"]].assign(fetched_at=fetched_at), raw_dir("qcew_titles") / "qcew_titles.parquet")
-    latest = pd.read_parquet(path, columns=["year", "qtr"]).astype(int).apply(tuple, axis=1).max()
+    q = pd.read_parquet(path, columns=["year", "qtr"]).astype(int)
+    latest = max(zip(q["year"], q["qtr"], strict=True))
     last_day = dt.date(latest[0], 3 * latest[1] - 2, 1)
     return SourceResult(rows=total, detail={"quarters_read": found, "rows": total, "latest": f"{latest[0]}Q{latest[1]}"},
                         last_data_date=str(last_day))
