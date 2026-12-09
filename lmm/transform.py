@@ -29,8 +29,11 @@ def dbt_env(golden: bool = True) -> dict[str, str]:
     return env
 
 
-def run_dbt(*args: str, golden: bool = True) -> subprocess.CompletedProcess:
+def run_dbt(*args: str, golden: bool = True, waiting: tuple[str, ...] = ()) -> subprocess.CompletedProcess:
     cmd = ["dbt", *args, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
+    if waiting:
+        # sources still waiting for a secret and holding no data: their row-count tests switch off
+        cmd += ["--vars", json.dumps({"waiting_sources": sorted(waiting)})]
     log.info("running %s", " ".join(cmd))
     return subprocess.run(cmd, env=dbt_env(golden), cwd=DBT_DIR, text=True, capture_output=True)
 
@@ -56,14 +59,15 @@ def summarize(results_path) -> dict:
     return out
 
 
-def build(golden: bool = True) -> dict:
-    proc = run_dbt("build", golden=golden)
+def build(golden: bool = True, waiting: tuple[str, ...] = ()) -> dict:
+    proc = run_dbt("build", golden=golden, waiting=waiting)
     tail = "\n".join(proc.stdout.splitlines()[-40:])
     results = DBT_DIR / "target" / "run_results.json"
     summary = summarize(results) if results.exists() else {"errors": [{"node": "dbt", "message": tail}],
                                                              "warnings": [], "passed": 0}
     summary["ok"] = proc.returncode == 0 and not summary["errors"]
     summary["target"] = target()
+    summary["waiting_sources"] = sorted(waiting)
     if not summary["ok"]:
         log.error("dbt build failed:\n%s\n%s", tail, proc.stderr[-2000:])
         for e in summary["errors"]:

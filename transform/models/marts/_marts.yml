@@ -81,10 +81,12 @@ models:
     data_tests:
       - unique_combination: {columns: [source, dataset]}
 
+  # min_rows on the OEWS marts switch off while the oews source waits for its secret with no data
+  # (lmm.cli.waiting_without_data), so a missing secret never blocks the other sources' publish.
   - name: fct_occupation_ai
     data_tests:
       - unique_combination: {columns: [occ_code]}
-      - min_rows: {min_count: 300}
+      - min_rows: {min_count: 300, config: {enabled: "{{ 'oews' not in var('waiting_sources', []) }}"}}
     columns:
       - name: exposure_quintile
         data_tests: [{value_between: {min_value: 1, max_value: 5}}]
@@ -92,7 +94,7 @@ models:
         data_tests: [{value_between: {min_value: 0, max_value: 1}}]
   - name: fct_ai_exposure_groups
     data_tests:
-      - min_rows: {min_count: 5}
+      - min_rows: {min_count: 5, config: {enabled: "{{ 'oews' not in var('waiting_sources', []) }}"}}
   - name: fct_metro_ai
     data_tests:
       - unique_combination: {columns: [area]}
