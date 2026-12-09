@@ -149,7 +149,7 @@ export const QCEW_INDUSTRIES = [
   ['1027', 'Other services', 'Other services'],
 ];
 const pct1 = (a, b) => (a == null || !b ? null : Math.round(1000 * (a / b - 1)) / 10);
-const shortName = (n) => (n || '').replace(/,\s*[A-Za-z .]+$/, '').replace(/ -- Statewide$/, '');
+const shortName = (n) => (n === 'U.S. TOTAL' ? 'United States' : (n || '').replace(/,\s*[A-Za-z .]+$/, '').replace(/ -- Statewide$/, ''));
 
 let qcache;
 export function countyIndustries() {
@@ -168,7 +168,7 @@ export function countyIndustries() {
       pct_1y: pct1(r.employment, r.emp_1y_ago),
       change_vs_2019: r.emp_2019 == null ? null : e - whole(r.emp_2019),
       pct_vs_2019: pct1(r.employment, r.emp_2019),
-      share: r.share == null ? null : r2(100 * Number(r.share)),
+      share_pct: r.share == null ? null : r2(100 * Number(r.share)),
       lq: r2(r.lq),
       weekly_pay: whole(r.avg_wkly_wage),
     };
@@ -177,10 +177,14 @@ export function countyIndustries() {
   return qcache;
 }
 
-// One state's counties (and the state and U.S. for comparison), for /data/states/{fips}.json.
+// One state's counties (and the state and U.S. for comparison), for /data/states/{fips}.json. Compact:
+// each county's cells are industry code -> array in CELL_FIELDS order, or the string 'hidden'.
+export const CELL_FIELDS = ['jobs', 'change_1y', 'pct_1y', 'change_vs_2019', 'pct_vs_2019', 'share_pct', 'lq', 'weekly_pay'];
+const pack = (cells) => Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.hidden ? 'hidden' : CELL_FIELDS.map((f) => c[f])]));
 export function stateCountyIndustries(fips) {
   const { quarter, industries, areas } = countyIndustries();
   if (!quarter) return null;
-  const counties = [...areas.values()].filter((a) => a.type === 'county' && a.fips.startsWith(fips));
-  return { quarter, industries, us: areas.get('US000') ?? null, state: areas.get(`${fips}000`) ?? null, counties };
+  const area = (a) => (a ? { fips: a.fips, name: a.name, cells: pack(a.cells) } : null);
+  const counties = [...areas.values()].filter((a) => a.type === 'county' && a.fips.startsWith(fips)).map(area);
+  return { quarter, industries, fields: CELL_FIELDS, us: area(areas.get('US000')), state: area(areas.get(`${fips}000`)), counties };
 }

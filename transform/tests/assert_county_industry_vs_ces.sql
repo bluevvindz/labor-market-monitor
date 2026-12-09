@@ -8,7 +8,9 @@
 -- industries off by 4-6.3 points, e.g. Montana business services QCEW +4.9% vs CES -1.1%; Virginia
 -- information +4.1% vs -4.6%, 8.7 points, likely an employer reclassified into the industry, which QCEW
 -- levels show as a change); beyond 10 points means a broken file or a mismatched series. Real data only.
-{{ config(enabled=env_var('LMM_GOLDEN', '1') == '1') }}
+-- A warning, not a gate: one employer reclassified in a normal release can pass 10 points, and that
+-- must not block the whole site (the run report still names it).
+{{ config(enabled=env_var('LMM_GOLDEN', '1') == '1', severity='warn') }}
 with q as (
     select state_fips, industry_code, quarter_start, {{ add_months('quarter_start', 2) }} as month, employment, emp_pct_1y
     from {{ ref('fct_county_industry_quarterly') }}

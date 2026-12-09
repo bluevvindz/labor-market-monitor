@@ -75,13 +75,17 @@ def fetch(http: Http, y: int, q: int, code: str) -> pd.DataFrame | None:
             if code != "10":
                 raise SourceError(f"QCEW industry {code} {y}Q{q}: column {c} missing")
             df[c] = None
-    df = df[df["agglvl_code"].isin(LEVELS) & (df["own_code"] == 5)][COLS + OPTIONAL].copy()
+    extra = ["lq_disclosure_code"] if "lq_disclosure_code" in df.columns else []
+    df = df[df["agglvl_code"].isin(LEVELS) & (df["own_code"] == 5)][COLS + OPTIONAL + extra].copy()
     if df.empty:
         return None
     df["industry_code"] = code
     hidden = df["disclosure_code"].fillna("").str.strip().eq("N")
     df["suppressed"] = hidden.astype(int)   # 1 = hidden by BLS
     df.loc[hidden, ["month3_emplvl", "avg_wkly_wage", "lq_month3_emplvl"]] = None
+    if "lq_disclosure_code" in df.columns:   # BLS can hide the quotient on its own
+        df.loc[df["lq_disclosure_code"].fillna("").astype(str).str.strip().eq("N"), "lq_month3_emplvl"] = None
+    df = df.drop(columns=["lq_disclosure_code"], errors="ignore")
     return df.drop(columns=["own_code"])
 
 
@@ -98,7 +102,10 @@ def run(cfg: dict, http: Http) -> SourceResult:
         held = set(zip(have["year"], have["qtr"], strict=True))
         last = max(held)
         i = recent.index(last) if last in recent else len(recent) - 1
-        todo = [(BASE_YEAR, q) for q in range(1, 5) if (BASE_YEAR, q) not in held] + recent[max(0, i - REVISE + 1):]
+        window = set(recent[max(0, i - REVISE + 1):])
+        # the revise window, any recent quarter missed earlier, and 2019 if it is not held yet
+        todo = [(BASE_YEAR, q) for q in range(1, 5) if (BASE_YEAR, q) not in held] + \
+            [yq for yq in recent if yq in window or yq not in held]
     frames, found = [], set()
     for y, q in todo:
         parts = []
@@ -120,6 +127,8 @@ def run(cfg: dict, http: Http) -> SourceResult:
         new = pd.concat(frames, ignore_index=True).assign(fetched_at=utcnow().isoformat())
         total = len(upsert_parquet(new, path, KEYS))
     q = pd.read_parquet(path, columns=["year", "qtr"]).astype(int)
+    if (q["year"] == BASE_YEAR).sum() == 0:
+        raise SourceError(f"QCEW industry: no {BASE_YEAR} quarter held; the comparisons with {BASE_YEAR} would be empty")
     latest = max(zip(q["year"], q["qtr"], strict=True))
     return SourceResult(rows=total, detail={"quarters_read": sorted(found), "rows": total, "latest": f"{latest[0]}Q{latest[1]}"},
                         last_data_date=str(dt.date(latest[0], 3 * latest[1] - 2, 1)))

@@ -1,5 +1,5 @@
 name: probe-qcew-industry
-# Branch-only dry run on real data (deleted before merge): ingest qcew_industry onto a copy of the
+# Branch-only dry run on real data (deleted before merge), run 3 after review fixes.
 # data branch, build and test everything, print aggregates. Pushes nothing.
 on:
   push:

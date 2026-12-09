@@ -46,3 +46,14 @@ def test_half_published_quarter_raises(tmp_path, monkeypatch):
     monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path))
     with pytest.raises(SourceError, match="2026Q2"):
         qcew_industry.run({}, _Half())
+
+
+def test_rerun_refetches_a_missed_quarter_and_the_revise_window(tmp_path, monkeypatch):
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path))
+    qcew_industry.run({}, FixtureHttp())
+    path = next(tmp_path.rglob("qcew_industry.parquet"))
+    df = pd.read_parquet(path)
+    df[~((df["year"] == 2024) & (df["qtr"] == 1))].to_parquet(path)
+    r = qcew_industry.run({}, FixtureHttp())
+    assert "2024Q1" in r.detail["quarters_read"] and "2026Q2" in r.detail["quarters_read"]
+    assert "2023Q2" not in r.detail["quarters_read"]   # held and outside the revise window
