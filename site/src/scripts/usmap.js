@@ -67,6 +67,12 @@ export function usMap(box, geo, opts) {
     for (const g of gSmall.querySelectorAll('g')) { g.querySelector('rect').setAttribute('fill', opts.color(vals.get(g.dataset.a))); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
     // the number on each state, like an election-night map; states too small to hold it use the boxes or hover
     const px = box.clientWidth / W, narrow = box.clientWidth < 560;
+    // zoomed in on a measure with no county figures: one big number on the state itself
+    if (sel && opts.zoomLabel) {
+      const s = by.get(sel), l = opts.zoomLabel(sel), dark = opts.dark?.(vals.get(sel));
+      gNum.innerHTML = !l ? '' : `<g class="um-zoom ${dark ? 'on-dark' : ''}"><text class="m" x="${s.c[0]}" y="${s.c[1]}">${esc(l[0])}</text>${l[1] ? `<text class="s" x="${s.c[0]}" y="${s.c[1]}" dy="1.5em">${esc(l[1])}</text>` : ''}</g>`;
+      return paintCalls();
+    }
     gNum.innerHTML = sel || !opts.stateLabel ? '' : geo.states.filter((s) => !SMALL.includes(s.abbr)).map((s) => {
       const l = opts.stateLabel(s.abbr); if (!l) return '';
       const w = (s.box[2] - s.box[0]) * px, [x, y] = LP[s.abbr] || s.c;
@@ -74,6 +80,9 @@ export function usMap(box, geo, opts) {
       const dark = opts.dark?.(vals.get(s.abbr));
       return `<g class="${dark ? 'on-dark' : ''}"><text class="m" x="${x}" y="${y + (narrow || !l[1] ? 4 : 0)}">${esc(l[0])}</text>${!narrow && l[1] ? `<text class="s" x="${x}" y="${y + 13}">${esc(l[1])}</text>` : ''}</g>`;
     }).join('');
+    paintCalls();
+  }
+  function paintCalls() {
     gLab.innerHTML = sel ? '' : (opts.callouts?.() || []).map(({ abbr, text }) => {
       const s = by.get(abbr); if (!s) return '';
       const small = SMALL.includes(abbr), i = SMALL.indexOf(abbr);
@@ -104,6 +113,7 @@ export function usMap(box, geo, opts) {
     gLab.innerHTML = '';
     fly(boxFor(s), 720);
     gSel.innerHTML = `<path class="um-glow" d="${s.d}"/>`;
+    if (opts.zoomLabel) setTimeout(() => { if (sel === a) paint(); }, reduced() ? 0 : 720);
     opts.onSelect?.(a, quiet);
     // counties ripple out from the middle of the state once the camera has nearly landed
     const req = ++countyReq;
