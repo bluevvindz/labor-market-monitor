@@ -177,18 +177,16 @@ DATASETS: list[dict[str, Any]] = [
      "source": BLS, "date_col": "end_month",
      "description": "By county: average unemployment rate in each era (eras dataset) and over the last 12 months, from monthly LAUS estimates.",
      "notes": ["An era is published only when the county has (nearly) every month of it; the shutdown gap of October 2025 is left out, not filled."]},
-    {"name": "county_industry_quarterly", "table": "fct_county_industry_quarterly", "order": "area_type, fips, industry_code, quarter_start",
+    {"name": "county_industry_latest", "table": "fct_county_industry_latest", "order": "area_type, fips, industry_code",
      "source": QCEW, "date_col": "quarter_start",
-     "description": "Private jobs and average weekly pay by industry (supersector) for every county, each state and the U.S., quarterly: all of 2019, then every quarter since 2023 (QCEW). With each industry's share of the area's private jobs, its concentration against the U.S. (lq), and changes against a year earlier and the same quarter of 2019.",
+     "description": "Private jobs and average weekly pay by industry (supersector) for every county, each state and the U.S., newest quarter (QCEW), with each industry's share of the area's private jobs, BLS's location quotient (lq), and changes against a year earlier and the same quarter of 2019.",
      "notes": ["suppressed = true: BLS hides the cell to protect an employer's confidentiality. employment and pay are then empty, never zero.",
                "employment is the third month of the quarter. Changes are computed from levels, so an employer that moved its reporting county or industry shows up as a change even when no jobs were gained or lost; BLS's own published changes adjust for that.",
                "share = the industry's share of the area's private jobs (0-1). lq = BLS's published location quotient (1.0 = same concentration as the U.S.).",
                "DC: BLS hides DC's county-level industry cells, so the DC county row repeats DC's state figures (the same place).",
                "Pay includes bonuses and exercised stock options, so it can jump in quarters when stock vests."]},
-    {"name": "county_industry_latest", "table": "fct_county_industry_latest", "order": "area_type, fips, industry_code",
-     "source": QCEW, "date_col": "quarter_start",
-     "description": "The newest quarter of county_industry_quarterly: private jobs and pay by industry for every county, state and the U.S.",
-     "notes": ["suppressed = true: hidden by BLS to protect an employer's confidentiality, never zero."]},
+    # The full quarterly history (fct_county_industry_quarterly) is not exported: as CSV and JSON it is
+    # 113 MB and 243 MB, over GitHub's 100 MB file limit, so the data-branch push failed (Dec 9 2026).
     {"name": "eras", "table": "eras", "schema": "reference", "order": "start_month",
      "source": {"name": "Labor Market Monitor (our definitions; recession dates from NBER)",
                 "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"},
@@ -230,6 +228,9 @@ def records(df: pd.DataFrame) -> list[dict]:
     return [{k: _clean(v) for k, v in row.items()} for row in df.to_dict(orient="records")]
 
 
+MAX_FILE_BYTES = 90_000_000
+
+
 def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
     out = public_dir()
     dc = spec.get("date_col")
@@ -239,6 +240,13 @@ def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
             "generated_at": generated_at, "schema_version": SCHEMA_VERSION, "columns": list(df.columns)}
     (out / f"{spec['name']}.json").write_text(json.dumps({"meta": meta, "data": records(df)}, separators=(",", ":")))
     df.to_csv(out / f"{spec['name']}.csv", index=False)
+    # GitHub refuses files over 100 MB, and a refused data-branch push publishes nothing (Dec 9 2026):
+    # fail here, naming the dataset, instead.
+    for ext in ("json", "csv"):
+        size = (out / f"{spec['name']}.{ext}").stat().st_size
+        if size > MAX_FILE_BYTES:
+            raise ValueError(f"export {spec['name']}.{ext} is {size / 1e6:.0f} MB, over the {MAX_FILE_BYTES / 1e6:.0f} MB limit "
+                             "(GitHub rejects files over 100 MB); export less of it")
     return {k: meta[k] for k in ("name", "description", "rows", "latest_period")} | {"source": spec["source"]["name"]}
 
 
