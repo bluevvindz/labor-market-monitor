@@ -41,15 +41,6 @@ export const CLAIMS = [
     },
   },
   {
-    // same fact, in the States page sentence for October 2025
-    id: 'places.no-october-2025-cps', page: 'places.astro',
-    quote: 'the 2025 shutdown left no October 2025 household survey',
-    check: (ctx) => {
-      const oct = ctx.states.filter((r) => String(r.month).startsWith('2025-10') && r.unemployment_rate != null).length;
-      return { ok: oct === 0, detail: `${oct} states with an October 2025 unemployment rate (needs 0)` };
-    },
-  },
-  {
     // same fact, in the Young workers source line
     id: 'young.no-october-2025-cps', page: 'young.astro',
     quote: 'No October 2025 survey was published',

@@ -143,6 +143,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       $('src').textContent = me.src;
       // a sentence from the data for the month on screen
       const vals = GRID.map(([ab]) => [byAbbr.get(ab), me.v(byAbbr.get(ab), t)]).filter(([, v]) => v != null).sort((p, q) => q[1] - p[1]);
+      // shown only when the month really has no state data, so the data itself guards this sentence
       if (!vals.length) $('say').textContent = S.m === 'ur' && M[t] === '2025-10' ? 'No data for October 2025: the 2025 shutdown left no October 2025 household survey, so no state has an unemployment rate that month.' : `No data for ${monthName(M[t])}.`;
       else {
         const bad = me.good === 'up' ? vals.filter(([, v]) => v < 0) : vals.filter(([, v]) => v > 0);
