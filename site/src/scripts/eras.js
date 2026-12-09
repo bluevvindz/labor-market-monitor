@@ -6,15 +6,18 @@
 // Returns [{ seg, text, x (centre), row: 0 lower | 1 upper }].
 export const shortEra = (e) => {
   if (e.kind === 'recession') { const m = e.label.match(/^(\d{4})(?:-(\d{2}))? recession$/); return m ? [e.label, `${m[1]}${m[2] ? `-${m[2]}` : ''} rec.`] : [e.label]; }
-  const S = { 'Pre-pandemic': ['Pre-pandemic', 'Pre-covid'], Pandemic: ['Pandemic', 'Covid'], 'Hot market': ['Hot market', 'Hot'], 'Rate hikes': ['Rate hikes', 'Hikes'] };
+  const S = { 'Pre-pandemic': ['Pre-pandemic'], Pandemic: ['Pandemic'], 'Hot market': ['Hot market', 'Hot'], 'Rate hikes': ['Rate hikes', 'Hikes'] };
   return S[e.label] || [e.label];
 };
 
 export function placeEraLabels(segs, measure, bounds, rows = 2) {
   const taken = Array.from({ length: rows }, () => []);
   const out = [];
-  // recessions first (short, important), then eras from widest to narrowest
-  const order = [...segs].sort((a, b) => (a.kind === 'recession' ? 0 : 1) - (b.kind === 'recession' ? 0 : 1) || (b.x1 - b.x0) - (a.x1 - a.x0));
+  // the 2020 recession (Feb to Apr 2020) sits inside the start of the Pandemic era: it keeps its dark
+  // band and its hover tooltip, and the name over those months is "Pandemic"
+  const named = segs.filter((s) => s.id !== 'covid_recession');
+  // left to right, each name on the lowest free row, so neighbours stagger instead of dropping out
+  const order = [...named].sort((a, b) => (a.x0 + a.x1) - (b.x0 + b.x1));
   for (const s of order) {
     let done = false;
     const names = shortEra(s);

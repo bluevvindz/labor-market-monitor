@@ -99,7 +99,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     const M = D.months;
     const byCode = new Map(D.industries.map((x) => [x.code, x]));
     const SECT = D.industries.filter((x) => x.sector);
-    const SHORT = { '10000000': 'Mining', '30000000': 'Manufacturing', '41420000': 'Wholesale', '42000000': 'Retail', '43000000': 'Transport and warehousing', '44220000': 'Utilities', '50000000': 'Information (media, telecom, software)', '55000000': 'Finance and real estate', '60540000': 'Professional and technical', '60550000': 'Management of companies', '60560000': 'Admin and support', '65610000': 'Private education', '65620000': 'Health care', '70000000': 'Leisure and hospitality', '80000000': 'Other services', '90910000': 'Federal government', '90920000': 'State government', '90930000': 'Local government', '20000000': 'Construction' };
+    const SHORT = { '10000000': 'Mining', '30000000': 'Manufacturing', '41420000': 'Wholesale', '42000000': 'Retail', '43000000': 'Transport and warehousing', '44220000': 'Utilities', '50000000': 'Information (media, telecom, software)', '55000000': 'Finance and real estate', '60540000': 'Scientific and technical', '60550000': 'Management of companies', '60560000': 'Admin and support', '65610000': 'Private education', '65620000': 'Health care', '70000000': 'Leisure and hospitality', '80000000': 'Other services', '90910000': 'Federal government', '90920000': 'State government', '90930000': 'Local government', '20000000': 'Construction' };
     const short = (x) => SHORT[x.code] || x.name;
     const total = byCode.get('00000000');
     const lastIdx = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };

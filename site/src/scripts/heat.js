@@ -19,12 +19,13 @@ export function heatmap(box, opts) {
     const W = box.clientWidth;
     if (!W) return;
     const narrow = W < 560;
-    const font = getComputedStyle(document.body).fontFamily, fs = narrow ? 11 : 12.5;
+    const font = getComputedStyle(document.body).fontFamily, fs = narrow ? 10.5 : 12.5;
     const g = cv.getContext('2d');
-    // the label column fits the longest row name (bold, for the selected row), up to a cap
+    // the label column fits the longest short row name (bold, for the selected row), up to a cap, so
+    // the grid keeps most of the width; the tooltip gives the full name
     g.font = `700 ${fs}px ${font}`;
-    const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.label).width)) + 10;
-    const labelW = Math.round(Math.min(need, narrow ? Math.max(130, W * 0.42) : 300)), top = 44, bottom = 24;
+    const need = Math.max(60, ...st.rows.map((r) => g.measureText(r.short || r.label).width)) + 10;
+    const labelW = Math.round(Math.min(need, narrow ? Math.max(132, W * 0.38) : 220)), top = 57, bottom = 24;
     const rowH = Math.max(narrow ? 13 : 15, Math.min(24, Math.floor(560 / Math.max(1, st.rows.length))));
     const H = top + rowH * st.rows.length + bottom;
     const dpr = window.devicePixelRatio || 1;
@@ -38,7 +39,7 @@ export function heatmap(box, opts) {
     const xOf = (i) => labelW + (i - st.i0) * cw, gridH = rowH * st.rows.length;
     // era strip along the top: each era its own segment (regimes alternate tones, recessions darker),
     // names centred above on two text rows; hover the strip for an era's dates
-    const barY = 28, barH = 10;
+    const barY = 41, barH = 10;
     g.font = `600 11px ${font}`; g.fillStyle = mute; g.fillText('Eras', 0, barY + 9);
     const segs = [];
     let alt = 0;
@@ -50,13 +51,16 @@ export function heatmap(box, opts) {
     for (const sg of segs.filter((q) => q.kind !== 'recession')) { g.fillStyle = sg.alt ? 'rgba(127,127,127,.34)' : 'rgba(127,127,127,.16)'; g.fillRect(sg.x0 + 1, barY, sg.x1 - sg.x0 - 2, barH); }
     for (const sg of segs.filter((q) => q.kind === 'recession')) { g.fillStyle = ink; g.globalAlpha = 0.75; g.fillRect(sg.x0, barY - 2, Math.max(2, sg.x1 - sg.x0), barH + 4); g.globalAlpha = 1; }
     g.font = `500 11px ${font}`;
-    for (const L of placeEraLabels(segs, (t) => g.measureText(t).width, [labelW, W - 4])) {
-      const y = L.row ? 11 : 23, cx = Math.max(L.seg.x0, Math.min(L.seg.x1, L.x));
-      g.font = `${L.seg.kind === 'recession' ? 700 : 500} 11px ${font}`;
+    const placed = placeEraLabels(segs, (t) => g.measureText(t).width + 4, [labelW, W - 4], 3);
+    for (const L of placed) {
+      const y = 36 - 12 * L.row, cx = Math.max(L.seg.x0, Math.min(L.seg.x1, L.x));
+      g.font = `${L.seg.kind === 'recession' || L.seg.id === 'pandemic' ? 700 : 500} 11px ${font}`;
       g.fillStyle = ink; g.textAlign = 'center'; g.fillText(L.text, L.x, y); g.textAlign = 'start';
-      g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3);
+      // leader line from an upper-row name down to its band, unless a lower name is in the way
+      if (!L.row || !placed.some((o) => o.row < L.row && Math.abs(o.x - cx) < o.w / 2 + 3)) { g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3); }
     }
-    geo.segs = segs; geo.barY = barY; geo.barH = barH;
+    // name boxes, so a click on a name goes to that name's era even where the name overhangs a neighbour
+    geo.segs = segs; geo.barY = barY; geo.barH = barH; geo.names = placed.map((L) => ({ seg: L.seg, x0: L.x - L.w / 2, x1: L.x + L.w / 2, y0: 36 - 12 * L.row - 11, y1: 36 - 12 * L.row + 3 }));
     // cells
     st.rows.forEach((r, ri) => {
       const y = top + ri * rowH;
@@ -68,15 +72,22 @@ export function heatmap(box, opts) {
       g.fillStyle = r.id === st.selected ? ink : css('--ink');
       g.globalAlpha = r.id === st.selected || !st.selected ? 1 : 0.8;
       g.font = `${r.id === st.selected ? 700 : 400} ${fs}px ${font}`;
-      let label = narrow && r.short ? r.short : r.label;
+      let label = r.short || r.label;
       while (g.measureText(label).width > labelW - 8 && label.length > 4) label = `${label.slice(0, -2)}…`;
       g.fillText(label, 0, y + rowH * 0.72);
       g.globalAlpha = 1;
     });
     // year lines through the grid: a thin gap at every January, a darker line every 5 years
-    const every = narrow ? 10 : 5;
-    for (let i = st.i0 + 1; i <= st.i1; i++) {
+    const yrs = (st.i1 - st.i0) / 12, every = yrs <= (narrow ? 5 : 12) ? 1 : narrow ? (yrs <= 12 ? 2 : 10) : 5;
+    for (let i = st.i0; i <= st.i1; i++) {
       const m = st.months[i];
+      // zoomed in far enough, quarters get a small tick and name
+      if (!m.endsWith('-01') && cw >= 9 && /-(04|07|10)$/.test(m)) {
+        const x = Math.round(xOf(i));
+        g.fillStyle = mute; g.fillRect(x, top + gridH, 1, 3);
+        if (cw >= 14) { g.font = `11px ${font}`; g.textAlign = 'center'; g.fillText(MONTHS[+m.slice(5, 7) - 1], x, H - 5); g.textAlign = 'start'; }
+        continue;
+      }
       if (!m.endsWith('-01')) continue;
       const x = Math.round(xOf(i)), yr = +m.slice(0, 4), major = yr % every === 0;
       if (cw * 12 > 14 || major) {
@@ -94,11 +105,12 @@ export function heatmap(box, opts) {
     for (const x of xs) g.fillRect(x - 0.5, barY + barH, 1, top - barY - barH + gridH);
     g.globalAlpha = 1;
     // hovering an era's name or bar lights up its months
-    if (hoverEra) {
+    const he = hoverEra && segs.find((q) => q.id === hoverEra.id);
+    if (he) {
       g.fillStyle = css('--panel') || '#fff'; g.globalAlpha = 0.6;
-      if (hoverEra.x0 > labelW) g.fillRect(labelW, top, hoverEra.x0 - labelW, gridH);
-      if (hoverEra.x1 < W - 4) g.fillRect(hoverEra.x1, top, W - 4 - hoverEra.x1, gridH);
-      g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(hoverEra.x0, top - 1, hoverEra.x1 - hoverEra.x0, gridH + 2);
+      if (he.x0 > labelW) g.fillRect(labelW, top, he.x0 - labelW, gridH);
+      if (he.x1 < W - 4) g.fillRect(he.x1, top, W - 4 - he.x1, gridH);
+      g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(he.x0, top - 1, he.x1 - he.x0, gridH + 2);
     }
     // dim the months outside the window the rest of the page is showing
     if (st.win) {
@@ -136,6 +148,8 @@ export function heatmap(box, opts) {
     if (!geo?.segs) return null;
     const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
     if (y > geo.top - 2) return null;
+    const nm = (geo.names || []).find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1);
+    if (nm) return { hits: [geo.segs.find((q) => q.id === nm.seg.id) || nm.seg], x, y };
     const strict = geo.segs.filter((q) => x >= q.x0 && x < q.x1), hits = strict.length ? strict : geo.segs.filter((q) => x >= q.x0 - 3 && x <= q.x1 + 3).slice(0, 1);
     return hits.length ? { hits, x, y } : null;
   }
@@ -167,7 +181,12 @@ export function heatmap(box, opts) {
   cv.addEventListener('mouseleave', () => { if (!touch) hide(); });
   document.addEventListener('pointerdown', (ev) => { if (touch && ev.target !== cv && hover) { tapped = null; hide(); } });
   cv.addEventListener('click', (ev) => {
-    if (eraAt(ev)) { show(ev); return; }
+    // an era's name or band zooms the map to that era (opts.onEra); without it, the tap shows its dates
+    if (eraAt(ev)) {
+      show(ev);
+      if (opts.onEra && hoverEra) { const id = hoverEra.id; hoverEra = null; hover = null; tip.style.display = 'none'; opts.onEra(id); }
+      return;
+    }
     const p = at(ev);
     if (!p) return;
     if (touch && tapped !== p.ri) { tapped = p.ri; show(ev); return; }

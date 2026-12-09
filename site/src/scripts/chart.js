@@ -66,7 +66,7 @@ export function lineChart(box, opts) {
     const labs = placeEraLabels(segs, (t) => t.length * fsE * 0.6, [L, W - R], 3);
     for (const lb of labs) {
       const y = T - 4 - lb.row * 13, cx = Math.max(lb.seg.x0, Math.min(lb.seg.x1, lb.x));
-      g += `<text x="${lb.x}" y="${y}" text-anchor="middle" font-size="${fsE}" fill="${css('--ink')}" ${lb.seg.kind === 'recession' ? 'font-weight="700"' : ''}>${esc(lb.text)}</text>`;
+      g += `<text x="${lb.x}" y="${y}" text-anchor="middle" font-size="${fsE}" fill="${css('--ink')}" ${lb.seg.kind === 'recession' || lb.seg.id === 'pandemic' ? 'font-weight="700"' : ''}>${esc(lb.text)}</text>`;
       // a connector from an upper-row name down to its band, unless a lower-row name sits in the way
       if (lb.row && !labs.some((o) => o.row < lb.row && Math.abs(o.x - cx) < o.w / 2 + 3)) g += `<line x1="${cx}" x2="${cx}" y1="${y + 3}" y2="${T}" stroke="${css('--mute')}" stroke-width="0.8"/>`;
     }
