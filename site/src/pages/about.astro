@@ -31,7 +31,7 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
 
   <h2 class="band">How the numbers are checked</h2>
   <ul>
-    <li>Every run tests the data before publishing: values in plausible ranges, figures that match the official release tables, and no source that suddenly loads nothing or shrinks by more than a quarter.</li>
+    <li>Every run tests the data before publishing: values in plausible ranges, and no source that suddenly loads nothing or shrinks by more than a quarter.</li>
     <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for normal revisions.</li>
     <li>Sentences with numbers in them are written from the data on every run. Fixed sentences about the data, such as a missing month, have a test, and if the data stops supporting one, nothing publishes.</li>
     <li>If a check fails, the whole site keeps its last good version and we get an alert.</li>
