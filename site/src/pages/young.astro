@@ -137,7 +137,7 @@ const client = { months, S, stats, last };
         s += '</g>';
       });
       if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap, pts'}</text>`;
-      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The shaded band spans every era before August 2023 (red dot).` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
+      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The grey band is the range of every earlier era, lowest to highest. The red dot is August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
       svg.innerHTML = s;
     }
     const showTip = (ev, i) => {
