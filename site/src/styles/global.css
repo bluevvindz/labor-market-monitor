@@ -248,3 +248,4 @@ footer p { max-width: none; }
 .usmap .um-nums .um-zoom .s { font-size: calc(15px * var(--s, 1) / var(--k, 1)); font-weight: 600; }
 .mapwrap .side-m { display: none; font-size: 15px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
 @media (max-width: 860px) { .mapwrap .side-m { display: block; } }
+.era-key { font-size: 12.5px; color: var(--mute); margin: 4px 0 0; }

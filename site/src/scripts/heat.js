@@ -1,6 +1,6 @@
 // Canvas heat map: one row per series, one column per month. Hover shows the cell, click picks a row
 // (opts.onPick(id, monthIndex)). Era bands are labelled along the top; months outside st.win are dimmed.
-import { placeEraLabels } from './eras.js';
+import { placeEraLabels, eraKey } from './eras.js';
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const mname = (m) => `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
@@ -52,15 +52,17 @@ export function heatmap(box, opts) {
     for (const sg of segs.filter((q) => q.kind === 'recession')) { g.fillStyle = ink; g.globalAlpha = 0.75; g.fillRect(sg.x0, barY - 2, Math.max(2, sg.x1 - sg.x0), barH + 4); g.globalAlpha = 1; }
     g.font = `500 11px ${font}`;
     const placed = placeEraLabels(segs, (t) => g.measureText(t).width + 4, [labelW, W - 4], 3);
-    for (const L of placed) {
+    eraKey(box, placed);
+    for (const L of placed.filter((o) => o.marker)) { g.font = `700 9px ${font}`; g.fillStyle = ink; g.textAlign = 'center'; g.fillText(L.text, L.x, barY + barH - 1.5); g.textAlign = 'start'; }
+    for (const L of placed.filter((o) => !o.marker)) {
       const y = 36 - 12 * L.row, cx = Math.max(L.seg.x0, Math.min(L.seg.x1, L.x));
       g.font = `${L.seg.kind === 'recession' || L.seg.id === 'pandemic' ? 700 : 500} 11px ${font}`;
       g.fillStyle = ink; g.textAlign = 'center'; g.fillText(L.text, L.x, y); g.textAlign = 'start';
       // leader line from an upper-row name down to its band, unless a lower name is in the way
-      if (!L.row || !placed.some((o) => o.row < L.row && Math.abs(o.x - cx) < o.w / 2 + 3)) { g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3); }
+      if (!L.row || !placed.some((o) => !o.marker && o.row < L.row && Math.abs(o.x - cx) < o.w / 2 + 3)) { g.fillStyle = mute; g.fillRect(Math.round(cx), y + 3, 1, barY - y - 3); }
     }
     // name boxes, so a click on a name goes to that name's era even where the name overhangs a neighbour
-    geo.segs = segs; geo.barY = barY; geo.barH = barH; geo.names = placed.map((L) => ({ seg: L.seg, x0: L.x - L.w / 2, x1: L.x + L.w / 2, y0: 36 - 12 * L.row - 11, y1: 36 - 12 * L.row + 3 }));
+    geo.segs = segs; geo.barY = barY; geo.barH = barH; geo.names = placed.filter((o) => !o.marker).map((L) => ({ seg: L.seg, x0: L.x - L.w / 2, x1: L.x + L.w / 2, y0: 36 - 12 * L.row - 11, y1: 36 - 12 * L.row + 3 }));
     // cells
     st.rows.forEach((r, ri) => {
       const y = top + ri * rowH;
