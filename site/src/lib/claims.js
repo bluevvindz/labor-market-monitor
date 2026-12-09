@@ -46,6 +46,12 @@ export const CLAIMS = [
     quote: 'No October 2025 survey was published',
     check: (ctx) => CLAIMS[0].check(ctx),
   },
+  {
+    // same fact, in the Warning signs source line
+    id: 'signals.no-october-2025-cps', page: 'signals.astro',
+    quote: 'No October 2025 household survey was published',
+    check: (ctx) => CLAIMS[0].check(ctx),
+  },
 ];
 
 export function evaluate(ctx = context()) {
