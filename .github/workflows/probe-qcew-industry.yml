@@ -17,10 +17,10 @@ jobs:
           import os, re, requests
           h = {"User-Agent": os.environ["UA"]}
           r = requests.get("https://www.bls.gov/news.release/cewqtr.t02.htm", headers=h, timeout=60)
-          body = re.sub(r"<(script|style).*?</\\1>", "", r.text, flags=re.S)
+          body = re.sub(r"<(script|style).*?</\1>", "", r.text, flags=re.S)
           rows = re.findall(r"<tr.*?</tr>", body, re.S)
           for row in rows[:140]:
-              cells = [re.sub(r"\\s+", " ", re.sub("<[^>]+>", " ", c)).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", row, re.S)]
+              cells = [re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", c)).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", row, re.S)]
               print(" | ".join(cells)[:220])
           PY
           python p.py
