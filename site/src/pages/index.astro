@@ -100,7 +100,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     const p1 = (v) => `${v.toFixed(1)}%`;
     // what the map can show. v: distance from normal with worse always positive, so orange always means worse
     const MEAS = {
-      ur: { name: 'Unemployment', row: 'Unemployment rate', cap: 2.5, unit: 'pts', v: (s, i) => (s.ur[i] == null || s.nn.ur == null ? null : s.ur[i] - s.nn.ur), lab: (s, i) => (s.ur[i] == null ? null : [p1(s.ur[i]), sg(s.ur[i] - s.nn.ur)]),
+      ur: { name: 'Unemployment', row: 'Unemployment', cap: 2.5, unit: 'pts', v: (s, i) => (s.ur[i] == null || s.nn.ur == null ? null : s.ur[i] - s.nn.ur), lab: (s, i) => (s.ur[i] == null ? null : [p1(s.ur[i]), sg(s.ur[i] - s.nn.ur)]),
         tip: (s, i) => (s.ur[i] == null ? 'No figure this month' : `${p1(s.ur[i])} unemployed<br>${sg(s.ur[i] - s.nn.ur)} points vs its 2017-19 normal of ${p1(s.nn.ur)}`), key: ['Higher unemployment than its normal', 'Lower'], what: 'unemployment was higher than its own 2017 to 2019 normal', other: 'lower', eps: 0.1, src: 'Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Normal: each state\'s own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market.' },
       icn: { name: 'New jobless claims', row: 'New jobless claims', cap: 50, unit: '%', d: 0, v: (s, i) => (s.icn ? s.icn[i] : null), lab: (s, i) => (s.icn?.[i] == null ? null : [`${sg(s.icn[i], 0)}%`, '']),
         tip: (s, i) => (s.icn?.[i] == null ? 'No figure this month' : `New jobless claims ${sg(s.icn[i], 0)}% vs the same weeks of 2017-19 (13-week average)`), key: ['More new claims than its normal', 'Fewer'], what: 'new jobless claims were more than 2% above their own 2017 to 2019 level', other: 'more than 2% below', eps: 2, src: 'New jobless claims: U.S. Department of Labor weekly claims per covered job, averaged over 13 weeks to the last week of each month, against the same weeks of 2017 to 2019 in that state. States differ in who can claim, so each is compared only with its own past.' },
@@ -130,7 +130,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     const map = usMap($('usmap'), G, {
       base, label: 'Map of US states, coloured by unemployment against each state\'s normal',
       color: (v) => divColor(v, CAP),
-      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP * 1.5)),
+      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, MEAS.ur.cap * 1.5)),
       tip: (a) => { const x = by.get(a); return `<b>${esc(x.name)}</b>, ${monthName(M[t])}<br>${me.tip(x, t)}`; },
       countyValues: countyData,
       countyTip: (f, name, cv) => `<b>${esc(name)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
@@ -138,7 +138,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       dark: (v) => v != null && Math.abs(v) / CAP > 0.62,
       countyLabel: (c) => (c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
       onCounty: (f, name, cv) => { map.focusCounty(f); countyCard(name, cv?.get(f)); },
-      onSelect: (a) => { S.s = a || ''; $('jump-state').value = S.s; save(); drawKey(); drawSide(!!a); drawInd(); if (a && innerWidth < 860) setTimeout(() => $('side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 750); },
+      onSelect: (a) => { S.s = a || ''; $('jump-state').value = S.s; save(); drawKey(); map.update(values()); drawSide(!!a); drawInd(); if (a && innerWidth < 860) setTimeout(() => $('side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 750); },
       onUserAction: () => stopSweep(),
     });
 
@@ -168,7 +168,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     }
     async function drawInd() {
       const s = by.get(S.s);
-      if (!s) { bars('Jobs by sector, whole US', `Change over the year to ${monthName(US.month.slice(0, 7))}. Blue: adding jobs. Red: losing them.`, US.rows.map((r) => ({ name: SHORTI[r.name] || r.name, pct: r.pct }))); return; }
+      if (!s) { bars('Jobs by sector, whole US', `Latest: change over the year to ${monthName(US.month.slice(0, 7))}. Blue: adding jobs. Red: losing them.`, US.rows.map((r) => ({ name: SHORTI[r.name] || r.name, pct: r.pct }))); return; }
       const want = S.s, fips = G.states.find((g) => g.abbr === want)?.fips;
       const P = await getJSON(`${base}/data/states/${fips}.json`);
       if (S.s !== want) return;
@@ -177,29 +177,30 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       const rows = (P?.jobs?.industries || []).filter((x) => !(x.code === '15000000' && (codes.has('10000000') || codes.has('20000000')))).map((x) => { const i = lastOf(x.emp); return { name: x.short || x.name, i, now: x.emp[i], yr: i >= 12 ? x.emp[i - 12] : null }; })
         .filter((r) => r.now != null && r.yr) .map((r) => ({ ...r, pct: 100 * (r.now / r.yr - 1), title: `${Math.round((r.now - r.yr) * 10) * 100 >= 0 ? '+' : '−'}${Math.abs(Math.round((r.now - r.yr) * 10) * 100).toLocaleString('en-US')} jobs` })).sort((a, b) => b.pct - a.pct);
       if (!rows.length) { $('ind').innerHTML = `<div class="k">Jobs by industry, ${esc(s.name)}</div><p class="hint">Not published for this state yet.</p>`; return; }
-      bars(`Jobs by industry, ${esc(s.name)}`, `Change over the year to ${monthName(P.months[rows[0].i])}. Hover a bar for the number of jobs.`, rows, `<a class="side-cta" href="${base}/places/${s.abbr.toLowerCase()}/">More on ${esc(s.name)} →</a>`);
+      bars(`Jobs by industry, ${esc(s.name)}`, `Latest: change over the year to ${monthName(P.months[rows[0].i])}.`, rows, `<a class="side-cta" href="${base}/places/${s.abbr.toLowerCase()}/">More on ${esc(s.name)} →</a>`);
     }
     const SHORTI = { 'Health care and social assistance': 'Health care', 'Professional, scientific, and technical services': 'Scientific and technical', 'Professional, scientific and technical services': 'Scientific and technical', 'Administrative and support and waste management and remediation services': 'Admin and support', 'Administrative and support services': 'Admin and support', 'Transportation and warehousing': 'Transport, warehousing', 'Management of companies and enterprises': 'Company management', 'Private educational services': 'Private education', 'Accommodation and food services': 'Hotels and restaurants', 'Leisure and hospitality': 'Leisure and hospitality' };
     drawInd();
 
-    function values() { return new Map(D.states.map((s) => [s.abbr, gap(s, t)])); }
+    function values() { return new Map(D.states.map((s) => [s.abbr, S.s === s.abbr && S.m !== 'ur' ? null : gap(s, t)])); }
     const save = () => { S.t = t === last ? '' : M[t]; writeState(S, DEF); };
 
     function headline() {
       const vs = D.states.map((s) => gap(s, t)).filter((v) => v != null);
       const above = vs.filter((v) => v > me.eps).length, below = vs.filter((v) => v < -me.eps).length;
-      const n = vs.length === 51 ? '50 states and DC' : `${vs.length} states and DC with data`;
-      return `In ${monthName(M[t])}, ${me.what} in ${above} of ${n}, and ${me.other} in ${below}.`;
+      const n = vs.length === 51 ? 'the 50 states and DC' : `the ${vs.length} states and DC with data`;
+      return `In ${monthName(M[t])}, ${me.what} in ${above === vs.length ? `all ${vs.length === 51 ? '50 states and DC' : n.slice(4)}` : `${above} of ${n}`}, and ${me.other} in ${below || 'none'}.`;
     }
     // the measure switch: one row per measure with this state's number (or the count of states on the worse side)
     const spans = Object.fromEntries(Object.keys(MEAS).map((k) => [k, spanOf(k)]));
-    const tOf = (k) => { const [a, b] = spans[k]; return t > b ? b : t < a ? null : t; };
+    // today: each row shows its own newest month; during a replay every row follows the slider
+    const tOf = (k) => { const [a, b] = spans[k]; if (t === last && !timer && !sweep) return b; return t > b ? b : t < a ? null : t; };
     function rowsHTML(s, chips) {
       return Object.entries(MEAS).map(([k, m]) => {
         const i = tOf(k);
         let val = '';
-        if (i != null && s) { const l = m.lab(s, i); val = !l ? 'n/a' : l[1] && l[1] !== 'pts' ? `${l[0]} (${l[1]})` : l.filter(Boolean).join(' '); }
-        else if (i != null) { const n = D.states.filter((x) => (m.v(x, i) ?? 0) > m.eps).length; val = `worse in ${n}`; }
+        if (i != null && s) { const l = m.lab(s, i); val = !l ? 'n/a' : l[1] && l[1] !== 'pts' ? `${l[0]}, ${l[1]} pts` : l.filter(Boolean).join(' '); }
+        else if (i != null) { const n = D.states.filter((x) => (m.v(x, i) ?? 0) > m.eps).length; val = `worse in ${n} of ${D.states.filter((x) => m.v(x, i) != null).length}`; }
         return `<button type="button" class="mrow${k === S.m ? ' on' : ''}" data-m="${k}" aria-pressed="${k === S.m}"><span>${esc(m.row)}</span>${chips ? '' : `<b>${esc(val)}</b>`}</button>`;
       }).join('');
     }
@@ -246,7 +247,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       drawSide(animate);
     }
     const sw = (v) => `<span><i style="background:${divColor(v, CAP)};border-radius:2px"></i>`;
-    function drawKey() { $('key').innerHTML = `${sw(CAP)}${esc(me.key[0])}</span>${sw(-CAP)}${esc(me.key[1])}</span><span>Full colour at ${CAP}${me.unit === '%' ? '%' : ' points'} or more</span>${S.s && S.m !== 'ur' ? '<span>Counties always show unemployment</span>' : ''}`; $('msrc').textContent = me.src; }
+    function drawKey() { $('key').innerHTML = `${sw(CAP)}${esc(me.key[0])}</span>${sw(-CAP)}${esc(me.key[1])}</span><span>Full colour at ${CAP}${me.unit === '%' ? '%' : ' points'} or more</span>${S.s && S.m !== 'ur' ? `<span><b>Counties:</b> unemployment vs normal, ${sw(CAP)}higher</span> ${sw(-CAP)}lower</span></span>` : ''}`; $('msrc').textContent = me.src; }
     drawKey();
 
     // first visit: a three-second sweep from the pandemic to today, then it stays put on today
