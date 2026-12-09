@@ -1,0 +1,32 @@
+name: probe-qcew-industry
+on:
+  push:
+    branches: [claude/project-thread-j4jbeh]
+    paths: [.github/workflows/probe-qcew-industry.yml]
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          pip -q install pandas
+          cat > p.py <<'PY'
+          import io, time, requests, pandas as pd
+          for code in ["10", "1012", "1022", "1026", "1029"]:
+              t = time.time()
+              r = requests.get(f"https://data.bls.gov/cew/data/api/2026/2/industry/{code}.csv", timeout=300)
+              print(code, r.status_code, len(r.content), round(time.time() - t, 1), "s")
+              d = pd.read_csv(io.BytesIO(r.content), dtype={"area_fips": str, "disclosure_code": str}, low_memory=False)
+              print("  cols", list(d.columns))
+              print("  agglvl x own", d.groupby(["agglvl_code", "own_code"]).size().to_dict())
+              c = d[(d.agglvl_code == 73) & (d.own_code == 5)]
+              print("  county rows", len(c), "suppressed N", (c.disclosure_code == "N").sum(), "zero emp", (c.month3_emplvl == 0).sum())
+              print("  N rows emp/wage sample", c[c.disclosure_code == "N"][["month3_emplvl", "avg_wkly_wage", "oty_month3_emplvl_pct_chg"]].head(3).values.tolist())
+              for f in ["06085", "11001", "48453", "06037", "US000", "06000"]:
+                  print("  ", f, d[(d.area_fips == f) & (d.own_code == 5)][["agglvl_code", "industry_code", "disclosure_code", "month3_emplvl", "avg_wkly_wage", "oty_month3_emplvl_pct_chg"]].values.tolist())
+          for y, q in [(2019, 2), (2026, 3)]:
+              r = requests.get(f"https://data.bls.gov/cew/data/api/{y}/{q}/industry/1012.csv", timeout=300)
+              print(y, q, r.status_code, len(r.content))
+          PY
+          python p.py
