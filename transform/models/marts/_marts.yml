@@ -98,3 +98,69 @@ models:
   - name: fct_metro_ai
     data_tests:
       - unique_combination: {columns: [area]}
+
+  # ---- sources added Dec 9 2026 (claims, QCEW, business formation, wage tracker, slack).
+  # min_rows is a warning here: these sources are non-critical, so one that has never delivered must not
+  # block the others' publish. After a first delivery the completeness guard (lmm/completeness.py) blocks
+  # any run where their raw tables empty out or shrink.
+  - name: fct_claims_weekly
+    description: National weekly UI claims (DOL), seasonally adjusted, with 4-week averages and rates.
+    data_tests:
+      - unique_combination: {columns: [week_ending]}
+      - min_rows: {min_count: 500, config: {severity: warn}}
+    columns:
+      - name: week_ending
+        data_tests: [{recency_days: {max_days: 21, config: {severity: warn}}}]
+      - name: basis
+        data_tests: [{accepted_values: {arguments: {values: [dol_national, state_sum]}}}]
+
+  - name: fct_claims_state_weekly
+    description: Weekly UI claims by state (DOL ETA 539), with 13-week averages against the same weeks of 2017-19.
+    data_tests:
+      - unique_combination: {columns: [state, week_ending]}
+      - min_rows: {min_count: 5000, config: {severity: warn}}
+    columns:
+      - name: iur
+        data_tests: [{value_between: {min_value: 0, max_value: 60}}]
+
+  - name: fct_qcew_areas_quarterly
+    description: QCEW jobs and pay for the U.S., states and metro areas, quarterly since 2017.
+    data_tests:
+      - unique_combination: {columns: [area_fips, ownership, year, qtr]}
+      - min_rows: {min_count: 1000, config: {severity: warn}}
+    columns:
+      - name: employment
+        data_tests: [{value_between: {min_value: 0, max_value: 250000000}}]
+      - name: quarter_start
+        data_tests: [{recency_days: {max_days: 300, config: {severity: warn}}}]
+
+  - name: fct_qcew_county_quarterly
+    description: QCEW jobs and pay for every county, quarterly since 2019.
+    data_tests:
+      - unique_combination: {columns: [fips, year, qtr]}
+      - min_rows: {min_count: 3000, config: {severity: warn}}
+
+  - name: fct_business_applications_monthly
+    description: Census business applications, seasonally adjusted, U.S. and states.
+    data_tests:
+      - unique_combination: {columns: [geo, month]}
+      - min_rows: {min_count: 1000, config: {severity: warn}}
+    columns:
+      - name: applications
+        data_tests: [{value_between: {min_value: 0, max_value: 2000000}}]
+      - name: month
+        data_tests: [{recency_days: {max_days: 100, config: {severity: warn}}}]
+
+  - name: fct_wage_growth_monthly
+    description: Atlanta Fed Wage Growth Tracker series, percent.
+    data_tests:
+      - unique_combination: {columns: [series, smoothing, month]}
+      - min_rows: {min_count: 1000, config: {severity: warn}}
+    columns:
+      - name: value
+        data_tests: [not_null, {value_between: {min_value: -15, max_value: 25}}]
+
+  - name: fct_labor_slack_monthly
+    description: U-6, part time for economic reasons, long-term unemployed share, prime-age participation, real hourly pay, CPI.
+    data_tests:
+      - unique_combination: {columns: [month]}

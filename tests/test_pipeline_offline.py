@@ -14,6 +14,9 @@ def test_offline_run_publishes(tmp_path, monkeypatch):
     assert {d["name"] for d in manifest["datasets"]} >= {"industry_jobs_monthly", "jolts_monthly", "state_monthly"}
     text = (pub / "jolts_monthly.json").read_text()
     assert "NaN" not in text and "Infinity" not in text
+    # the fixture's Idaho Dec 2025 layoffs rate (10.9 after ~1.4, a series that rarely moves) is held
+    holds = json.loads((pub / "anomaly_holds.json").read_text())["holds"]
+    assert any(h["key"] == {"series_id": "JTS000000160000000LDR"} and h["period"] == "2025-12-01" for h in holds)
 
 
 def test_waiting_source_does_not_block_publish(tmp_path, monkeypatch):

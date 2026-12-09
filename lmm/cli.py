@@ -23,7 +23,7 @@ import traceback
 
 from lmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
-ORDER = ["bls", "indeed", "oews"]
+ORDER = ["bls", "indeed", "oews", "claims", "qcew", "bfs", "wage_tracker"]
 
 
 def make_http(offline: bool):
@@ -105,6 +105,14 @@ def waiting_without_data(ingest_results: dict, loaded: dict) -> tuple[str, ...]:
     return tuple(out)
 
 
+def recent_holds(anomalies: dict, days: int = 30) -> list[dict]:
+    """Holds flagged in the last `days` days. Older unreviewed holds stay held and listed on the Data
+    page, but stop keeping the run 'degraded', so one unreviewed blip doesn't hold the alert open forever."""
+    import datetime as dt
+    cut = utcnow() - dt.timedelta(days=days)
+    return [h for h in anomalies.get("holds", []) if dt.datetime.fromisoformat(h.get("first_flagged", "1970-01-01T00:00:00+00:00")) >= cut]
+
+
 def cmd_run(args) -> int:
     from lmm import export as exp
     from lmm import load as ld
@@ -112,6 +120,8 @@ def cmd_run(args) -> int:
 
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
+    from lmm import anomaly
+    report["anomalies"] = anomaly.run()  # holds values far outside their series' usual moves; never blocks
     try:
         report["load"] = ld.load()
         from lmm import completeness
@@ -136,7 +146,7 @@ def cmd_run(args) -> int:
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"
-    elif other_failed or report["stale"]:
+    elif other_failed or report["stale"] or recent_holds(report["anomalies"]) or report["anomalies"].get("error"):
         report["status"] = "degraded"
     else:
         report["status"] = "ok"

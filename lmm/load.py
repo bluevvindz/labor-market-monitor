@@ -28,6 +28,18 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     **{t: {"year": INT, "area": T, "area_title": T, "area_type": T, "occ_code": T, "occ_title": T, "o_group": T,
            "tot_emp": D, "emp_prse": D, "jobs_1000": D, "loc_quotient": D, "h_median": D, "a_median": D,
            "a_mean": D, "fetched_at": TS} for t in ("oews_national", "oews_metro")},
+    "claims_national": {"week_ending": DATE, "ic_nsa": D, "ic_sf": D, "ic_sa": D, "cc_nsa": D, "cc_sf": D, "cc_sa": D,
+                        "iur_nsa": D, "iur_sa": D, "covered_emp": D, "fetched_at": TS},
+    "claims_state": {"state": T, "week_ending": DATE, "reflect_week": DATE, "initial_claims": D, "continued_claims": D,
+                     "covered_emp": D, "fetched_at": TS},
+    "qcew_areas": {"area_fips": T, "own_code": INT, "agglvl_code": INT, "year": INT, "qtr": INT, "disclosure_code": T,
+                   "qtrly_estabs": D, "month1_emplvl": D, "month2_emplvl": D, "month3_emplvl": D,
+                   "total_qtrly_wages": D, "avg_wkly_wage": D, "oty_month3_emplvl_pct_chg": D,
+                   "oty_avg_wkly_wage_pct_chg": D, "fetched_at": TS},
+    "qcew_titles": {"area_fips": T, "area_title": T, "fetched_at": TS},
+    "bfs": {"series": T, "geo": T, "month": DATE, "value": D, "fetched_at": TS},
+    "wage_tracker": {"series": T, "smoothing": T, "month": DATE, "value": D, "fetched_at": TS},
+    "anomaly_holds": {"hold_id": T, "source_table": T, "kind": T, "column_name": T, "period": DATE, "value": D},
     "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},
@@ -67,10 +79,13 @@ def read_state_table() -> pd.DataFrame:
     return pd.DataFrame(rows, columns=list(RAW_SCHEMAS["pipeline_state"]))
 
 
-def read_raw(table: str) -> pd.DataFrame:
+def read_raw(table: str, holds: dict | None = None) -> pd.DataFrame:
     cols = RAW_SCHEMAS[table]
     if table == "pipeline_state":
         return coerce(read_state_table(), cols)
+    if table == "anomaly_holds":
+        from lmm.anomaly import holds_table
+        return coerce(holds_table(), cols)
     files = sorted(table_root(table).glob("*.parquet"))
     frames = [pd.read_parquet(f) for f in files]
     frames = [f for f in frames if not f.empty]
@@ -78,6 +93,9 @@ def read_raw(table: str) -> pd.DataFrame:
     for c in cols:
         if c not in df.columns:
             df[c] = None
+    if holds and holds.get(table):
+        from lmm.anomaly import drop_held
+        df = drop_held(table, df, holds[table])  # values the anomaly check holds for review stay out
     return coerce(df[list(cols)], cols)
 
 
@@ -101,11 +119,13 @@ def coerce(df: pd.DataFrame, cols: dict[str, str]) -> pd.DataFrame:
 def load_duckdb() -> dict[str, int]:
     import duckdb
 
+    from lmm.anomaly import active_holds
+    holds = active_holds()
     con = duckdb.connect(str(warehouse_path()))
     con.execute("CREATE SCHEMA IF NOT EXISTS raw")
     counts = {}
     for table, cols in RAW_SCHEMAS.items():
-        df = read_raw(table)
+        df = read_raw(table, holds)
         select = ", ".join(f'TRY_CAST("{c}" AS {DUCK_TYPES[t]}) AS "{c}"' for c, t in cols.items())
         con.register("src_df", df)
         con.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT {select} FROM src_df")
@@ -118,13 +138,15 @@ def load_duckdb() -> dict[str, int]:
 def load_postgres() -> dict[str, int]:
     import psycopg2
 
+    from lmm.anomaly import active_holds
+    holds = active_holds()
     conn = psycopg2.connect(os.environ["NEON_DATABASE_URL"])
     counts = {}
     with conn:
         with conn.cursor() as cur:
             cur.execute("CREATE SCHEMA IF NOT EXISTS raw")
             for table, cols in RAW_SCHEMAS.items():
-                df = read_raw(table)
+                df = read_raw(table, holds)
                 ddl = ", ".join(f'"{c}" {PG_TYPES[t]}' for c, t in cols.items())
                 # load into a staging table, then swap, so readers never see a half-loaded table
                 cur.execute(f"DROP TABLE IF EXISTS raw.{table}__load")
