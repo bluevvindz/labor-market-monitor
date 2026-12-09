@@ -213,7 +213,7 @@ def flags_vectorized(g: pd.DataFrame, floor: float) -> pd.DataFrame:
     x, per = g["x"], g["period"]
     d = x.diff()
     calm = d.where(~per.between(*PANDEMIC))
-    scale = calm.abs().shift(1).rolling(LOOKBACK, min_periods=MIN_HISTORY).median()
+    scale = calm.abs().shift(1).rolling(LOOKBACK, min_periods=MIN_HISTORY).median().replace(0, float("nan"))
     a = x - x.shift(1)
     b = x - x.shift(1).rolling(3).median()
     move = a.where(a.abs() < b.abs(), b)

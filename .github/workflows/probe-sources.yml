@@ -4,7 +4,7 @@ name: probe-sources
 on:
   push:
     branches: [claude/project-thread-2yyqtn]
-    paths: [.github/workflows/probe-sources.yml]
+    paths: [.github/workflows/probe-sources.yml, lmm/anomaly.py]
 permissions:
   contents: read
 jobs:
