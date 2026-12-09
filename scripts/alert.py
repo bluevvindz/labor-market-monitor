@@ -54,6 +54,16 @@ def describe(report: dict) -> tuple[str, str, str]:
         problems += [f"  - {d}" for d in ver.get("failed", [])[:10]]
         if ver.get("error"):
             problems.append(f"  - verifier error: {ver['error']}")
+    anom = report.get("anomalies") or {}
+    if anom.get("holds"):
+        problems.append("- **Values held for review** (lmm/anomaly.py): each moved far more than its series usually does, "
+                        "so it is left off the site while the rest updates. A hold ends when the next value confirms the "
+                        "new level, the publisher revises it, or a person accepts it in transform/seeds/reviewed_anomalies.csv "
+                        "(copy the id):")
+        problems += [f"  - `{h['id']}`: {h['value']:g} after {h['previous']:g} ({h['ratio']:g}x the usual move)"
+                     for h in anom["holds"][:20]]
+    if anom.get("error"):
+        problems.append(f"- Anomaly check crashed (nothing held this run): {anom['error']}")
     claims = report.get("claims") or {}
     if claims.get("failed"):
         problems.append("- **Claim guards failed: nothing was published.** The site and the data branch keep their last "
@@ -66,6 +76,7 @@ def describe(report: dict) -> tuple[str, str, str]:
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
     names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
     names += [f"incomplete: {p['table']}" for p in incomplete]
+    names += [f"held value: {h['table']} {'/'.join(h['key'].values())} {h['period']}" for h in anom.get("holds", [])[:3]]
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 

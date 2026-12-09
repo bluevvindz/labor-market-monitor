@@ -11,4 +11,10 @@ sources:
       - name: indeed_ai
       - name: oews_national
       - name: oews_metro
+      - name: claims_national
+      - name: claims_state
+      - name: qcew_areas
+      - name: qcew_titles
+      - name: bfs
+      - name: wage_tracker
       - name: pipeline_state

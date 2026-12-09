@@ -23,7 +23,7 @@ import traceback
 
 from lmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
-ORDER = ["bls", "indeed", "oews"]
+ORDER = ["bls", "indeed", "oews", "claims", "qcew", "bfs", "wage_tracker"]
 
 
 def make_http(offline: bool):
@@ -112,6 +112,8 @@ def cmd_run(args) -> int:
 
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
+    from lmm import anomaly
+    report["anomalies"] = anomaly.run()  # holds values far outside their series' usual moves; never blocks
     try:
         report["load"] = ld.load()
         from lmm import completeness
@@ -136,7 +138,7 @@ def cmd_run(args) -> int:
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"
-    elif other_failed or report["stale"]:
+    elif other_failed or report["stale"] or report["anomalies"].get("holds") or report["anomalies"].get("error"):
         report["status"] = "degraded"
     else:
         report["status"] = "ok"
