@@ -50,10 +50,10 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     </div>
     <div class="playbar quiet">
       <button class="btn ghost" id="play" type="button" aria-pressed="false">▶ Replay since 2020</button>
-      <input type="range" id="t" aria-label="Month" />
-      <button class="linkbtn" id="today" type="button" hidden>Back to today</button>
+      <span id="scrub" class="scrub" hidden><input type="range" id="t" aria-label="Month" />
+      <button class="linkbtn" id="today" type="button" hidden>Back to today</button></span>
     </div>
-    <p class="source">Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Normal: each state's own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market. Map shapes: US Census Bureau via us-atlas.</p>
+    <p class="source">Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Normal: each state's own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market. Job postings: Indeed Hiring Lab (CC BY 4.0). Map shapes: US Census Bureau via us-atlas.</p>
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>
@@ -63,7 +63,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
     <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
   </section>
-  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where February 2020 = 100` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.</p>
+  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.</p>
 
   <section class="band grid2">
     <div class="panel">
@@ -99,7 +99,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     const full = (i) => D.states.filter((s) => s.ur[i] != null).length >= 48;
     let last = M.length - 1; while (last > 0 && !full(last)) last--;
     const first = Math.max(0, iOf('2020-01'));
-    const CAP = 2;
+    const CAP = 2.5;
     const sg = (v, d = 1) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; };
     // within a tenth of a point of normal counts as about normal
     const side = (v) => (v == null ? null : v > 0.1 ? 'above' : v < -0.1 ? 'below' : 'near');
@@ -120,10 +120,10 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       callouts: () => {
         const vs = D.states.map((s) => [s, gap(s, t)]).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]);
         if (!vs.length) return [];
-        const pick = [vs[0], vs[1], vs.at(-1)].filter((x, i, a) => x && a.indexOf(x) === i);
-        return pick.map(([s, v]) => ({ abbr: s.abbr, text: `${s.name} ${sg(v)}` }));
+        const pick = [vs[0], vs.at(-1)].filter((x, i, a) => x && a.indexOf(x) === i);
+        return pick.map(([s, v]) => ({ abbr: s.abbr, text: `${s.name} ${sg(v)} pts` }));
       },
-      onSelect: (a) => { S.s = a || ''; $('jump-state').value = S.s; save(); drawSide(!!a); },
+      onSelect: (a) => { S.s = a || ''; $('jump-state').value = S.s; save(); drawSide(!!a); if (a && innerWidth < 860) setTimeout(() => $('side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 750); },
       onUserAction: () => stopSweep(),
     });
 
@@ -147,26 +147,30 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       const s = by.get(S.s), el = $('side');
       chart?.destroy(); chart = null;
       if (!s) {
-        const u = D.us[t], v = u == null || usN == null ? null : u - usN;
-        el.innerHTML = `<div class="k">United States, ${monthName(M[t])}</div><div class="v"><span id="sv"></span></div><div class="d">unemployed${v == null ? '' : `, ${sg(v)} points vs the 2017-19 normal of ${usN.toFixed(1)}%`}</div><p class="hint side-cta">Click any state to zoom in.</p>`;
-        countUp($('sv'), u, (x) => `${x.toFixed(1)}%`, animate ? 650 : 0);
+        const vs = D.states.map((x) => [x, gap(x, t)]).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]);
+        const li = ([x, v]) => `<li><button class="linkbtn" type="button" data-a="${x.abbr}">${esc(x.name)}</button> <b>${sg(v)} pts</b></li>`;
+        el.innerHTML = `<div class="k">Against their own normal, ${monthName(M[t])}</div><h3 class="side-h">Furthest above</h3><ul class="facts">${vs.slice(0, 3).map(li).join('')}</ul><h3 class="side-h">Furthest below</h3><ul class="facts">${vs.slice(-3).reverse().map(li).join('')}</ul><p class="hint">Click any state on the map to zoom in.</p>`;
         return;
       }
       const v = gap(s, t), ya = t >= 12 ? s.ur[t - 12] : null, p = s.post.findLastIndex((x) => x != null);
       el.innerHTML = `<div class="k">${esc(s.name)}, ${monthName(M[t])}</div><div class="v"><span id="sv"></span></div><div class="d">unemployed</div>
         <ul class="facts">
           <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 normal (${s.n.toFixed(1)}%)</li>
-          <li>${ya == null ? 'No figure for a year earlier' : `<b>${ya.toFixed(1)}%</b> a year earlier`}</li>
-          ${p >= 0 ? `<li><b>${Math.round(s.post[p])}</b> job postings index, ${monthName(M[p])} (1 Feb 2020 = 100)</li>` : ''}
+          <li>${ya != null ? `<b>${ya.toFixed(1)}%</b> a year earlier` : M[t - 12] === '2025-10' ? 'No October 2025 figure (2025 federal shutdown)' : 'No figure for a year earlier'}</li>
+          ${p >= 0 && t === last ? `<li>Job postings on Indeed: <b>${Math.round(s.post[p])}</b> in ${monthName(M[p])}, where 100 = the level on 1 Feb 2020</li>` : ''}
         </ul>
         <div class="fig mini" id="side-fig"></div>
         <a class="side-cta" href="${base}/places/${s.abbr.toLowerCase()}/">All of ${esc(s.name)}'s numbers →</a>`;
       countUp($('sv'), s.ur[t], (x) => `${x.toFixed(1)}%`, animate ? 700 : 0);
-      chart = lineChart($('side-fig'), { months: M, from: '2017-01', to: M[last], eras: D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime'), direct: true, fmt: (x) => `${x.toFixed(1)}%`, unit: '% unemployed', label: `Unemployment rate, ${s.name}`,
+      chart = lineChart($('side-fig'), { months: M, from: '2017-01', to: M[last], eras: D.eras.filter((e) => e.kind === 'recession'), direct: true, fmt: (x) => `${x.toFixed(1)}%`, unit: '% unemployed', label: `Unemployment rate, ${s.name}`,
         series: [{ name: s.abbr, color: css('--brick'), values: s.ur }, { name: 'US', color: css('--ink'), values: D.us }] });
     }
+    // the era a month falls in, so the replay always names where it is (a recession beats the wider regime)
+    const eraOf = (m) => { const in_ = D.eras.filter((e) => (e.kind === 'recession' || e.kind === 'regime') && e.start <= m && (!e.end || m <= e.end)); return (in_.find((e) => e.kind === 'recession') || in_[0])?.label; };
     function render(animate) {
-      $('when').textContent = monthName(M[t]);
+      const era = eraOf(M[t]);
+      $('when').textContent = t === last && !timer && !sweep ? '' : `${monthName(M[t])}${era ? ` · ${era}` : ''}`;
+      $('scrub').hidden = t === last && !timer;
       range.value = t;
       $('today').hidden = t === last || !!sweep;
       map.update(values());
@@ -187,8 +191,9 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       t = first; render(false); sweep = requestAnimationFrame(step);
       for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, stopSweep, { once: true, passive: true });
     } else render(false);
-    if (S.s) map.select(S.s, true);
     $('jump-state').innerHTML += [...D.states].sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<option value="${s.abbr}">${esc(s.name)}</option>`).join('');
+    if (S.s) map.select(S.s, true);
+    $('side').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-a]'); if (b) { stopSweep(); map.select(b.dataset.a); } });
     $('jump-state').addEventListener('change', () => { stopSweep(); map.select($('jump-state').value || null); });
 
     function stop() { if (!timer) return; clearInterval(timer); timer = null; $('play').textContent = '▶ Replay since 2020'; $('play').setAttribute('aria-pressed', 'false'); save(); render(); }

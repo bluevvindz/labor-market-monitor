@@ -164,7 +164,7 @@ footer p { max-width: none; }
 .usmap .um-counties path { stroke: var(--panel); stroke-width: calc(.6px / var(--k, 1)); opacity: 0; animation: um-in .5s ease forwards; }
 .usmap .um-counties path:hover { stroke: var(--ink); stroke-width: calc(1.4px / var(--k, 1)); }
 @keyframes um-in { from { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.6); } to { opacity: 1; transform-box: fill-box; transform-origin: center; transform: scale(1); } }
-.usmap .um-glow { fill: none; stroke: var(--cool); stroke-width: calc(2.4px / var(--k, 1)); filter: url(#um-glow); pointer-events: none; animation: um-pulse 1.6s ease 1; }
+.usmap .um-glow { fill: none; stroke: var(--ink); stroke-width: calc(2.4px / var(--k, 1)); filter: url(#um-glow); pointer-events: none; animation: um-pulse 1.6s ease 1; }
 @keyframes um-pulse { 0% { stroke-opacity: 0; } 30% { stroke-opacity: 1; } 100% { stroke-opacity: .8; } }
 .usmap .um-small { transition: opacity .3s; }
 .usmap .um-small g { cursor: pointer; }
@@ -195,3 +195,10 @@ footer p { max-width: none; }
 @media (max-width: 860px) { .mapwrap { grid-template-columns: 1fr; } .mapwrap .side .v { font-size: 36px; } }
 .crumb { font-size: 14px; margin: 0 0 6px; }
 [hidden] { display: none !important; }
+/* phone: the small-state boxes are too small to tap, so the jump menu takes over */
+.usmap.narrow .um-small { display: none; }
+.mapwrap .map-foot select { min-height: 44px; }
+.mapwrap .side-h { font-size: 14px; margin: 12px 0 0; }
+.mapwrap .facts .linkbtn { font-size: 14px; }
+.playbar .scrub { display: contents; }
+.playbar .scrub[hidden] { display: none !important; }

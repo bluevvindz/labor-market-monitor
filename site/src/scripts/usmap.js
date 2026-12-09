@@ -107,7 +107,7 @@ export function usMap(box, geo, opts) {
   svg.addEventListener('click', (ev) => { const a = pick(ev); if (a) { opts.onUserAction?.(); select(a === sel ? null : a); } else if (sel && !ev.target.closest('.um-counties')) select(null); });
   svg.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' && ev.key !== ' ') return; const a = pick(ev); if (a) { ev.preventDefault(); opts.onUserAction?.(); select(a === sel ? null : a); } });
   back.addEventListener('click', () => select(null));
-  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && sel) select(null); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && sel && !opts.noBack) select(null); });
   svg.addEventListener('mousemove', (ev) => {
     const c = ev.target.closest('.um-counties path'), a = c ? null : pick(ev);
     const html = c ? opts.countyTip?.(c.dataset.f, c.dataset.n, countyVals) : a && (!sel || a === sel) ? opts.tip(a) : null;
@@ -119,7 +119,7 @@ export function usMap(box, geo, opts) {
   });
   svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   // text in map units would shrink with the map on a phone: scale it back up to a readable size
-  new ResizeObserver(() => { const w = box.clientWidth; if (w) svg.style.setProperty('--s', Math.max(1, (W / w) * 0.8).toFixed(2)); }).observe(box);
+  new ResizeObserver(() => { const w = box.clientWidth; if (!w) return; svg.style.setProperty('--s', Math.max(1, (W / w) * 0.8).toFixed(2)); box.classList.toggle('narrow', w < 560); }).observe(box);
   return { update, select, get selected() { return sel; }, byAbbr: by };
 }
 

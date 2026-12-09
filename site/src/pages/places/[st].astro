@@ -9,9 +9,10 @@ export function getStaticPaths() {
   return geo().states.map((s) => ({ params: { st: s.abbr.toLowerCase() }, props: { abbr: s.abbr, fips: s.fips, name: s.name } }));
 }
 const { abbr, fips, name } = Astro.props;
+const the = abbr === 'DC' ? 'the ' : '';
 ---
-<Base title={name} description={`${name}'s job market: unemployment against its own normal, layoffs, hiring, job postings, and its metro areas and counties.`}>
-  <p class="crumb"><a href={u('/')}>← US map</a> · <a href={u('/places')}>All states</a></p>
+<Base title={name} description={`How ${the}${name}'s job market compares with its own normal: unemployment, layoffs, hiring and job postings, by month since 2000.`}>
+  <p class="crumb"><a href={u('/places')}>← All states</a></p>
   <h1>{name}</h1>
   <p class="lede short-m" id="say"></p>
   <div class="mapwrap">
@@ -36,7 +37,7 @@ const { abbr, fips, name } = Astro.props;
     <div class="panel"><h3>Layoffs, % of workers each month</h3><div class="fig short" id="f-lay"></div></div>
     <div class="panel"><h3>Hiring, % of workers each month</h3><div class="fig short" id="f-hire"></div></div>
   </section>
-  <p class="source">3-month averages. Dashed line: {name}'s 2017 to 2019 average. BLS state JOLTS, which BLS now publishes once a year, so these end in December 2025.</p>
+  <p class="source">3-month averages. Dashed line: {name}'s 2017 to 2019 average. BLS state JOLTS, which BLS now publishes once a year, so these end in <span id="jolts-end">the latest year BLS has published</span>.</p>
 
   <section class="band" id="s-metro" hidden>
     <h2>Metro areas</h2>
@@ -57,12 +58,12 @@ const { abbr, fips, name } = Astro.props;
   <p class="source">Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Job postings: Indeed Hiring Lab (CC BY 4.0), 1 February 2020 = 100. <a href={u('/data')}>Data and downloads</a>.</p>
 
   <script define:vars={{ ABBR: abbr, FIPS: fips }}>
-    window.__ST = { abbr: ABBR, fips: FIPS };
+    window.__ST = { abbr: ABBR, fips: FIPS, the: ABBR === 'DC' ? 'the ' : '' };
   </script>
   <script>
     import { usMap, divColor, countUp } from '../../scripts/usmap.js';
     import { lineChart, monthName, esc } from '../../scripts/chart.js';
-    const { abbr: A, fips: F } = window.__ST;
+    const { abbr: A, fips: F, the: THE } = window.__ST;
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const $ = (id) => document.getElementById(id);
@@ -89,7 +90,7 @@ const { abbr, fips, name } = Astro.props;
     const pos = rank.findIndex(([a]) => a === A) + 1;
     const ya = t >= 12 ? S.ur[t - 12] : null;
     $('say').textContent = S.ur[t] == null ? `No unemployment figure for ${S.name} yet.`
-      : `In ${monthName(M[t])}, ${S.ur[t].toFixed(1)}% of ${S.name}'s workforce was unemployed, ${Math.abs(v) <= 0.1 ? 'about the same as' : `${Math.abs(v).toFixed(1)} points ${v > 0 ? 'above' : 'below'}`} its own 2017 to 2019 normal of ${S.n.ur.toFixed(1)}%.${ya != null ? ` A year earlier it was ${ya.toFixed(1)}%.` : ''}`;
+      : `In ${monthName(M[t])}, ${S.ur[t].toFixed(1)}% of ${THE}${S.name}'s workforce was unemployed, ${Math.abs(v) <= 0.1 ? 'about the same as' : `${Math.abs(v).toFixed(1)} points ${v > 0 ? 'above' : 'below'}`} its own 2017 to 2019 normal of ${S.n.ur.toFixed(1)}%.${ya != null ? ` A year earlier it was ${ya.toFixed(1)}%.` : M[t - 12] === '2025-10' ? ' There is no figure for a year earlier: the 2025 federal shutdown stopped the October 2025 survey.' : ''}`;
 
     // ---- map: opens zoomed in on this state; another state goes to its page, "all states" goes home ----
     let countyMap = null;
@@ -114,7 +115,7 @@ const { abbr, fips, name } = Astro.props;
       <ul class="facts">
         <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 normal (${S.n.ur?.toFixed(1)}%)</li>
         ${pos ? `<li>Ranks <b>${pos} of ${rank.length}</b>, where 1 is furthest above its own normal</li>` : ''}
-        ${p >= 0 ? `<li><b>${Math.round(S.post[p])}</b> job postings index, ${monthName(M[p])} (1 Feb 2020 = 100)</li>` : ''}
+        ${p >= 0 ? `<li>Job postings on Indeed: <b>${Math.round(S.post[p])}</b> in ${monthName(M[p])}, where 100 = the level on 1 Feb 2020</li>` : ''}
       </ul>`;
     countUp($('sv'), S.ur[t], (x) => `${x.toFixed(1)}%`, 800);
 
@@ -122,6 +123,7 @@ const { abbr, fips, name } = Astro.props;
     lineChart($('f-ur'), { months: M, from: M[0], to: M[lastOf(D.us)], eras: bands, unit: '% unemployed', direct: true, fmt: (x) => `${x.toFixed(1)}%`, label: `Unemployment rate, ${S.name} and US`,
       series: [{ name: S.name, color: css('--brick'), values: S.ur }, { name: 'United States', color: css('--ink'), values: D.us }] });
     const avg3 = (arr, i) => (i < 2 || arr[i] == null || arr[i - 1] == null || arr[i - 2] == null ? null : (arr[i] + arr[i - 1] + arr[i - 2]) / 3);
+    { const e = lastOf(S.lay); if (e >= 0) $('jolts-end').textContent = monthName(M[e]); }
     for (const [k, id] of [['lay', 'f-lay'], ['hire', 'f-hire']]) {
       const e = lastOf(S[k]);
       if (e < 0) { $(id).textContent = 'No data published.'; continue; }
