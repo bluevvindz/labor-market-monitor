@@ -47,6 +47,7 @@ class Spec:
     transform: Callable[[pd.DataFrame], pd.Series] | str = "log"   # 'log' (levels) or 'diff' (rates, % changes)
     floor: float = 0.02          # minimum move to flag, in transformed units
     where: Callable[[pd.DataFrame], pd.Series] | None = None
+    k: float = K                 # noisier series get a higher multiple
     extra: dict = field(default_factory=dict)
 
 
@@ -65,7 +66,9 @@ SPECS = [
     Spec("bls_series", ["series_id"], "month", "value", transform="bls"),
     Spec("claims_national", [], "week_ending", "ic_sa", floor=0.15),
     Spec("claims_national", [], "week_ending", "cc_sa", floor=0.08),
-    Spec("bfs", ["series", "geo"], "month", "value", floor=0.15),
+    # state business applications are lumpy (bulk filings, year-end effects): backtest 2010-19 held
+    # 3.5 per 1,000 at K=8, so they need a bigger move
+    Spec("bfs", ["series", "geo"], "month", "value", floor=0.2, k=12.0),
     Spec("wage_tracker", ["series", "smoothing"], "month", "value", transform="diff", floor=0.6),
     Spec("indeed_postings", ["variable"], "date", "index_sa", floor=0.03),
     Spec("indeed_sector", ["variable", "sector"], "date", "index_sa", floor=0.05),
@@ -123,7 +126,7 @@ def hold_id(table: str, value_col: str, key: dict, period) -> str:
     return f"{table}|{value_col}|" + "|".join(f"{k}={v}" for k, v in sorted(key.items())) + f"|{pd.Timestamp(period).date()}"
 
 
-def judge(g: pd.DataFrame, i: int, floor: float, held: set[int]) -> dict | None:
+def judge(g: pd.DataFrame, i: int, floor: float, held: set[int], k: float = K) -> dict | None:
     """Is observation i an outlier against the series before it (held observations left out)?"""
     prev = g.iloc[:i].drop(index=[j for j in held if j < i], errors="ignore")
     if len(prev) < MIN_HISTORY + 1:
@@ -141,7 +144,7 @@ def judge(g: pd.DataFrame, i: int, floor: float, held: set[int]) -> dict | None:
     x = float(g.loc[i, "x"])
     a, b = x - float(prev["x"].iloc[-1]), x - float(prev["x"].iloc[-3:].median())
     move = a if abs(a) < abs(b) else b
-    if abs(move) > K * scale and abs(move) > floor:
+    if abs(move) > k * scale and abs(move) > floor:
         return {"move": move, "scale": scale, "ratio": abs(move) / scale, "previous": float(prev["value"].iloc[-1]),
                 "ref": x - move}
     return None
@@ -192,7 +195,7 @@ def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
                     continue
                 if ids[i] in old and any(r["id"] == ids[i] and not r["released"].startswith("revised") for r in released):
                     continue
-                j = judge(g, i, floor, held_idx)
+                j = judge(g, i, floor, held_idx, spec.k)
                 if not j:
                     continue
                 if confirmed(g, i, j["ref"], j["move"]):
@@ -208,7 +211,7 @@ def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
     return {"holds": holds, "released": released, "new": new}
 
 
-def flags_vectorized(g: pd.DataFrame, floor: float) -> pd.DataFrame:
+def flags_vectorized(g: pd.DataFrame, floor: float, k: float = K) -> pd.DataFrame:
     """The same rule as judge() and confirmed(), for every observation at once (no holds), for backtests."""
     x, per = g["x"], g["period"]
     d = x.diff()
@@ -217,7 +220,7 @@ def flags_vectorized(g: pd.DataFrame, floor: float) -> pd.DataFrame:
     a = x - x.shift(1)
     b = x - x.shift(1).rolling(3).median()
     move = a.where(a.abs() < b.abs(), b)
-    flag = (move.abs() > K * scale) & (move.abs() > floor) & ~per.between(*PANDEMIC)
+    flag = (move.abs() > k * scale) & (move.abs() > floor) & ~per.between(*PANDEMIC)
     after = x.shift(-1) - (x - move)
     conf = (after * move > 0) & (after.abs() >= CONFIRM * move.abs())
     return g.assign(move=move, scale=scale, flag=flag & ~conf)
@@ -234,7 +237,7 @@ def backtest(start: str = "2010-01-01", end: str = "2019-12-31") -> pd.DataFrame
         examples = []
         for key, g, floor in _series(spec, cache[spec.table], units):
             n_series += 1
-            f = flags_vectorized(g, floor)
+            f = flags_vectorized(g, floor, spec.k)
             f = f[f["period"].between(pd.Timestamp(start), pd.Timestamp(end))]
             n_obs += len(f)
             hit = f[f["flag"]]

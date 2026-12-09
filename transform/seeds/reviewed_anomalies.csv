@@ -1,1 +1,3 @@
 hold_id,value,decision,reviewed,note
+bls_series|value|series_id=JTS000000020000000HIR|2025-10-01,10.4,accept,2026-12-09,"Alaska hires rate as BLS published it; October 2024 was 11.0, so it recurs each October (seasonal work the adjustment doesn't remove), not an error"
+qcew_areas|oty_month3_emplvl_pct_chg|area_fips=35000|own_code=1|2025-10-01,-10.9,accept,2026-12-09,"New Mexico federal jobs, Q4 2025: real; federal employment fell sharply nationwide in October 2025 when the deferred resignation program ended (BLS: https://www.bls.gov/opub/ted/2026/federal-employment-reached-lowest-level-since-2014.htm)"

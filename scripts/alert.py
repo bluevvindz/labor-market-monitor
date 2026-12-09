@@ -55,6 +55,10 @@ def describe(report: dict) -> tuple[str, str, str]:
         if ver.get("error"):
             problems.append(f"  - verifier error: {ver['error']}")
     anom = report.get("anomalies") or {}
+    import datetime as dt
+    cut = dt.datetime.now(dt.UTC) - dt.timedelta(days=30)
+    fresh = [h for h in anom.get("holds", []) if dt.datetime.fromisoformat(h.get("first_flagged", "1970-01-01T00:00:00+00:00")) >= cut]
+    anom = {**anom, "holds": fresh}
     if anom.get("holds"):
         problems.append("- **Values held for review** (lmm/anomaly.py): each moved far more than its series usually does, "
                         "so it is left off the site while the rest updates. A hold ends when the next value confirms the "

@@ -105,6 +105,14 @@ def waiting_without_data(ingest_results: dict, loaded: dict) -> tuple[str, ...]:
     return tuple(out)
 
 
+def recent_holds(anomalies: dict, days: int = 30) -> list[dict]:
+    """Holds flagged in the last `days` days. Older unreviewed holds stay held and listed on the Data
+    page, but stop keeping the run 'degraded', so one unreviewed blip doesn't hold the alert open forever."""
+    import datetime as dt
+    cut = utcnow() - dt.timedelta(days=days)
+    return [h for h in anomalies.get("holds", []) if dt.datetime.fromisoformat(h.get("first_flagged", "1970-01-01T00:00:00+00:00")) >= cut]
+
+
 def cmd_run(args) -> int:
     from lmm import export as exp
     from lmm import load as ld
@@ -138,7 +146,7 @@ def cmd_run(args) -> int:
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"
-    elif other_failed or report["stale"] or report["anomalies"].get("holds") or report["anomalies"].get("error"):
+    elif other_failed or report["stale"] or recent_holds(report["anomalies"]) or report["anomalies"].get("error"):
         report["status"] = "degraded"
     else:
         report["status"] = "ok"
