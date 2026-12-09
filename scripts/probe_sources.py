@@ -1,57 +1,44 @@
-"""Temporary probe (deleted before merge): prints shapes and a few rows of public sources."""
-import io, re, requests, pandas as pd
+"""Temporary probe (deleted before merge), round 2."""
+import io, re, json, requests, pandas as pd
 UA = {"User-Agent": "labor-market-monitor probe (+https://github.com/bluevvindz/labor-market-monitor)"}
+def show(tag, r): print(f"\n=== {tag} -> {getattr(r,'status_code',r)} {len(getattr(r,'content',b''))}B {getattr(r,'headers',{}).get('content-type') if r is not None else ''}")
 def get(u, **kw):
+    try: r = requests.get(u, headers=UA, timeout=120, **kw)
+    except Exception as e: r = None; print(e)
+    show(u, r); return r
+# DOL national SA weekly claims
+for ft in ["xml", "xls"]:
     try:
-        r = requests.get(u, headers=UA, timeout=120, **kw); print(f"\n=== {u} -> {r.status_code} {len(r.content)}B {r.headers.get('content-type')}"); return r
-    except Exception as e:
-        print(f"\n=== {u} -> ERR {e}"); return None
-def post(u, data):
-    try:
-        r = requests.post(u, data=data, headers=UA, timeout=120); print(f"\n=== POST {u} {data} -> {r.status_code} {len(r.content)}B {r.headers.get('content-type')}"); return r
-    except Exception as e:
-        print(f"\n=== POST {u} -> ERR {e}"); return None
-def csvhead(r, n=4):
-    if r is None or r.status_code != 200: return
-    try:
-        df = pd.read_csv(io.BytesIO(r.content), low_memory=False); print(df.shape); print(df.head(n).to_string()); print(df.tail(n).to_string())
-        return df
-    except Exception as e: print("parse err", e, r.content[:300])
-
-r = get("https://oui.doleta.gov/unemploy/claims.asp")
-if r is not None:
-    for m in re.findall(r"<form[^>]*>|<(?:input|select)[^>]*>|<option[^>]*>[^<]{0,30}", r.text)[:80]: print(m)
-df = csvhead(get("https://oui.doleta.gov/unemploy/csv/ar539.csv"))
-if df is not None: print(df["st"].nunique(), df["rptdate"].min(), df["rptdate"].max())
-for u in ["https://oui.doleta.gov/unemploy/wkclaims/report.asp"]:
-    for d in [{"level": "nat", "strtdate": "2024", "enddate": "2026", "filetype": "csv"},
-              {"level": "nat", "strt_yr": "2024", "end_yr": "2026", "data_type": "csv"}]:
-        r = post(u, d)
-        if r is not None: print(r.text[:800])
-
-for q in ["2026/2", "2026/1", "2025/4"]:
-    r = get(f"https://data.bls.gov/cew/data/api/{q}/industry/10.csv")
-    df = csvhead(r, 2)
-    if df is not None:
-        print(df["agglvl_code"].value_counts().head(12).to_string()); break
-csvhead(get("https://data.bls.gov/cew/data/api/2026/1/area/C4266.csv"), 3)
-
-df = csvhead(get("https://www.census.gov/econ/bfs/csv/bfs_monthly.csv"), 3)
-if df is not None:
-    for c in df.columns[:8]: print(c, df[c].unique()[:12])
-get("https://www.census.gov/econ/bfs/csv/date_table.csv")
-
-r = get("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/wage-growth-tracker/wage-growth-data.xlsx")
-if r is not None and r.status_code == 200:
-    x = pd.read_excel(io.BytesIO(r.content), sheet_name=None, header=None)
-    for s, d in x.items():
-        print("SHEET", s, d.shape); print(d.iloc[:4, :12].to_string())
-
-r = get("https://data.ny.gov/api/catalog/v1?q=WARN&only=datasets&limit=5")
+        r = requests.post("https://oui.doleta.gov/unemploy/wkclaims/report.asp", headers=UA, timeout=120,
+                          data={"level": "us", "final_yr": "2027", "strtdate": "1967", "enddate": "2026", "filetype": ft, "submit": "Submit"})
+        show("POST nat " + ft, r); print(r.text[:1500]); print("...TAIL", r.text[-1200:])
+    except Exception as e: print(e)
+r = requests.post("https://oui.doleta.gov/unemploy/wkclaims/report.asp", headers=UA, timeout=120,
+                  data={"level": "state", "final_yr": "2027", "strtdate": "2026", "enddate": "2026", "filetype": "xml", "states[]": ["CA", "TX"], "submit": "Submit"})
+show("POST state xml", r); print(r.text[:1200])
+# ETA 539 data map
+r = get("https://oui.doleta.gov/dmstree/handbooks/402/402_4/4024c6/4024c6.pdf")
 if r is not None and r.ok:
-    for res in r.json().get("results", []): print(res["resource"]["id"], res["resource"]["name"], res["resource"].get("data_updated_at"))
-for u in ["https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN", "https://www.twc.texas.gov/data-reports/warn-notice",
-          "https://esd.wa.gov/about-employees/WARN"]:
+    from pypdf import PdfReader
+    pr = PdfReader(io.BytesIO(r.content)); txt = "\n".join((p.extract_text() or "") for p in pr.pages)
+    i = txt.find("539"); hits = [m.start() for m in re.finditer(r"ETA\s*539", txt)]
+    print("hits", hits[:20])
+    for h in hits[:3]: print(txt[h:h+3500]); print("-----")
+# WARN options
+r = get("https://data.ny.gov/resource/8w53-c4f6.json?$order=:id DESC&$limit=3")
+if r is not None and r.ok: print(json.dumps(r.json()[:2], indent=1)[:1500])
+r = get("https://data.ny.gov/api/views/8w53-c4f6.json")
+if r is not None and r.ok: j = r.json(); print(j.get("name"), j.get("rowsUpdatedAt"), [c["fieldName"] for c in j.get("columns", [])])
+for u in ["https://edd.ca.gov/siteassets/files/jobs_and_training/warn/warn_report1.xlsx",
+          "https://www.twc.texas.gov/sites/default/files/oei/docs/warn-act-listings-2026-twc.xlsx",
+          "https://www.dol.gov/agencies/eta/layoffs/warn"]:
     r = get(u)
-    if r is not None and r.ok:
-        print(sorted(set(re.findall(r'href="([^"]+\.(?:xlsx|xls|csv|pdf)[^"]*)"', r.text, re.I)))[:15])
+    if r is not None and r.ok and "html" in r.headers.get("content-type", ""):
+        print(sorted(set(re.findall(r'href="([^"]*warn[^"]*)"', r.text, re.I)))[:20])
+# BLS series check (public API v2, no key)
+ids = ["CUSR0000SA0", "CUUR0000SA0", "LNS13327709", "LNS12032194", "LNS13025703", "LNS11300060", "CES0500000013",
+       "CES0500000032", "LNS13008636", "CIU2020000000000I", "CES0500000008"]
+r = requests.post("https://api.bls.gov/publicAPI/v2/timeseries/data/", json={"seriesid": ids, "startyear": "2025", "endyear": "2026", "catalog": True}, headers=UA, timeout=120)
+j = r.json(); print(j.get("status"), j.get("message"))
+for s in j.get("Results", {}).get("series", []):
+    d = s.get("data", []); print(s["seriesID"], (s.get("catalog") or {}).get("series_title"), d[0]["year"] + d[0]["period"] + "=" + d[0]["value"] if d else "NO DATA")
