@@ -63,7 +63,6 @@ const client = { months, S, stats, last };
     <h2 id="line-h">Month by month</h2>
     <div class="panel">
       <div class="fig" id="line"></div>
-      <div class="legend" id="line-legend"></div>
       <p class="hint">Drag across the chart to zoom in. Shading marks the eras.</p>
     </div>
     <div class="panel" style="margin-top:14px">
@@ -167,14 +166,13 @@ const client = { months, S, stats, last };
       const draw = (a, b) => {
         charts.forEach((c) => c.destroy()); charts = [];
         $('line-h').textContent = e && a === e.start ? `Month by month: ${e.label}` : 'Month by month';
-        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
+        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: '% of the labor force', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
           series: [{ name: NAME[St.k], color: css('--brick'), values: Y.S[St.k] }, { name: 'Aged 25 to 54', color: css('--ink'), values: Y.S.prime }] }));
         const rr = Y.S[St.k].map((v, i) => (v == null || !Y.S.prime[i] ? null : v / Y.S.prime[i]));
-        charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
+        charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, unit: 'Times the rate for ages 25 to 54', fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
       };
       draw(from, to);
       $('ratio-h').textContent = `${NAME[St.k]} rate ÷ aged 25 to 54 rate`;
-      $('line-legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>${NAME[St.k]}</span><span><i style="background:${css('--ink')}"></i>Aged 25 to 54</span>`;
     }
     $('age').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.k = b.dataset.k; render(); });
     $('mode').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.m = b.dataset.m; render(); });
