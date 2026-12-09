@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import { rows, metaOf, monthLabel } from '../lib/data.js';
+const nat = rows('national_monthly');
+const ym = (m) => String(m).slice(0, 7);
+const months = nat.map((r) => ym(r.month));
+const col = (k) => nat.map((r) => (r[k] == null ? null : Number(r[k])));
+const S = { y2024: col('unemployment_rate_20_24'), y2534: col('unemployment_rate_25_34'), y1619: col('unemployment_rate_16_19'), prime: col('unemployment_rate_25_54') };
+const last = (() => { for (let i = months.length - 1; i >= 0; i--) if (S.y2024[i] != null && S.prime[i] != null) return i; return -1; })();
+
+// Era rows: the site's eras table (the 2020 recession folds into the pandemic row, which it overlaps),
+// with the stretches between eras filled in so every month since 1990 sits in exactly one row.
+const tbl = rows('eras').filter((e) => e.era_id !== 'covid_recession').map((e) => ({ id: e.era_id, label: e.label, start: ym(e.start_month), end: e.end_month && /^\d{4}-\d{2}/.test(String(e.end_month)) ? ym(e.end_month) : months[last], ai: e.era_id === 'ai_era' }))
+  .sort((a, b) => (a.start < b.start ? -1 : 1));
+const prev = (m) => months[months.indexOf(m) - 1], next = (m) => months[months.indexOf(m) + 1];
+const eras = [];
+let cur = months[0];
+for (const e of tbl) {
+  const gapEnd = prev(e.start);
+  // fill gaps of a year or more; shorter ones (Jan-Jun 1990, Jan-Feb 2020) are left out
+  if (gapEnd && cur <= gapEnd && months.indexOf(gapEnd) - months.indexOf(cur) >= 11) eras.push({ id: `gap_${cur}`, label: `${cur.slice(0, 4)} to ${gapEnd.slice(0, 4)}`, start: cur, end: gapEnd, ai: false });
+  eras.push(e);
+  cur = next(e.end) || e.end;
+}
+const avg = (arr, a, b) => { let s = 0, k = 0; for (let i = months.indexOf(a); i <= months.indexOf(b); i++) if (arr[i] != null) { s += arr[i]; k++; } return k ? s / k : null; };
+const stats = eras.filter((e) => months.includes(e.start) && months.includes(e.end)).map((e) => ({ ...e, prime: avg(S.prime, e.start, e.end), y2024: avg(S.y2024, e.start, e.end), y2534: avg(S.y2534, e.start, e.end), y1619: avg(S.y1619, e.start, e.end) }))
+  .filter((e) => e.prime != null && e.y2024 != null && e.y2534 != null && e.y1619 != null);
+
+// Headline, generated from the data: the AI-era ratio against the range of every earlier era.
+const ai = stats.find((e) => e.ai);
+const before = stats.filter((e) => !e.ai);
+const ratio = (e, k = 'y2024') => (e && e[k] != null && e.prime ? e[k] / e.prime : null);
+const rs = before.map((e) => ratio(e)).filter((v) => v != null);
+const lo = Math.min(...rs), hi = Math.max(...rs), r = rs.length >= 3 ? ratio(ai) : null;
+const where = r == null ? null : r > hi ? 'higher than in any earlier era since 1990' : r < lo ? 'lower than in any earlier era since 1990' : `inside the range of earlier eras since 1990 (${lo.toFixed(2)} to ${hi.toFixed(2)} times)`;
+// name every era that rounds to the lowest or highest value, so a near tie is not shown as a clear winner
+const near = (v) => before.filter((e) => ratio(e) != null && ratio(e).toFixed(2) === v.toFixed(2)).map((e) => e.label.toLowerCase());
+const andJoin = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+const loNames = rs.length ? andJoin(near(lo)) : '', hiNames = rs.length ? andJoin(near(hi)) : '';
+const latest = monthLabel(metaOf('national_monthly').latest_period);
+const client = { months, S, stats, last };
+---
+<Base title="Young workers" description="Are young people being shut out of work? Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.">
+  <section class="hero">
+    <h1>Are young people being shut out of work?</h1>
+    <p class="lede">If AI were taking entry-level jobs, young people's unemployment should rise relative to everyone else's, so the ratio between the two should go up. Each row is an era since 1990: the dark dot is unemployment for people aged 25 to 54, the red dot is young people's. A longer line means a wider gap. Click a row to see its months below.</p>
+    <div class="chips" id="age" role="group" aria-label="Which young age group" style="margin:12px 0 6px">
+      <button class="chip" type="button" data-k="y2024" aria-pressed="true">Aged 20 to 24</button>
+      <button class="chip" type="button" data-k="y2534" aria-pressed="false">Aged 25 to 34</button>
+      <button class="chip" type="button" data-k="y1619" aria-pressed="false">Aged 16 to 19</button>
+    </div>
+    <div class="chips" id="mode" role="group" aria-label="What to show" style="margin:0 0 10px">
+      <button class="chip" type="button" data-m="rates" aria-pressed="true">Unemployment rates</button>
+      <button class="chip" type="button" data-m="ratio" aria-pressed="false">Young ÷ age 25 to 54</button>
+    </div>
+    <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
+    {where && <p class="lede short-m" style="margin-top:12px">For people aged 20 to 24: in the AI era ({monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}), they were unemployed at {r.toFixed(2)} times the rate of 25 to 54 year olds. That is {where}. The ratio was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
+    <p class="hint">This is every young person, not only those in jobs AI can do, so an effect confined to a few occupations can hide inside it. Payroll studies that split age by occupation, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, are where an AI effect on young workers has been reported. This monthly survey cannot split that finely.</p>
+    <p class="source">BLS Current Population Survey, seasonally adjusted unemployment rates, averaged over each era's months. Eras come from this site's eras table; rows named by years fill the stretches between them (gaps under a year are left out). No October 2025 survey was published. Latest: {latest}.</p>
+  </section>
+
+  <section class="band">
+    <h2 id="line-h">Month by month</h2>
+    <div class="panel">
+      <div class="fig" id="line"></div>
+      <div class="legend" id="line-legend"></div>
+      <p class="hint">Drag across the chart to zoom in. Shading marks the eras.</p>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 id="ratio-h">Young rate ÷ age 25 to 54 rate</h3>
+      <div class="fig short" id="ratio"></div>
+    </div>
+  </section>
+
+  <script define:vars={{ client }}>
+    window.__YOUNG = client;
+  </script>
+  <script>
+    import { lineChart, readState, writeState, esc, monthName } from '../scripts/chart.js';
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const Y = window.__YOUNG;
+    // too little data (a fresh fixture build): hide the charts instead of drawing nonsense
+    const ok = Y.stats.length >= 3;
+    if (!ok) document.querySelectorAll('.hero .chips, .hero .panel, .band').forEach((el) => { el.hidden = true; });
+    const $ = (id) => document.getElementById(id);
+    const NAME = { y2024: 'Aged 20 to 24', y2534: 'Aged 25 to 34', y1619: 'Aged 16 to 19' };
+    const DEF = { k: 'y2024', m: 'rates', e: '' };
+    const St = readState(DEF);
+    if (!NAME[St.k]) St.k = DEF.k;
+    if (!['rates', 'ratio'].includes(St.m)) St.m = DEF.m;
+    if (St.e && !Y.stats.some((z) => z.id === St.e)) St.e = '';
+    const NS = 'http://www.w3.org/2000/svg';
+    const box = $('dumb');
+    const tip = document.createElement('div'); tip.className = 'tip';
+    const svg = document.createElementNS(NS, 'svg');
+    box.append(svg, tip);
+    let charts = [];
+
+    function drawDumb() {
+      const W = box.clientWidth; if (!W || !ok) return;
+      const narrow = W < 560, LW = narrow ? 112 : 190, RW = narrow ? 44 : 64, T = 26, rowH = narrow ? 30 : 34;
+      const H = T + rowH * Y.stats.length + 8;
+      box.style.height = `${H}px`;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const k = St.k, ratio = St.m === 'ratio';
+      const val = (e) => (ratio ? e[k] / e.prime : null);
+      let lo, hi;
+      if (ratio) { const vs = Y.stats.map(val); lo = Math.min(1, ...vs); hi = Math.max(...vs) * 1.05; lo = Math.floor(lo * 4) / 4; }
+      else { lo = 0; hi = Math.ceil(Math.max(...Y.stats.map((e) => e[k])) / 2) * 2; }
+      const x = (v) => LW + ((v - lo) / (hi - lo)) * (W - LW - RW);
+      const ink = css('--ink'), mute = css('--mute'), brick = css('--brick'), slate = css('--slate'), rule = css('--rule');
+      let s = '';
+      // axis ticks
+      const step = ratio ? 0.25 : (hi > 16 || narrow ? 4 : 2);
+      for (let v = lo; v <= hi + 1e-9; v += step) {
+        if (ratio && narrow && Math.round(v * 100) % (hi - lo > 2 ? 100 : 50)) continue;
+        s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 4}" y2="${H - 8}" stroke="${rule}" stroke-width="1"/><text x="${x(v)}" y="${T - 10}" text-anchor="middle" font-size="11" fill="${mute}">${ratio ? `${v.toFixed(v % 1 ? 2 : 0)}×` : `${v}%`}</text>`;
+      }
+      if (ratio) {
+        // range of the eras before the AI era, so the AI row reads against it
+        const pre = Y.stats.filter((e) => !e.ai).map(val);
+        s += `<rect x="${x(Math.min(...pre))}" y="${T - 2}" width="${x(Math.max(...pre)) - x(Math.min(...pre))}" height="${rowH * Y.stats.length}" fill="${slate}" opacity=".10"/>`;
+      }
+      Y.stats.forEach((e, i) => {
+        const y = T + i * rowH + rowH / 2, sel = St.e === e.id;
+        s += `<g data-i="${i}" role="button" tabindex="0" aria-label="${esc(e.label)}" style="cursor:pointer">`;
+        s += `<rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="${sel ? css('--band') : 'transparent'}"/>`;
+        s += `<text x="0" y="${y + 4}" font-size="${narrow ? 11.5 : 13}" font-weight="${e.ai || sel ? 700 : 400}" fill="${e.ai || sel ? ink : mute}">${esc(e.label)}</text>`;
+        if (ratio) {
+          s += `<line x1="${x(lo)}" x2="${x(val(e))}" y1="${y}" y2="${y}" stroke="${rule}" stroke-width="2"/><circle cx="${x(val(e))}" cy="${y}" r="7" fill="${e.ai ? brick : slate}"/>`;
+          s += `<text x="${W - 2}" y="${y + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${ink}">${val(e).toFixed(2)}×</text>`;
+        } else {
+          s += `<line x1="${x(e.prime)}" x2="${x(e[k])}" y1="${y}" y2="${y}" stroke="${e.ai ? brick : mute}" stroke-width="${e.ai ? 4 : 3}" stroke-linecap="round" opacity=".55"/>`;
+          s += `<circle cx="${x(e.prime)}" cy="${y}" r="6.5" fill="${ink}"/><circle cx="${x(e[k])}" cy="${y}" r="7.5" fill="${brick}"/>`;
+          s += `<text x="${W - 2}" y="${y + 4}" text-anchor="end" font-size="12.5" fill="${mute}">+${(e[k] - e.prime).toFixed(1)}</text>`;
+        }
+        s += '</g>';
+      });
+      if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap, pts'}</text>`;
+      $('dumb-cap').textContent = ratio ? `How many times the 25 to 54 rate young people's rate was, era by era. The shaded band spans every era before the AI era (red dot).` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in percentage points.`;
+      svg.innerHTML = s;
+    }
+    const showTip = (ev, i) => {
+      const e = Y.stats[i], k = St.k;
+      tip.innerHTML = `<b>${esc(e.label)}</b>, ${monthName(e.start)} to ${monthName(e.end)}<br>${NAME[k]}: ${e[k].toFixed(1)}%<br>Aged 25 to 54: ${e.prime.toFixed(1)}%<br>Gap ${(e[k] - e.prime).toFixed(1)} pts, ${(e[k] / e.prime).toFixed(2)} times`;
+      tip.style.display = 'block';
+      const b = box.getBoundingClientRect();
+      tip.style.left = `${Math.min(ev.clientX - b.left + 14, box.clientWidth - tip.offsetWidth - 4)}px`;
+      tip.style.top = `${ev.clientY - b.top + 14}px`;
+    };
+    svg.addEventListener('mousemove', (ev) => { const g = ev.target.closest('g[data-i]'); if (g) showTip(ev, +g.dataset.i); else tip.style.display = 'none'; });
+    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    const pick = (i, kb) => { const e = Y.stats[i]; St.e = St.e === e.id ? '' : e.id; render(); if (kb) svg.querySelector(`g[data-i="${i}"]`)?.focus(); };
+    svg.addEventListener('click', (ev) => { const g = ev.target.closest('g[data-i]'); if (g) pick(+g.dataset.i); });
+    svg.addEventListener('keydown', (ev) => { const g = ev.target.closest('g[data-i]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pick(+g.dataset.i, true); } });
+
+    function render() {
+      writeState(St, DEF);
+      for (const b of $('age').querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.k === St.k));
+      for (const b of $('mode').querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.m === St.m));
+      drawDumb();
+      charts.forEach((c) => c.destroy()); charts = [];
+      const e = Y.stats.find((z) => z.id === St.e);
+      const from = e ? e.start : Y.months[0], to = e ? e.end : Y.months[Y.last];
+      const bands = Y.stats.filter((z) => !z.id.startsWith('gap_')).map((z) => ({ start: z.start, end: z.end, kind: 'regime', label: z.label }));
+      const onBrush = (a, b) => { St.e = ''; writeState(St, DEF); drawDumb(); draw(a, b); };
+      const draw = (a, b) => {
+        charts.forEach((c) => c.destroy()); charts = [];
+        $('line-h').textContent = e && a === e.start ? `Month by month: ${e.label}` : 'Month by month';
+        charts.push(lineChart($('line'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(1)}%`, label: 'Unemployment rate by age',
+          series: [{ name: NAME[St.k], color: css('--brick'), values: Y.S[St.k] }, { name: 'Aged 25 to 54', color: css('--ink'), values: Y.S.prime }] }));
+        const rr = Y.S[St.k].map((v, i) => (v == null || !Y.S.prime[i] ? null : v / Y.S.prime[i]));
+        charts.push(lineChart($('ratio'), { months: Y.months, from: a, to: b, eras: bands, onBrush, fmt: (v) => `${v.toFixed(2)}×`, label: 'Ratio of young to prime-age unemployment', series: [{ name: 'Ratio', color: css('--slate'), values: rr }] }));
+      };
+      draw(from, to);
+      $('ratio-h').textContent = `${NAME[St.k]} rate ÷ aged 25 to 54 rate`;
+      $('line-legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>${NAME[St.k]}</span><span><i style="background:${css('--ink')}"></i>Aged 25 to 54</span>`;
+    }
+    $('age').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.k = b.dataset.k; render(); });
+    $('mode').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; St.m = b.dataset.m; render(); });
+    new ResizeObserver(drawDumb).observe(box);
+    window.addEventListener('themechange', () => ok && render());
+    if (ok) render();
+  </script>
+</Base>

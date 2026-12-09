@@ -1,4 +1,5 @@
 era_id,label,kind,start_month,end_month,note
+early90s_recession,1990-91 recession,recession,1990-07-01,1991-03-01,NBER business-cycle peak to trough
 dotcom_recession,2001 recession,recession,2001-03-01,2001-11-01,NBER business-cycle peak to trough
 great_recession,2007-09 recession,recession,2007-12-01,2009-06-01,NBER business-cycle peak to trough
 covid_recession,2020 recession,recession,2020-02-01,2020-04-01,NBER business-cycle peak to trough

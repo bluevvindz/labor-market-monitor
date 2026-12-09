@@ -6,9 +6,9 @@ import { u, stripBase } from '../lib/url.js';
 const { title, description = 'Who is hiring and who is cutting in the US, by industry and era. Built from BLS and Indeed data and updated on its own.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 // the AI page joins the nav only once the occupation data has loaded
-const nav = [['/', 'Overview'], ['/industries', 'Industries'], ...(rows('occupation_ai').length ? [['/ai', 'Your job and AI']] : []), ['/data', 'Data'], ['/about', 'How it works']];
+const nav = [['/', 'Overview'], ['/industries', 'Industries'], ...(rows('occupation_ai').length ? [['/ai', 'Your job and AI']] : []), ['/young', 'Young workers'], ['/data', 'Data'], ['/about', 'How it works']];
 const updated = dayLabel(manifest().generated_at);
-const ogKey = { '/': 'home', '/industries': 'industries', '/data': 'data', '/about': 'home', '/ai': 'ai' }[path] || 'home';
+const ogKey = { '/': 'home', '/industries': 'industries', '/data': 'data', '/about': 'home', '/ai': 'ai', '/young': 'young' }[path] || 'home';
 const ogImage = Astro.site ? new URL(u(`/og/${ogKey}.png`), Astro.site).href : null;
 const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who is hiring, who is cutting' : `${title} · Labor Market Monitor`;
 ---

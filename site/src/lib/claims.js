@@ -29,6 +29,12 @@ export const CLAIMS = [
     quote: 'the 2025 shutdown left no October 2025 household survey',
     check: (ctx) => CLAIMS[0].check(ctx),
   },
+  {
+    // same fact, in the Young workers source line
+    id: 'young.no-october-2025-cps', page: 'young.astro',
+    quote: 'No October 2025 survey was published',
+    check: (ctx) => CLAIMS[0].check(ctx),
+  },
 ];
 
 export function evaluate(ctx = context()) {
