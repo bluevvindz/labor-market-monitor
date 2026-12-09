@@ -31,12 +31,22 @@ export const CLAIMS = [
   },
   {
     // state JOLTS went annual in 2026 (BLS notice), so the monthly state series stops at Dec 2025.
-    // If monthly state data shows up again, this sentence is wrong and must change.
+    // If a non-December month shows up, monthly releases are back and this sentence must change.
     id: 'places.state-jolts-annual', page: 'places.astro',
     quote: 'BLS now publishes state JOLTS once a year',
     check: (ctx) => {
       const last = ctx.states.filter((r) => r.layoffs_rate != null).map((r) => String(r.month).slice(0, 7)).sort().at(-1);
-      return { ok: last === '2025-12', detail: `latest state layoffs month ${last} (needs 2025-12)` };
+      // annual releases add a whole calendar year at a time, so the latest month is always a December
+      return { ok: !!last && last.endsWith('-12'), detail: `latest state layoffs month ${last} (needs a December)` };
+    },
+  },
+  {
+    // same fact, in the States page sentence for October 2025
+    id: 'places.no-october-2025-cps', page: 'places.astro',
+    quote: 'the 2025 shutdown left no October 2025 household survey',
+    check: (ctx) => {
+      const oct = ctx.states.filter((r) => String(r.month).startsWith('2025-10') && r.unemployment_rate != null).length;
+      return { ok: oct === 0, detail: `${oct} states with an October 2025 unemployment rate (needs 0)` };
     },
   },
   {
