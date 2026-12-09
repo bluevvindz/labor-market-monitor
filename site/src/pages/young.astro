@@ -32,7 +32,7 @@ const before = stats.filter((e) => !e.ai);
 const ratio = (e, k = 'y2024') => (e && e[k] != null && e.prime ? e[k] / e.prime : null);
 const rs = before.map((e) => ratio(e)).filter((v) => v != null);
 const lo = Math.min(...rs), hi = Math.max(...rs), r = rs.length >= 3 ? ratio(ai) : null;
-const where = r == null ? null : r > hi ? 'higher than in any earlier era since 1990' : r < lo ? 'lower than in any earlier era since 1990' : `inside the range of earlier eras since 1990 (${lo.toFixed(2)} to ${hi.toFixed(2)} times)`;
+const where = r == null ? null : r > hi ? 'higher than in any earlier era since 1990' : r < lo ? 'lower than in any earlier era since 1990' : `${r >= lo + 0.8 * (hi - lo) ? 'near the top of, but still inside,' : 'inside'} the range of earlier eras since 1990 (${lo.toFixed(2)} to ${hi.toFixed(2)} times)`;
 // name every era that rounds to the lowest or highest value, so a near tie is not shown as a clear winner
 const near = (v) => before.filter((e) => ratio(e) != null && ratio(e).toFixed(2) === v.toFixed(2)).map((e) => e.label.toLowerCase());
 const andJoin = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
@@ -54,7 +54,7 @@ const client = { months, S, stats, last };
       <button class="chip" type="button" data-m="ratio" aria-pressed="false">How many times higher</button>
     </div>
     <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
-    {where && <p class="lede short-m" style="margin-top:12px">From {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}, people aged 20 to 24 were unemployed at {r.toFixed(2)} times the rate of people aged 25 to 54. That is {where}{where.startsWith('inside') ? ', so this measure shows no clear break from the past' : ''}. It was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
+    {where && <p class="lede short-m" style="margin-top:12px">From {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}, people aged 20 to 24 were unemployed at {r.toFixed(2)} times the rate of people aged 25 to 54. That is {where}{where.includes('inside') ? ', so this measure shows no clear break from the past' : ''}. It was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
     <p class="hint">This counts all young people, not just those in jobs AI can do, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, have reported an AI effect on young workers. This survey can't zoom in that far.</p>
     <p class="source">Source: BLS household survey (Current Population Survey), seasonally adjusted, averaged over each era. Rows named by years fill the gaps between eras. No October 2025 survey was published. Latest: {latest}.</p>
   </section>

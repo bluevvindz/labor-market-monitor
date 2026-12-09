@@ -51,7 +51,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       <h3 id="jobs-h">Jobs</h3>
       <div class="fig" id="jobs"></div>
       <div class="legend" id="jobs-legend"></div>
-      <p class="hint">Drag across a chart to zoom in. Dark grey bands are recessions. The link button keeps your view.</p>
+      <p class="hint">Drag across a chart to zoom in. Shaded bands are eras; the dark ones are recessions. The link button keeps your view.</p>
       <p class="source">Source: BLS survey of employers (Current Employment Statistics), seasonally adjusted. Latest: {jobsLatest}.</p>
     </div>
   </section>
@@ -61,7 +61,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     <p class="hint" id="jolts-note"></p>
     <div class="grid2" id="jolts"></div>
     <p class="source">Dashed lines: the 2017 to 2019 average. Source: BLS job openings and turnover survey (JOLTS). Latest: {joltsLatest}.</p>
-    <details class="more"><summary>More about these charts</summary><p>Hires, quits and layoffs count people over the month, as a share of all jobs. Openings count unfilled jobs on the last working day of the month, as a share of all jobs, filled or open. All figures are seasonally adjusted: smoothed for the normal swings of the year, like holiday hiring.</p></details>
+    <details class="more"><summary>More about these charts</summary><p>Hires, quits and layoffs count each hire, quit or layoff during the month (one person can count more than once), as a share of all jobs. Openings count unfilled jobs on the last working day of the month, as a share of all jobs, filled or open. All figures are seasonally adjusted: smoothed for the normal swings of the year, like holiday hiring.</p></details>
   </section>
 
   <section class="band">
@@ -83,7 +83,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const D = await (await fetch(`${base}/data/industries.json`)).json();
     // plain names for the two BLS totals
-    for (const x of D.industries) x.name = { 'Total nonfarm': 'All jobs (not counting farms)', 'Total private': 'All private-sector jobs' }[x.name] || x.name;
+    const PLAIN = { 'Total nonfarm': 'All jobs (not counting farms)', 'Total private': 'All private-sector jobs' };
+    for (const x of [...D.industries, ...Object.values(D.jolts || {})]) x.name = PLAIN[x.name] || x.name;
     const M = D.months, last = M.length - 1;
     const byCode = new Map(D.industries.map((x) => [x.code, x]));
     const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };

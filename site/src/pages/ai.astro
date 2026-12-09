@@ -71,7 +71,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
   <section class="band">
     <h2>Who is most exposed</h2>
-    <p>We sorted every US job in {year} by its score and split them into five groups{evenFifths ? ' of about a fifth of jobs each' : ''}.{wageLine && <> {wageLine}: typical pay is {usd(wageHigh)} a year in the most exposed group and {usd(wageLow)} in the least exposed.</>}{bigTop.length === 3 && <> The biggest occupations in the most exposed group: {listJoin(bigTop.map((r) => `${r.occ_title} (${fmtK(r.employment)})`))}.</>}</p>
+    <p>We sorted every US payroll job in {year} by its score and split them into five groups{evenFifths ? ' of about a fifth of jobs each' : ''}.{wageLine && <> {wageLine}: jobs in the most exposed group pay about {usd(wageHigh)} a year on average, against {usd(wageLow)} in the least exposed (using each job's median pay).</>}{bigTop.length === 3 && <> The biggest occupations in the most exposed group: {listJoin(bigTop.map((r) => `${r.occ_title} (${fmtK(r.employment)})`))}.</>}</p>
     <div class="panel"><div class="bars" role="list">
       {groups.map((g) => <div class="bar" role="listitem" style="cursor:default">
         <span>{['Least exposed', 'Low', 'Middle', 'High', 'Most exposed'][g.exposure_quintile - 1]} <span class="mute small">(scores {(g.exposure_min * 100).toFixed(0)}% to {(g.exposure_max * 100).toFixed(0)}%; {shares[g.exposure_quintile - 1].toFixed(0)}% of jobs)</span></span>
@@ -79,7 +79,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         <span class="v">{usd(g.avg_median_wage)}</span>
       </div>)}
     </div></div>
-    <p class="source">Bars: typical yearly pay for a job in each group. Source: BLS job and wage survey (OEWS), May {year}; exposure scores from Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
+    <p class="source">Bars: average yearly pay in each group, using each job's median pay. Source: BLS job and wage survey (OEWS), May {year}; exposure scores from Eloundou, Manning, Mishkin and Rock (2023), MIT license.</p>
     <details class="more"><summary>More about this chart</summary><p>Each bar is the average of each occupation's median annual wage, weighted by how many people hold it. It leaves out the few jobs with no published annual median, such as performers paid by the hour.</p></details>
   </section>
 
@@ -101,7 +101,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
   <section class="band">
     <h2>What the score means</h2>
-    <p>The score is the share of a job's tasks that AI could help someone do at least twice as fast. It is a 2023 estimate, and it does not say whether employers will cut jobs.</p>
+    <p>The score is the share of a job's tasks that AI could help someone do at least twice as fast and just as well. It is a 2023 estimate, and it does not say whether employers will cut jobs.</p>
     <details class="more"><summary>How the score was made</summary><p>The score is the share of an occupation's listed tasks that a worker using a language model could do at least twice as fast at the same quality, counting tasks that would also need software built on top of the model at half weight. It counts tasks, not time spent on them. Annotators familiar with language models, several linked to OpenAI, rated each work activity in early 2023 using the authors' rubric; the paper discusses that bias. GPT-4's own rating is shown alongside. The score says nothing about whether employers will cut jobs, and it does not update as models improve. Where the exposure file has no score for an occupation, it is the plain average of related occupations, and the page says so.</p></details>
     <p><a href={u('/data')}>Download the occupation data</a>.</p>
   </section>
@@ -174,9 +174,10 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         writeState(S, DEF);
         const o = by.get(S.o);
         $('o-title').textContent = o.t;
+        if (document.activeElement !== $('pick')) $('pick').value = o.t;
         $('o-tiles').innerHTML = [
-          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `The AI's own rating of the same tasks: ${pct(o.g)}`],
-          ['Compared with other jobs', `${o.b}%`, `of US jobs score lower. This job is in the ${group[o.q - 1]} group.`],
+          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating (2023): ${pct(o.g)}`],
+          ['Compared with other jobs', `${o.b}%`, `of US payroll jobs score lower. This job is in the ${group[o.q - 1]} group.`],
           ['People in this job', o.e.toLocaleString('en-US'), 'people on a payroll, May survey'],
           ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS publishes only an hourly wage for this job, or no median at all' : 'a year'],
         ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d mute">${esc(d)}</div></div>`).join('');
@@ -200,7 +201,8 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
       // placeholder) so the whole list opens, and it comes back if nothing new is picked
       const box = $('pick'), hint0 = box.placeholder;
       box.addEventListener('focus', () => { box.dataset.prev = box.value; if (box.value) { box.placeholder = box.value; box.value = ''; } });
-      box.addEventListener('blur', () => { if (!box.value.trim() && box.dataset.prev) box.value = box.dataset.prev; box.placeholder = hint0; });
+      box.addEventListener('blur', () => { box.value = by.get(S.o).t; box.placeholder = hint0; });
+      box.value = by.get(S.o).t;
       $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share-msg').textContent = 'Link copied.'; } catch { $('share-msg').textContent = location.href; } });
       render();
     }

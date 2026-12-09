@@ -9,7 +9,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
 <Base title="States" description="Every state's job market, month by month since 2000: unemployment, layoffs, hiring and job postings against each state's own normal.">
   <section class="hero">
     <h1>Every state, every month since 2000</h1>
-    <p class="lede">See where unemployment, layoffs and hiring are better or worse than normal in each state. Each state is compared with its own 2017 to 2019, the steady years before the pandemic. Press play to watch recessions roll across the map, or click a state.</p>
+    <p class="lede">See where unemployment, layoffs and hiring are better or worse than normal in each state. Each state is compared with its own 2017 to 2019 level, the steady years before the pandemic. Press play to watch recessions roll across the map, or click a state.</p>
     <div class="chips scroll" id="meas" role="group" aria-label="What the colours show" style="margin:12px 0 8px">
       <button class="chip" type="button" data-m="ur" aria-pressed="true">Unemployment</button>
       <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs</button>
@@ -149,7 +149,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
         const eps = { ur: 0.1, lay: 0.05, hire: 0.05, post: 1 }[S.m];
         const bad = me.good === 'up' ? vals.filter(([, v]) => v < -eps) : vals.filter(([, v]) => v > eps);
         const missing = GRID.map(([ab]) => byAbbr.get(ab)).filter((x) => x && me.v(x, t) == null).map((x) => x.name);
-        const of = vals.length === 51 ? '51 states (counting DC)' : `the ${vals.length} states with data (counting DC)`;
+        const of = vals.length === 51 ? 'the 50 states and DC' : `the ${vals.length} states and DC with data`;
         const worst = me.good === 'up' ? vals.at(-1) : vals[0], best = me.good === 'up' ? vals[0] : vals.at(-1);
         $('say').textContent = `In ${monthName(M[t])}, ${bad.length} of ${of} had ${me.what}${S.m === 'post' ? '' : ' their own 2017-19 average'} (by more than ${S.m === 'post' ? '1 point' : `${eps} points`}).${missing.length ? ` No figure for ${missing.join(', ')} this month (not published, or held back after failing a range check; see Data).` : ''} Furthest on that side: ${worst[0].name} (${me.fmt(worst[1]).split(' vs')[0]}). ${(me.good === 'up' ? best[1] > 0 : best[1] < 0) ? 'Furthest the other way' : 'Closest to normal'}: ${best[0].name} (${me.fmt(best[1]).split(' vs')[0]}).`;
       }

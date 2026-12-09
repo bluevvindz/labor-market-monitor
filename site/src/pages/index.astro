@@ -61,12 +61,12 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       <div class="panel"><h3 id="d-title"></h3><p id="d-stats" style="margin:0 0 8px"></p><div class="fig short" id="d-jobs"></div></div>
       <div class="panel"><h3 id="d-rtitle">Hiring and layoffs</h3><div class="fig short" id="d-rates"></div><p class="hint" style="margin:6px 0 0">Dashed lines: the 2017 to 2019 average. <a id="d-link" href={u('/industries')}>Open this sector in the industry explorer</a></p></div>
     </section>
-    <p class="source">Sources: BLS survey of employers and job openings and turnover survey (JOLTS), seasonally adjusted. Layoff and hiring numbers run a month behind job counts. <button class="btn ghost" id="share" type="button" style="min-height:32px;margin-left:6px">Copy link to this view</button> <span id="share-msg" class="hint" aria-live="polite"></span></p>
+    <p class="source">Sources: BLS employer and JOLTS surveys, seasonally adjusted. Layoff and hiring numbers run a month behind job counts. <button class="btn ghost" id="share" type="button" style="min-height:32px;margin-left:6px">Copy link to this view</button> <span id="share-msg" class="hint" aria-live="polite"></span></p>
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>
   <section class="band grid4" aria-label="Latest readings">
-    <div class="tile"><div class="k">Jobs added in the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
+    <div class="tile"><div class="k">Change in jobs over the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
     <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div></div>
     <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
     <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
@@ -187,7 +187,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     }
     for (const b of document.querySelectorAll('[data-y]')) b.addEventListener('click', () => { S.y = b.dataset.y; setHow(); for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y)); makeChart(); drawBubbles(true); save(); });
     for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y));
-    function setHow() { $('map-how').innerHTML = `Each bubble is an industry, sized by its jobs. <b>Further right</b>: adding jobs. <b>Higher up</b>: more ${S.y === 'lay' ? 'layoffs' : 'hiring'} than in 2017 to 2019, the steady years before the pandemic. Press play to watch since 2001, or click a bubble.`; }
+    function setHow() { $('map-how').innerHTML = `Each bubble is an industry, sized by its jobs. <b>Further right</b>: jobs growing faster. <b>Higher up</b>: more ${S.y === 'lay' ? 'layoffs' : 'hiring'} than in 2017 to 2019, the steady years before the pandemic. Press play to watch since 2001, or click a bubble.`; }
     setHow();
     slider.addEventListener('input', () => { stop(); t = +slider.value; drawBubbles(); });
     $('legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>Losing jobs</span><span><i style="background:${css('--slate')}"></i>Adding jobs</span><span>Bigger bubble: more jobs</span><span id="trail-key"></span>`;
