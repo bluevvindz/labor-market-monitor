@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { rows, monthLabel, ym } from '../lib/data.js';
+import Base from '../../layouts/Base.astro';
+import { rows, monthLabel, ym } from '../../lib/data.js';
 const st = rows('state_monthly');
 const layLast = st.filter((r) => r.layoffs_rate != null).map((r) => ym(r.month)).sort().at(-1);
 const urLast = st.filter((r) => r.unemployment_rate != null).map((r) => ym(r.month)).sort().at(-1);
@@ -15,6 +15,8 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs</button>
       <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring</button>
       <button class="chip" type="button" data-m="post" aria-pressed="false">Job postings</button>
+      <button class="chip" type="button" data-m="icn" aria-pressed="false">New jobless claims</button>
+      <button class="chip" type="button" data-m="iur" aria-pressed="false">People on jobless benefits</button>
     </div>
     <div class="playbar">
       <button class="btn" id="play" type="button">Play</button>
@@ -22,7 +24,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       <input type="range" id="t" min="0" max="1" value="1" aria-label="Month" />
     </div>
     <div class="panel">
-      <div class="tiles" id="map" role="group" aria-label="Map of states"></div>
+      <div id="map" style="max-width:920px;margin:0 auto"></div>
       <div class="legend-row" id="key" style="margin-top:8px"></div>
       <label class="field" style="margin-top:10px">Or pick a state <select id="pick" style="max-width:280px"><option value="">Choose</option></select></label>
     </div>
@@ -31,16 +33,14 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
   </section>
 
   <section class="band" id="detail" hidden>
-    <h2 id="d-title"></h2>
-    <div class="detail">
-      <div class="panel"><h3>Unemployment rate</h3><div class="fig short" id="d-ur"></div></div>
-      <div class="panel"><h3 id="d-rh">Layoffs, % of jobs a month</h3><div class="fig short" id="d-rate"></div><p class="hint" id="d-note" style="margin:6px 0 0"></p></div>
-    </div>
+    <p class="lede short-m" id="d-title" style="margin:0"></p>
+    <p><a id="d-link" class="side-cta" href="#"></a></p>
   </section>
   <p class="source">BLS Local Area Unemployment Statistics and state JOLTS, seasonally adjusted; job postings from Indeed Hiring Lab (CC BY 4.0). Unemployment latest: {urLatest}. State layoffs and hiring end in {layLast ? monthLabel(layLast + '-01') : 'n/a'}: BLS now publishes state JOLTS once a year.</p>
 
   <script>
-    import { lineChart, readState, writeState, esc, monthName } from '../scripts/chart.js';
+    import { lineChart, readState, writeState, esc, monthName } from '../../scripts/chart.js';
+    import { usMap, divColor } from '../../scripts/usmap.js';
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const D = await (await fetch(`${base}/data/states.json`)).json();
@@ -55,9 +55,11 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     // each state's own 2017-19 normal for each rate
     for (const s of D.states) s.n = { ur: mean(s.ur, '2017-01', '2019-12'), lay: mean(s.lay, '2017-01', '2019-12'), hire: mean(s.hire, '2017-01', '2019-12') };
     const MEAS = {
-      ur: { cap: 2.5, good: 'down', v: (s, i) => (s.ur[i] == null || s.n.ur == null ? null : s.ur[i] - s.n.ur), fmt: (v) => `${sg(v, 1)} pts vs its 2017-19 average`, key: ['Higher unemployment than its normal', 'Lower'], what: 'unemployment above', src: 'Number on each square: unemployment against the state\'s 2017 to 2019 rate, in points (5% against 4% is +1). 2017 to 2019 was a strong job market, so a little above it can still be a decent level.' },
-      lay: { cap: 0.6, good: 'down', v: (s, i) => { const a = avg3(s.lay, i); return a == null || s.n.lay == null ? null : a - s.n.lay; }, fmt: (v) => `layoffs ${sg(v, 2)} pts vs its 2017-19 average (3-month average)`, key: ['More layoffs than its normal', 'Fewer'], what: 'layoffs above', src: 'Number on each square: the share of workers laid off each month (averaged over 3 months) against the state\'s 2017 to 2019 share, in points. Layoffs and hiring start in 2001.' },
-      hire: { cap: 1.0, good: 'up', v: (s, i) => { const a = avg3(s.hire, i); return a == null || s.n.hire == null ? null : a - s.n.hire; }, fmt: (v) => `hiring ${sg(v, 2)} pts vs its 2017-19 average (3-month average)`, key: ['Less hiring than its normal', 'More'], what: 'hiring below', src: 'Number on each square: the share of workers hired each month (averaged over 3 months) against the state\'s 2017 to 2019 share, in points. Layoffs and hiring start in 2001.' },
+      ur: { cap: 2.5, good: 'down', v: (s, i) => (s.ur[i] == null || s.n.ur == null ? null : s.ur[i] - s.n.ur), fmt: (v) => `${sg(v, 1)} pts vs its 2017-19 average`, key: ['Higher unemployment than its normal', 'Lower'], what: 'unemployment above', src: 'Colour on each state: unemployment against the state\'s 2017 to 2019 rate, in points (5% against 4% is +1). 2017 to 2019 was a strong job market, so a little above it can still be a decent level.' },
+      lay: { cap: 0.6, good: 'down', v: (s, i) => { const a = avg3(s.lay, i); return a == null || s.n.lay == null ? null : a - s.n.lay; }, fmt: (v) => `layoffs ${sg(v, 2)} pts vs its 2017-19 average (3-month average)`, key: ['More layoffs than its normal', 'Fewer'], what: 'layoffs above', src: 'Colour on each state: the share of workers laid off each month (averaged over 3 months) against the state\'s 2017 to 2019 share, in points. Layoffs and hiring start in 2001.' },
+      hire: { cap: 1.0, good: 'up', v: (s, i) => { const a = avg3(s.hire, i); return a == null || s.n.hire == null ? null : a - s.n.hire; }, fmt: (v) => `hiring ${sg(v, 2)} pts vs its 2017-19 average (3-month average)`, key: ['Less hiring than its normal', 'More'], what: 'hiring below', src: 'Colour on each state: the share of workers hired each month (averaged over 3 months) against the state\'s 2017 to 2019 share, in points. Layoffs and hiring start in 2001.' },
+      icn: { cap: 50, d: 0, eps: 2, epsText: '2%', good: 'down', v: (s, i) => (s.icn ? s.icn[i] : null), fmt: (v) => `new jobless claims ${sg(v, 0)}% vs the same weeks of 2017-19 (13-week average)`, key: ['More new claims than its normal', 'Fewer'], what: 'more new jobless claims than', src: 'Colour on each state: new unemployment insurance claims per job (averaged over 13 weeks, to the last week of the month) against the same weeks of 2017 to 2019 in that state, in percent. Weekly data from the U.S. Department of Labor, since 2017; states differ in who can claim, so each is compared only with its own past.' },
+      iur: { cap: 1.0, d: 1, eps: 0.1, good: 'down', v: (s, i) => (s.iur ? s.iur[i] : null), fmt: (v) => `${sg(v, 1)} pts of jobs on benefits vs the same weeks of 2017-19 (13-week average)`, key: ['More people on benefits than its normal', 'Fewer'], what: 'more people on jobless benefits than', src: 'Colour on each state: people claiming unemployment insurance as a share of jobs covered (averaged over 13 weeks, to the last week of the month) against the same weeks of 2017 to 2019 in that state, in points. Weekly data from the U.S. Department of Labor, since 2017. Long spells out of work show up here more than in new claims.' },
       post: { cap: 30, good: 'up', v: (s, i) => (s.post[i] == null ? null : s.post[i] - 100), fmt: (v) => `job postings ${sg(v, 0)} index points vs 1 Feb 2020`, key: ['Fewer postings than on 1 Feb 2020', 'More'], what: 'postings below their 1 February 2020 level', src: 'Job postings on Indeed compared with 1 February 2020 (100 = the same as then). The data starts then, so there is no 2017 to 2019 comparison.' },
     };
     // the months each measure covers: at least 48 of the 51 tiles need a value (a held-back figure, such as
@@ -73,61 +75,28 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     const sg = (v, d) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : ''}${(r === 0 ? 0 : r).toFixed(d)}`; };
     const hex = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
-    const box = $('map'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tip = document.createElement('div');
-    tip.className = 'tip'; box.append(svg, tip);
-    function color(v) {
-      const me = MEAS[S.m], isGood = me.good === 'up' ? v >= 0 : v <= 0, f = Math.min(1, Math.abs(v) / me.cap) ** 0.75, c = hex(css(isGood ? '--slate' : '--brick'));
-      return `rgba(${c[0]},${c[1]},${c[2]},${(0.08 + 0.92 * f).toFixed(3)})`;
-    }
-    function drawMap() {
-      const W = box.clientWidth; if (!W) return;
-      const sz = Math.min(60, (W - 4) / 12), gap = Math.max(2, sz * 0.06), H = sz * 8 + 4;
-      box.style.height = `${H}px`;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const x0 = (W - sz * 12) / 2, ink = css('--ink'), me = MEAS[S.m];
-      let s = '';
-      for (const [a, r, c] of GRID) {
-        const st = byAbbr.get(a); if (!st) continue;
-        const v = me.v(st, t), x = x0 + c * sz, y = r * sz, sel = S.s === a;
-        const fill = v == null ? 'rgba(127,127,127,.12)' : color(v);
-        const dark = v != null && Math.min(1, Math.abs(v) / me.cap) > 0.55;
-        s += `<g data-a="${a}" role="button" tabindex="-1" aria-label="${esc(st.name)}" style="cursor:pointer"><rect x="${x + gap / 2}" y="${y + gap / 2}" width="${sz - gap}" height="${sz - gap}" rx="${sz * 0.08}" fill="${fill}" stroke="${sel ? ink : 'none'}" stroke-width="${sel ? 2.5 : 0}"/>`;
-        s += `<text x="${x + sz / 2}" y="${y + sz * (sz > 40 ? 0.45 : 0.6)}" text-anchor="middle" font-size="${Math.max(9, sz * 0.26)}" font-weight="700" fill="${dark ? '#fff' : ink}">${a}</text>`;
-        if (sz > 40 && v != null) s += `<text x="${x + sz / 2}" y="${y + sz * 0.75}" text-anchor="middle" font-size="${sz * 0.2}" fill="${dark ? '#fff' : ink}" opacity=".85">${S.m === 'post' ? sg(v, 0) : sg(v, 1)}</text>`;
-        s += '</g>';
-      }
-      svg.innerHTML = s;
-    }
-    svg.addEventListener('mousemove', (ev) => {
-      const g = ev.target.closest('g[data-a]'); if (!g) { tip.style.display = 'none'; return; }
-      const st = byAbbr.get(g.dataset.a), v = MEAS[S.m].v(st, t);
-      tip.innerHTML = `<b>${esc(st.name)}</b>, ${monthName(M[t])}<br>${v == null ? 'no data' : MEAS[S.m].fmt(v)}${S.m === 'ur' && st.ur[t] != null ? `<br>Rate ${st.ur[t].toFixed(1)}%` : ''}`;
-      tip.style.display = 'block';
-      const b = box.getBoundingClientRect();
-      tip.style.left = `${Math.min(ev.clientX - b.left + 14, box.clientWidth - tip.offsetWidth - 4)}px`;
-      tip.style.top = `${ev.clientY - b.top + 14}px`;
+    const G = await (await fetch(`${base}/geo/states.json`)).json();
+    // worse than normal is positive for every measure, so orange always means worse
+    const worse = (v) => (v == null ? null : MEAS[S.m].good === 'up' ? -v : v);
+    function color(v) { return divColor(worse(v), MEAS[S.m].cap); }
+    const map = usMap($('map'), G, {
+      base, label: 'Map of US states',
+      color: (w) => divColor(w, MEAS[S.m].cap),
+      tip: (a) => { const st = byAbbr.get(a); if (!st) return null; const v = MEAS[S.m].v(st, t); return `<b>${esc(st.name)}</b>, ${monthName(M[t])}<br>${v == null ? 'no data' : MEAS[S.m].fmt(v)}${S.m === 'ur' && st.ur[t] != null ? `<br>Rate ${st.ur[t].toFixed(1)}%` : ''}`; },
+      onSelect: (a) => { S.s = a || ''; stop(); render(); if (S.s) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); },
     });
-    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-    svg.addEventListener('click', (ev) => { const g = ev.target.closest('g[data-a]'); if (!g) return; S.s = S.s === g.dataset.a ? '' : g.dataset.a; stop(); render(); if (S.s) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); });
+    function drawMap() { map.update(new Map(D.states.map((st) => [st.abbr, worse(MEAS[S.m].v(st, t))]))); }
 
-    let charts = [];
     function drawDetail() {
-      charts.forEach((c) => c.destroy()); charts = [];
       const st = byAbbr.get(S.s);
       $('detail').hidden = !st; if (!st) return;
       const tv = MEAS[S.m].v(st, t);
-      $('d-title').textContent = tv == null ? st.name : `${st.name}: ${MEAS[S.m].fmt(tv)}, ${monthName(M[t])}`;
-      const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
-      charts.push(lineChart($('d-ur'), { months: M, from: M[0], to: M[SPAN.ur[1]], eras: bands, unit: '% of the labor force', direct: true, fmt: (v) => `${v.toFixed(1)}%`, label: `Unemployment rate, ${st.name}`, series: [{ name: st.name, color: css('--brick'), values: st.ur }, { name: 'United States', color: css('--ink'), values: D.us }] }));
-      const k = S.m === 'hire' ? 'hire' : 'lay';
-      $('d-rh').textContent = k === 'hire' ? 'Hires, % of jobs a month, 3-month average' : 'Layoffs, % of jobs a month, 3-month average';
-      charts.push(lineChart($('d-rate'), { months: M, from: M[0], to: M[Math.max(SPAN.lay[1], SPAN.hire[1])], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `${k === 'hire' ? 'Hires' : 'Layoffs'}, ${st.name}`, series: [{ name: `${st.name}, 3-month average`, color: css('--brick'), values: st[k].map((_, i) => avg3(st[k], i)) }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: st.n[k] }], unit: '% of jobs per month', direct: 'refs' }));
-      const lastK = (() => { for (let i = M.length - 1; i >= 0; i--) if (st[k][i] != null) return i; return -1; })();
-      $('d-note').textContent = `Dashed line: ${st.name}'s 2017 to 2019 average. Latest for ${st.name}: ${lastK < 0 ? 'none' : monthName(M[lastK])}.`;
+      $('d-title').textContent = tv == null ? `${st.name}: no figure for ${monthName(M[t])}.` : `${st.name}, ${monthName(M[t])}: ${MEAS[S.m].fmt(tv)}.`;
+      $('d-link').href = `${base}/places/${st.abbr.toLowerCase()}/`; $('d-link').textContent = `Open ${st.name}'s page →`;
     }
 
     $('pick').innerHTML += [...D.states].sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<option value="${s.abbr}">${esc(s.name)}</option>`).join('');
-    $('pick').addEventListener('change', () => { S.s = $('pick').value; stop(); render(); });
+    $('pick').addEventListener('change', () => { map.select($('pick').value || null); });
     const range = $('t');
     function render(skipState) {
       const [a, b] = SPAN[S.m];
@@ -138,7 +107,7 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       drawMap();
       const me = MEAS[S.m];
       const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
-      $('key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${S.m === 'post' ? '30 points' : `${me.cap} pts`} or more.</span>`;
+      $('key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${S.m === 'post' ? '30 points' : S.m === 'icn' ? '50%' : `${me.cap} pts`} or more.</span>`;
       $('src').textContent = me.src;
       // a sentence from the data for the month on screen
       const vals = GRID.map(([ab]) => [byAbbr.get(ab), me.v(byAbbr.get(ab), t)]).filter(([, v]) => v != null).sort((p, q) => q[1] - p[1]);
@@ -146,12 +115,12 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       if (!vals.length) $('say').textContent = S.m === 'ur' && M[t] === '2025-10' ? 'No data for October 2025: the 2025 shutdown left no October 2025 household survey, so no state has an unemployment rate that month.' : `No data for ${monthName(M[t])}.`;
       else {
         // within a small band of normal counts as about normal, not above or below
-        const eps = { ur: 0.1, lay: 0.05, hire: 0.05, post: 1 }[S.m];
+        const eps = me.eps ?? { ur: 0.1, lay: 0.05, hire: 0.05, post: 1 }[S.m];
         const bad = me.good === 'up' ? vals.filter(([, v]) => v < -eps) : vals.filter(([, v]) => v > eps);
         const missing = GRID.map(([ab]) => byAbbr.get(ab)).filter((x) => x && me.v(x, t) == null).map((x) => x.name);
         const of = vals.length === 51 ? 'the 50 states and DC' : `the ${vals.length} states and DC with data`;
         const worst = me.good === 'up' ? vals.at(-1) : vals[0], best = me.good === 'up' ? vals[0] : vals.at(-1);
-        $('say').textContent = `In ${monthName(M[t])}, ${bad.length} of ${of} had ${me.what}${S.m === 'post' ? '' : ' their own 2017-19 average'} (by more than ${S.m === 'post' ? '1 point' : `${eps} points`}).${missing.length ? ` No figure for ${missing.join(', ')} this month (not published, or held back after failing a range check; see Data).` : ''} Furthest on that side: ${worst[0].name} (${me.fmt(worst[1]).split(' vs')[0]}). ${(me.good === 'up' ? best[1] > 0 : best[1] < 0) ? 'Furthest the other way' : 'Closest to normal'}: ${best[0].name} (${me.fmt(best[1]).split(' vs')[0]}).`;
+        $('say').textContent = `In ${monthName(M[t])}, ${bad.length} of ${of} had ${me.what}${S.m === 'post' ? '' : ' their own 2017-19 average'} (by more than ${S.m === 'post' ? '1 point' : me.epsText ?? `${eps} points`}).${missing.length ? ` No figure for ${missing.join(', ')} this month (not published, or held back after failing a range check; see Data).` : ''} Furthest on that side: ${worst[0].name} (${me.fmt(worst[1]).split(' vs')[0]}). ${(me.good === 'up' ? best[1] > 0 : best[1] < 0) ? 'Furthest the other way' : 'Closest to normal'}: ${best[0].name} (${me.fmt(best[1]).split(' vs')[0]}).`;
       }
       $('pick').value = S.s;
       if (!skipState) { S.t = t === SPAN[S.m][1] ? '' : M[t]; writeState(S, DEF); drawDetail(); }
@@ -166,9 +135,9 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
     });
     range.addEventListener('input', () => { stop(); t = +range.value; render(true); });
     range.addEventListener('change', () => render());
-    $('meas').addEventListener('click', (ev) => { const btn = ev.target.closest('.chip'); if (!btn) return; stop(); S.m = btn.dataset.m; if (t > SPAN[S.m][1] || t < SPAN[S.m][0]) t = SPAN[S.m][1]; render(); });
-    new ResizeObserver(drawMap).observe(box);
+    $('meas').addEventListener('click', (ev) => { const btn = ev.target.closest('.chip'); if (!btn) return; stop(); S.m = btn.dataset.m; t = SPAN[S.m][1]; render(); });
     window.addEventListener('themechange', () => render());
     render();
+    if (S.s) map.select(S.s, true);
   </script>
 </Base>

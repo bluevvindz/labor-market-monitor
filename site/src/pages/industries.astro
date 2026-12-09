@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { metaOf, monthLabel, rows } from '../lib/data.js';
 import { u } from '../lib/url.js';
+import HiringReplay from '../components/HiringReplay.astro';
 const jobsLatest = monthLabel(metaOf('industry_jobs_monthly').latest_period);
 const joltsLatest = monthLabel(metaOf('jolts_monthly').latest_period);
 const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code)).size;
@@ -75,6 +76,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     <div class="panel"><div class="bars" id="rank" role="group" aria-label="Industries ranked by change in jobs"></div></div>
     <p class="source">BLS Current Employment Statistics. <a href={u('/data')}>Download the data</a>.</p>
   </section>
+
+  <HiringReplay />
 
   <script>
     import { lineChart, readState, writeState, monthName, esc } from '../scripts/chart.js';
