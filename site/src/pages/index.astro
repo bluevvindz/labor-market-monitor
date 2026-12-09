@@ -39,37 +39,39 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
 <Base title="Labor Market Monitor">
   <section class="hero">
     <h1>Who is hiring, and who is cutting</h1>
-    <p class="lede">Every bubble is a sector of the US economy, sized by its jobs. Press play to watch every month since 2001: the 2008 crash, the pandemic, the hiring boom and the years since. Click any bubble to see its story.</p>
+    <p class="how" id="map-how"></p>
     <div class="playbar">
-      <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
+      <button class="btn play" id="play" type="button" aria-pressed="false">▶ Play</button>
       <span class="when" id="when" aria-live="off"></span>
       <input type="range" id="t" aria-label="Month" />
     </div>
-    <div class="chips scroll" id="jump" role="group" aria-label="Jump to a moment"></div>
-    <div class="playbar" style="margin-top:6px">
+    <div class="controls hero-ctl">
+      <label class="field">Jump to <select id="jump"></select></label>
+      <label class="field">Sector <select id="pick"><option value="">Pick a sector</option></select></label>
       <div class="chips" role="group" aria-label="Up and down shows">
-        <button class="chip" type="button" data-y="lay" aria-pressed="true">Layoffs</button>
-        <button class="chip" type="button" data-y="hire" aria-pressed="false">Hiring</button>
+        <button class="chip" type="button" data-y="lay" aria-pressed="true">Show layoffs</button>
+        <button class="chip" type="button" data-y="hire" aria-pressed="false">Show hiring</button>
       </div>
-      <div class="legend-row" id="legend"></div>
     </div>
+    <p class="note" id="moment" aria-live="polite"></p>
     <div class="panel" style="padding:8px 8px 4px"><div id="map" class="bub" aria-describedby="map-how"></div></div>
-    <p class="hint" id="map-how">Left to right: change in payroll jobs over the 12 months to the month shown. Up and down: the sector's layoff (or hiring) rate, as a 3-month average, against its own 2017 to 2019 normal. For a few sectors BLS publishes hiring and layoffs only for a broader group (professional and business services, transportation and utilities, state and local government), so those sectors share the group's rate and sit at the same height. The tooltip names the group. The axes rescale as time moves, so read the numbers on them.</p>
-    <section class="detail band" id="detail" aria-live="polite" style="margin-top:14px">
-      <div class="panel"><h3 id="d-title">Pick a bubble</h3><p id="d-stats" class="mute" style="margin:0 0 8px"></p><div class="fig short" id="d-jobs"></div><p class="hint" style="margin:6px 0 0">Payroll jobs, thousands. Shaded: eras and recessions.</p></div>
-      <div class="panel"><h3 id="d-rtitle">Hiring and layoffs</h3><div class="legend-row" id="d-legend" style="margin-bottom:6px"></div><div class="fig short" id="d-rates"></div><p class="hint" style="margin:6px 0 0"><a id="d-link" href={u('/industries')}>Open this sector in the industry explorer</a></p></div>
+    <div class="legend-row" id="legend" style="margin-top:8px"></div>
+    <p class="hint" style="margin-top:6px">Some sectors share their wider group's layoff and hiring numbers, so they sit at the same height. The scales change as time moves.</p>
+    <section class="detail band" id="detail" aria-live="polite" style="margin-top:14px" hidden>
+      <div class="panel"><h3 id="d-title"></h3><p id="d-stats" style="margin:0 0 8px"></p><div class="fig short" id="d-jobs"></div></div>
+      <div class="panel"><h3 id="d-rtitle">Hiring and layoffs</h3><div class="fig short" id="d-rates"></div><p class="hint" style="margin:6px 0 0">Dashed lines: the 2017 to 2019 average. <a id="d-link" href={u('/industries')}>Open this sector in the industry explorer</a></p></div>
     </section>
-    <p class="source">BLS Current Employment Statistics and JOLTS, seasonally adjusted. <button class="btn ghost" id="share" type="button" style="min-height:32px;margin-left:6px">Copy link to this view</button> <span id="share-msg" class="hint" aria-live="polite"></span></p>
+    <p class="source">Sources: BLS employer and JOLTS surveys, seasonally adjusted. Layoff and hiring numbers run a month behind job counts. <button class="btn ghost" id="share" type="button" style="min-height:32px;margin-left:6px">Copy link to this view</button> <span id="share-msg" class="hint" aria-live="polite"></span></p>
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>
   <section class="band grid4" aria-label="Latest readings">
-    <div class="tile"><div class="k">Payroll jobs, change over a year</div><div class="v">{payChange == null ? 'n/a' : `${signed(payChange / 1000, 2)}M`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
+    <div class="tile"><div class="k">Change in jobs over the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
     <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div></div>
-    <div class="tile"><div class="k">Hires, % of jobs a month</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">6-month average, {word(hires6, hires?.rate_2017_19)} the 2017-19 normal of {f1(hires?.rate_2017_19)}%</div></div>
-    <div class="tile"><div class="k">Layoffs, % of jobs a month</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">6-month average, {word(lay6, lay?.rate_2017_19)} the 2017-19 normal of {f1(lay?.rate_2017_19)}%</div></div>
+    <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
+    <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
   </section>
-  <p class="source">BLS payrolls, household survey and JOLTS. JOLTS latest: {hires ? monthLabel(hires.month) : 'n/a'}. Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)} (February 2020 = 100)` : 'n/a'}; data from Indeed Hiring Lab.</p>
+  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where February 2020 = 100` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.</p>
 
   <section class="band grid2">
     <div class="panel">
@@ -85,7 +87,7 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
       <table><tbody>{down.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
   </section>
-  <p class="source">BLS Current Employment Statistics, seasonally adjusted. <a href={u('/industries')}>Explore every industry</a>.</p>
+  <p class="source">Source: BLS survey of employers. <a href={u('/industries')}>Explore every industry</a>.</p>
 
   <script>
     import { bubbleChart } from '../scripts/bubbles.js';
@@ -97,118 +99,140 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
     const M = D.months;
     const byCode = new Map(D.industries.map((x) => [x.code, x]));
     const SECT = D.industries.filter((x) => x.sector);
-    const SHORT = { '10000000': 'Mining', '30000000': 'Manufacturing', '41420000': 'Wholesale', '42000000': 'Retail', '43000000': 'Transport and warehousing', '44220000': 'Utilities', '50000000': 'Information (media, telecom, software)', '55000000': 'Finance and real estate', '60540000': 'Professional and technical', '60550000': 'Management of companies', '60560000': 'Admin and support', '65610000': 'Private education', '65620000': 'Health care', '70000000': 'Leisure and hospitality', '80000000': 'Other services', '90910000': 'Federal government', '90920000': 'State government', '90930000': 'Local government', '20000000': 'Construction' };
+    const SHORT = { '10000000': 'Mining', '30000000': 'Manufacturing', '41420000': 'Wholesale', '42000000': 'Retail', '43000000': 'Transport and warehousing', '44220000': 'Utilities', '50000000': 'Information (media, telecom, software)', '55000000': 'Finance and real estate', '60540000': 'Scientific and technical', '60550000': 'Management of companies', '60560000': 'Admin and support', '65610000': 'Private education', '65620000': 'Health care', '70000000': 'Leisure and hospitality', '80000000': 'Other services', '90910000': 'Federal government', '90920000': 'State government', '90930000': 'Local government', '20000000': 'Construction' };
     const short = (x) => SHORT[x.code] || x.name;
     const total = byCode.get('00000000');
     const lastIdx = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
     const totLay = D.jolts['000000']?.rates.layoffs_rate || [];
-    const tMax = Math.min(lastIdx(total.emp), lastIdx(totLay));
+    const tJobs = lastIdx(total.emp), tJ = lastIdx(totLay);
+    const tMax = Math.min(tJobs, tJ);
     const tMin = Math.max(12, M.indexOf('2001-01'));
-    const MEAS = { lay: 'layoffs_rate', hire: 'hires_rate' };
+    const RATE = { lay: 'layoffs_rate', hire: 'hires_rate' };
     const pct = (a, b) => (a == null || b == null || !b ? null : 100 * (a / b - 1));
     const sgn = (v, d = 1, u = '') => (v == null ? 'n/a' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}${u}`);
-    function rate3(x, k, t) {
-      const r = D.jolts[x.jolts]?.rates[k]; if (!r) return null;
+    function rate3(code, k, t) {
+      const r = D.jolts[code]?.rates[k]; if (!r) return null;
       const xs = [r[t - 2], r[t - 1], r[t]].filter((v) => v != null);
       return xs.length >= 2 ? xs.reduce((a, v) => a + v, 0) / xs.length : null;
     }
+    const normal = (code, k) => D.jolts[code]?.normal[k] ?? null;
+    const vsNormal = (code, k, t) => { const r = rate3(code, k, t), n = normal(code, k); return r == null || n == null ? null : r - n; };
+    const yoy = (x, t) => pct(x.emp[t], x.emp[t - 12]);
     // BLS publishes hiring and layoffs for some sectors only as part of a wider group
     const groupNote = (x) => { const jo = D.jolts[x.jolts]; return jo && jo.name.toLowerCase() !== x.name.toLowerCase() ? `<br><span style="opacity:.8">Rates are for ${esc(jo.name)}</span>` : ''; };
-    const normal = (x, k) => D.jolts[x.jolts]?.normal[k] ?? null;
-    function metric(x, t, mode) {
-      const k = MEAS[mode], r = rate3(x, k, t), n = normal(x, k);
-      return { x: pct(x.emp[t], x.emp[t - 12]), y: r == null || n == null ? null : r - n, r, n, jobs: x.emp[t] };
-    }
-    const DEF = { s: '50000000', m: M[tMax], y: 'lay' };
+    const eraEnd = (id) => { const e = D.eras.find((z) => z.id === id); return e ? e.end : null; };
+    const DEF = { s: '', m: M[tMax], y: 'lay' };
     const S = readState(DEF);
-    if (!byCode.has(S.s) || !byCode.get(S.s).sector) S.s = '';
-    if (!MEAS[S.y]) S.y = DEF.y;
-    let t = M.indexOf(S.m); if (t < tMin || t > tMax) t = tMax;
-    // bubble colour follows job growth: brick when shrinking, slate when growing, grey near zero
+    if (!byCode.get(S.s)?.sector) S.s = '';
+    if (!RATE[S.y]) S.y = DEF.y;
+    const save = () => writeState(S, DEF);
     const hex = (h) => { const c = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16)); };
-    const mix = (a, b, f) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')})`;
-    const growColor = (v) => { if (v == null) return css('--mute'); const f = Math.min(1, Math.abs(v) / 4); return mix(hex(css('--rule')), hex(v < 0 ? css('--brick') : css('--slate')), 0.45 + 0.55 * f); };
-    $('legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>Losing jobs</span><span><i style="background:${css('--slate')}"></i>Adding jobs</span><span>Bubble size: jobs in the sector</span>`;
-    const slider = $('t'); slider.min = tMin; slider.max = tMax; slider.value = t;
-    const QUAD = { lay: ['Shrinking, more layoffs', 'Growing, more layoffs', 'Shrinking, fewer layoffs', 'Growing, fewer layoffs'], hire: ['Shrinking, hiring more', 'Growing, hiring more', 'Shrinking, hiring less', 'Growing, hiring less'] };
-    let chart = null;
-    function makeChart() {
-      chart?.destroy();
-      chart = bubbleChart($('map'), {
-        label: 'Bubble chart of US sectors: job growth against layoffs or hiring versus normal',
-        xLabel: 'Change in jobs over 12 months', yLabel: S.y === 'lay' ? 'Layoff rate vs 2017-19 normal (points)' : 'Hiring rate vs 2017-19 normal (points)',
-        xFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}%`, yFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}`,
-        quadrants: QUAD[S.y], minX: 2.5, minY: 0.4, rMax: 46, rMin: 5,
-        maxV: Math.max(...SECT.map((x) => Math.max(...x.emp.filter((v) => v != null)))),
-        onSelect: (id) => { S.s = S.s === id ? '' : id; stop(); draw(true); },
-      });
-    }
-    // jump chips: named moments, using the site's eras where they apply
-    const eraEnd = (id) => { const e = D.eras.find((z) => z.id === id); return e ? (e.end || M[tMax]) : null; };
-    const JUMPS = [['2007-12', 'Before the 2008 crash'], [eraEnd('great_recession'), 'End of the Great Recession'], ['2019-12', 'Just before the pandemic'], [eraEnd('covid_recession'), 'Pandemic shock'], [eraEnd('hot_market'), 'End of the hot market'], [eraEnd('rate_hikes'), 'End of rate hikes'], [M[tMax], 'Latest']].filter(([m]) => m && M.indexOf(m) >= tMin && M.indexOf(m) <= tMax);
-    $('jump').innerHTML = JUMPS.map(([m, l]) => `<button class="chip" type="button" data-m="${m}" aria-pressed="false">${esc(l)}</button>`).join('');
-    $('jump').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; stop(); t = M.indexOf(b.dataset.m); draw(true); });
-    for (const b of document.querySelectorAll('[data-y]')) b.addEventListener('click', () => { S.y = b.dataset.y; for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y)); makeChart(); draw(true, true); });
-    for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y));
-    slider.addEventListener('input', () => { stop(); t = +slider.value; draw(false); });
 
+    // ---- pickers ----
+    const JUMPS = [['2007-12', 'Before the 2008 crash'], [eraEnd('great_recession'), 'End of the Great Recession'], ['2019-12', 'Just before the pandemic'], [eraEnd('covid_recession'), 'Pandemic shock'], [eraEnd('hot_market'), 'End of the hot market'], [eraEnd('rate_hikes'), 'End of rate hikes'], [M[tMax], 'Latest']].filter(([m]) => m && M.indexOf(m) >= tMin && M.indexOf(m) <= tMax);
+    $('jump').innerHTML = `<option value="">A moment in time</option>` + JUMPS.map(([m, l]) => `<option value="${m}">${esc(l)} (${monthName(m)})</option>`).join('');
+    $('jump').addEventListener('change', () => { if (!$('jump').value) return; stop(); t = M.indexOf($('jump').value); drawBubbles(true); });
+    $('pick').innerHTML += [...SECT].sort((a, b) => short(a).localeCompare(short(b))).map((x) => `<option value="${x.code}">${esc(short(x))}</option>`).join('');
+    $('pick').addEventListener('change', () => { S.s = ''; pickSector($('pick').value); });
+    function pickSector(code) {
+      S.s = S.s === code ? '' : code;
+      $('pick').value = S.s;
+      drawBubbles(); drawDetail(); save();
+    }
+
+    // ---- detail panels for the picked sector ----
     let side = [];
     function drawDetail() {
       side.forEach((c) => c.destroy()); side = [];
       const x = byCode.get(S.s);
       if (!x) { $('detail').hidden = true; return; }
       $('detail').hidden = false;
-      const from = M[Math.max(0, t - 119)], to = M[t];
+      const from = M[Math.max(0, tJobs - 119)], to = M[tJobs];
       const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
-      side.push(lineChart($('d-jobs'), { months: M, from, to, series: [{ name: x.name, color: css('--ink'), values: x.emp }], eras: bands, fmt: (v) => `${Math.round(v).toLocaleString('en-US')}k`, label: `Payroll jobs, ${x.name}` }));
-      const jo = D.jolts[x.jolts];
-      if (jo) {
+      $('d-title').textContent = x.name;
+      side.push(lineChart($('d-jobs'), { months: M, from, to, series: [{ name: x.name, color: css('--ink'), values: x.emp }], eras: bands, unit: 'Jobs', fmt: (v) => `${Math.round(v).toLocaleString('en-US')}k`, label: `Jobs, ${x.name}` }));
+      const jo = D.jolts[x.jolts], j = jo ? lastIdx(jo.rates.layoffs_rate || []) : -1;
+      const d = yoy(x, tJobs);
+      let txt = `In ${monthName(M[tJobs])}, ${short(x)} had ${x.emp[tJobs] >= 1000 ? (x.emp[tJobs] / 1000).toFixed(1) + ' million' : Math.round(x.emp[tJobs]).toLocaleString('en-US') + ',000'} jobs, ${d == null ? '' : `${Math.abs(d).toFixed(1)}% ${d >= 0 ? 'more' : 'fewer'} than a year earlier`}.`;
+      if (jo && j >= 0) {
+        const lay = jo.rates.layoffs_rate[j], hire = jo.rates.hires_rate?.[j];
+        txt += ` In ${monthName(M[j])}, ${lay.toFixed(1)}% of ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'its workers' : `workers in ${jo.name}`} were laid off (2017-19 average ${jo.normal.layoffs_rate.toFixed(1)}%)${hire != null ? ` and ${hire.toFixed(1)}% were newly hired (2017-19 average ${jo.normal.hires_rate.toFixed(1)}%)` : ''}.`;
         const ss = [{ name: 'Layoffs', color: css('--brick'), values: jo.rates.layoffs_rate }, { name: 'Hiring', color: css('--slate'), values: jo.rates.hires_rate }].filter((q) => q.values);
-        side.push(lineChart($('d-rates'), { months: M, from, to, series: ss, refs: [{ name: 'Layoffs, 2017-19 normal', value: jo.normal.layoffs_rate, color: css('--brick') }, { name: 'Hiring, 2017-19 normal', value: jo.normal.hires_rate, color: css('--slate') }], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `Hiring and layoff rates, ${jo.name}` }));
-        $('d-rtitle').textContent = jo.name.toLowerCase() === x.name.toLowerCase() ? 'Hiring and layoffs, % of jobs a month' : `Hiring and layoffs: ${jo.name}`;
-        $('d-legend').innerHTML = ss.map((q) => `<span><i style="background:${q.color}"></i>${q.name}</span>`).join('') + '<span>Dashed: 2017-19 normal</span>';
+        side.push(lineChart($('d-rates'), { months: M, from, to, series: ss, direct: true, unit: '% of workers per month', refs: [{ name: 'Layoffs, 2017-19 average', label: 'Normal layoffs', value: jo.normal.layoffs_rate, color: css('--brick') }, { name: 'Hiring, 2017-19 average', label: 'Normal hiring', value: jo.normal.hires_rate, color: css('--slate') }], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `Hiring and layoff rates, ${jo.name}` }));
+        $('d-rtitle').textContent = jo.name.toLowerCase() === x.name.toLowerCase() ? 'Hiring and layoffs' : `Hiring and layoffs: ${jo.name}`;
       } else { $('d-rates').innerHTML = '<p class="mute">BLS does not publish hiring and layoffs for this sector.</p>'; }
+      $('d-stats').textContent = txt;
       $('d-link').href = `${base}/industries?i=${x.code}`;
     }
-    function detailText() {
-      const x = byCode.get(S.s); if (!x) return;
-      const m = metric(x, t, 'lay'), h = metric(x, t, 'hire');
-      $('d-title').textContent = x.name;
-      $('d-stats').textContent = `${monthName(M[t])}: ${m.jobs == null ? 'n/a' : Math.round(m.jobs).toLocaleString('en-US') + 'k'} jobs, ${sgn(m.x, 1, '%')} over 12 months. Layoffs ${m.r == null ? 'n/a' : m.r.toFixed(1) + '%'} a month (normal ${m.n == null ? 'n/a' : m.n.toFixed(1) + '%'}), hiring ${h.r == null ? 'n/a' : h.r.toFixed(1) + '%'} (normal ${h.n == null ? 'n/a' : h.n.toFixed(1) + '%'})${D.jolts[x.jolts] && D.jolts[x.jolts].name.toLowerCase() !== x.name.toLowerCase() ? `; rates are for ${D.jolts[x.jolts].name}` : ''}.`;
+
+    // ---- bubble replay (secondary) ----
+    let t = M.indexOf(S.m); if (t < tMin || t > tMax) t = tMax;
+    const mix = (a, b, f) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')})`;
+    const growColor = (v) => { if (v == null) return css('--mute'); const f = Math.min(1, Math.abs(v) / 4); return mix(hex(css('--rule')), hex(v < 0 ? css('--brick') : css('--slate')), 0.45 + 0.55 * f); };
+    const slider = $('t'); slider.min = tMin; slider.max = tMax; slider.value = t;
+    const QUAD = { lay: ['Shrinking, more layoffs', 'Growing, more layoffs', 'Shrinking, fewer layoffs', 'Growing, fewer layoffs'], hire: ['Shrinking, hiring more', 'Growing, hiring more', 'Shrinking, hiring less', 'Growing, hiring less'] };
+    let chart = null;
+    function makeChart() {
+      chart?.destroy();
+      const w = S.y === 'lay' ? 'Layoffs' : 'Hiring';
+      chart = bubbleChart($('map'), {
+        label: 'Bubble chart of US sectors: job growth against layoffs or hiring versus normal',
+        xLabel: 'Change in jobs over the past 12 months', xEnds: ['← Losing jobs', 'Adding jobs →'], xZero: '0%',
+        yLabel: `${w} vs 2017-19, in points (+0.5 = half a point above)`, yLabelShort: `↑ More ${S.y === 'lay' ? 'layoffs' : 'hiring'} than normal (points)`, yZero: 'Normal',
+        xFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}%`, yFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}`,
+        quadrants: QUAD[S.y], minX: 2.5, minY: 0.4, rMax: 46, rMin: 5,
+        maxV: Math.max(...SECT.map((x) => Math.max(...x.emp.filter((v) => v != null)))),
+        onSelect: (id) => { stop(); pickSector(id); },
+      });
     }
-    function draw(full, jump) {
+    for (const b of document.querySelectorAll('[data-y]')) b.addEventListener('click', () => { S.y = b.dataset.y; setHow(); for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y)); makeChart(); drawBubbles(true); save(); });
+    for (const z of document.querySelectorAll('[data-y]')) z.setAttribute('aria-pressed', String(z.dataset.y === S.y));
+    function setHow() { $('map-how').innerHTML = `Each bubble is an industry, sized by its jobs. <b>Further right</b>: jobs growing faster. <b>Higher up</b>: more ${S.y === 'lay' ? 'layoffs' : 'hiring'} than in 2017 to 2019, the steady years before the pandemic. Press play to watch since 2001, or click a bubble.`; }
+    setHow();
+    slider.addEventListener('input', () => { stop(); t = +slider.value; drawBubbles(); });
+    $('legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>Losing jobs</span><span><i style="background:${css('--slate')}"></i>Adding jobs</span><span>Bigger bubble: more jobs</span><span id="trail-key"></span>`;
+    // named moments, dated by the eras table: while the replay passes one, a note names the sector
+    // with the biggest drop (in a shock) or gain (in the reopening) in jobs over 12 months, from the data
+    const era = (id) => D.eras.find((z) => z.id === id);
+    const MOMENTS = [[era('great_recession'), 'The 2007-09 recession', -1], [era('pandemic'), 'The pandemic', -1], [era('hot_market'), 'The hot market after reopening', 1]].filter(([e]) => e);
+    function momentNote() {
+      const mo = MOMENTS.find(([e]) => M[t] >= e.start && M[t] <= (e.end || M[tMax]));
+      if (!mo) return '';
+      const ok = SECT.map((x) => ({ x, d: x.emp[t] != null && x.emp[t - 12] != null ? x.emp[t] - x.emp[t - 12] : null })).filter((q) => q.d != null && Math.sign(q.d) === mo[2]).sort((p, q) => mo[2] * (q.d - p.d));
+      if (!ok.length) return '';
+      const q = ok[0], n = Math.abs(q.d), num = n >= 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n).toLocaleString('en-US')},000`;
+      return `${mo[1]} (${monthName(mo[0].start)} to ${monthName(mo[0].end || M[tMax])}): ${short(q.x)} had ${num} ${mo[2] < 0 ? 'fewer' : 'more'} jobs than a year earlier, the biggest ${mo[2] < 0 ? 'drop' : 'gain'} of any sector.`;
+    }
+    function drawBubbles(jump) {
       S.m = M[t];
-      if (!timer) writeState(S, DEF); // Safari limits history updates, so Play writes the URL once it stops
+      if (!timer) save(); // Safari limits history updates, so Play writes the URL once it stops
       slider.value = t;
       $('when').textContent = monthName(M[t]);
-      for (const b of $('jump').querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.m === M[t]));
+      $('jump').value = JUMPS.some(([m]) => m === M[t]) ? M[t] : '';
+      $('moment').textContent = momentNote();
       const pts = SECT.map((x) => {
-        const m = metric(x, t, S.y);
-        return { id: x.code, x: m.x, y: m.y, v: m.jobs, color: growColor(m.x), label: x.name, short: short(x),
-          tip: `<b>${esc(x.name)}</b><br>${m.jobs == null ? '' : Math.round(m.jobs).toLocaleString('en-US') + 'k jobs, '}${sgn(m.x, 1, '%')} in 12 months<br>${S.y === 'lay' ? 'Layoffs' : 'Hiring'} ${m.r == null ? 'n/a' : m.r.toFixed(1) + '% a month'}, ${sgn(m.y, 1)} vs normal${groupNote(x)}` };
+        const k = RATE[S.y], gx = yoy(x, t), r = rate3(x.jolts, k, t), y = vsNormal(x.jolts, k, t);
+        return { id: x.code, x: gx, y, v: x.emp[t], color: growColor(gx), label: x.name, short: innerWidth < 600 && x.code === '50000000' ? 'Information' : short(x), showLabel: true,
+          tip: `<b>${esc(x.name)}</b><br>${x.emp[t] == null ? '' : Math.round(x.emp[t]).toLocaleString('en-US') + 'k jobs, '}${sgn(gx, 1, '%')} in 12 months<br>${S.y === 'lay' ? 'Layoffs' : 'Hiring'} ${r == null ? 'n/a' : r.toFixed(1) + '% a month'} (3-month average), ${y == null ? 'n/a' : Math.abs(y) < 0.05 ? 'about normal' : `${sgn(y, 1)} points vs 2017-19`}${groupNote(x)}` };
       });
-      // label the extremes so the chart reads without hovering
-      const ok = pts.filter((p) => p.x != null && p.y != null);
-      const pick = new Set([...[...ok].sort((a, b) => a.x - b.x).slice(0, 1), ...[...ok].sort((a, b) => b.x - a.x).slice(0, 2), ...[...ok].sort((a, b) => b.y - a.y).slice(0, 1), ...[...ok].sort((a, b) => b.v - a.v).slice(0, 1)].map((p) => p.id));
-      if (innerWidth > 760) for (const p of [...ok].sort((a, b) => b.v - a.v).slice(0, 6)) pick.add(p.id);
-      for (const p of pts) p.showLabel = pick.has(p.id);
-      const x = byCode.get(S.s);
-      const trail = x ? Array.from({ length: 25 }, (_, i) => t - 24 + i).filter((i) => i >= 12).map((i) => { const m = metric(x, i, S.y); return [m.x, m.y]; }) : [];
-      chart.update({ points: pts, selected: S.s || null, big: M[t].slice(0, 4), trail, jump });
-      detailText();
-      if (full) drawDetail();
+      const x = byCode.get(S.s), t0 = Math.max(12, t - 24);
+      const trail = x ? Array.from({ length: t - t0 + 1 }, (_, i) => t0 + i).map((i) => [yoy(x, i), vsNormal(x.jolts, RATE[S.y], i)]) : [];
+      $('trail-key').textContent = x ? `Dashed line: ${short(x)}'s path since ${monthName(M[t0])}` : '';
+      chart.update({ points: pts, selected: S.s || null, big: M[t].slice(0, 4), trail, trailStart: x ? monthName(M[t0]) : '', jump });
     }
-    // play: one month every 110 ms; starts from 2006 when sitting at the latest month
+    // play: one month every 260 ms (about 80 seconds for the whole run); starts from 2001 when at the end
     let timer = 0;
-    function stop() { if (!timer) return; clearInterval(timer); timer = 0; $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false'); writeState(S, DEF); drawDetail(); }
+    function stop() { if (!timer) return; clearInterval(timer); timer = 0; $('play').textContent = '▶ Play'; $('play').setAttribute('aria-pressed', 'false'); save(); }
     $('play').addEventListener('click', () => {
       if (timer) { stop(); return; }
       if (t >= tMax) t = tMin;
-      $('play').textContent = 'Pause'; $('play').setAttribute('aria-pressed', 'true');
-      timer = setInterval(() => { if (t >= tMax) { stop(); return; } t++; draw(false); }, 80);
+      $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-pressed', 'true');
+      timer = setInterval(() => { if (t >= tMax) { stop(); return; } t++; drawBubbles(); }, 260);
     });
     $('share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('share-msg').textContent = 'Link copied.'; } catch { $('share-msg').textContent = location.href; } });
+    $('pick').value = S.s;
     makeChart();
-    draw(true, true);
+    drawBubbles(true);
+    drawDetail();
   </script>
 </Base>

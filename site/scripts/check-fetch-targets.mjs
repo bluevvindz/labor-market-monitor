@@ -15,6 +15,8 @@ for (const f of readdirSync(pages, { recursive: true })) {
     if (!existsSync(join(dist, m[1]))) missing.push(`${f} fetches ${m[1]}, which is not in ${dist}`);
   }
 }
+// Files other sites fetch from this one: secondorderdata.com reads /hub.json for its jobs card.
+for (const f of ['/hub.json']) { n++; if (!existsSync(join(dist, f))) missing.push(`${f} (read by secondorderdata.com) is not in ${dist}`); }
 if (!n) { console.error('fetch targets: matched no fetch() calls, so the check found nothing to test'); process.exit(1); }
 if (missing.length) { console.error(missing.join('\n')); process.exit(1); }
 console.log(`fetch targets: ${n} found in ${dist}`);

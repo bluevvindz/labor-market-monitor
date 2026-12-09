@@ -55,7 +55,7 @@ main { padding: clamp(24px, 4vw, 48px) 0 56px; }
 /* tiles */
 .tile { background: var(--panel); border: 1px solid var(--rule); padding: 14px 16px; }
 .tile .k { font-size: 13.5px; color: var(--mute); }
-.tile .v { font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .v { font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.1; font-variant-numeric: lining-nums proportional-nums; }
 .tile .d { font-size: 13.5px; }
 
 /* controls */
@@ -77,7 +77,13 @@ main { padding: clamp(24px, 4vw, 48px) 0 56px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; margin: 6px 0 0; }
 .legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; }
 .source { font-size: 13px; color: var(--mute); margin-top: 8px; }
+details.more { font-size: 13.5px; color: var(--mute); margin-top: 6px; }
+details.more summary { cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; width: fit-content; }
+details.more[open] summary { margin-bottom: 4px; }
+details.more p { margin: 4px 0 0; }
 .hint { font-size: 13px; color: var(--mute); }
+.how { font-size: 14.5px; color: var(--ink); margin: 0 0 10px; max-width: 72ch; line-height: 1.45; }
+.how b { font-weight: 650; }
 
 /* ranking bars (HTML rows) */
 .bars { display: grid; gap: 2px; }
@@ -137,3 +143,9 @@ footer p { max-width: none; }
 .tiles { position: relative; user-select: none; }
 .tiles svg { display: block; width: 100%; height: 100%; }
 .tiles .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); font-size: 13px; line-height: 1.4; padding: 7px 9px; border-radius: 5px; max-width: 300px; display: none; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+
+/* homepage replay */
+.hero-ctl { margin: 12px 0 12px; }
+.btn.play { font-size: 17px; font-weight: 700; min-height: 48px; padding: 0 22px; background: var(--brick); border-color: var(--brick); color: #fff; }
+.note { min-height: 1.5em; margin: 6px 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.linkbtn { font: inherit; font-size: inherit; color: var(--brick); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; min-height: 32px; }
