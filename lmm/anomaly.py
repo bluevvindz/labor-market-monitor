@@ -10,8 +10,8 @@ and bigger than the series' floor is flagged.
 A flagged value is HELD, not published: it is left out of the warehouse (so of every chart and
 download), listed in the public anomaly_holds file and the Data page, and named in the pipeline alert.
 The rest of the site keeps updating. A hold ends when:
-  * the next observation confirms the new level (it stays within CONFIRM times the typical move of the
-    held value): a real level shift, released automatically and noted;
+  * the next observation confirms it (it keeps at least half the move, in the same direction, against
+    the values before the jump): a real shift or a continuing trend, released automatically and noted;
   * the publisher revises the value (the new value is judged afresh);
   * a person reviews it and accepts it in transform/seeds/reviewed_anomalies.csv.
 A one-off spike that reverts stays held until a person reviews it.
@@ -31,7 +31,7 @@ import pandas as pd
 from lmm.core import SEEDS_DIR, data_dir, log, table_root, utcnow
 
 K = 8.0            # flag a move above K x the series' median absolute move (~5 standard deviations if normal)
-CONFIRM = 3.0      # the next observation confirms a new level if it moves less than CONFIRM x the typical move
+CONFIRM = 0.5      # the next observation confirms the move if it keeps at least half of it, in the same direction
 CHECK_LAST = 4     # only the newest observations are judged; older ones are history
 LOOKBACK = 60
 MIN_HISTORY = 24
@@ -142,8 +142,17 @@ def judge(g: pd.DataFrame, i: int, floor: float, held: set[int]) -> dict | None:
     a, b = x - float(prev["x"].iloc[-1]), x - float(prev["x"].iloc[-3:].median())
     move = a if abs(a) < abs(b) else b
     if abs(move) > K * scale and abs(move) > floor:
-        return {"move": move, "scale": scale, "ratio": abs(move) / scale, "previous": float(prev["value"].iloc[-1])}
+        return {"move": move, "scale": scale, "ratio": abs(move) / scale, "previous": float(prev["value"].iloc[-1]),
+                "ref": x - move}
     return None
+
+
+def confirmed(g: pd.DataFrame, i: int, ref: float, move: float) -> bool:
+    """The next observation keeps at least CONFIRM of the move, in the same direction."""
+    if i + 1 >= len(g):
+        return False
+    after = float(g.loc[i + 1, "x"]) - ref
+    return after * move > 0 and abs(after) >= CONFIRM * abs(move)
 
 
 def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
@@ -172,7 +181,7 @@ def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
                     released.append(h | {"released": "accepted by a reviewer"})
                 elif abs(v - h["value"]) > 1e-6 * max(1, abs(v)):
                     released.append(h | {"released": f"revised by the publisher to {v:g}; judged afresh"})
-                elif i + 1 < len(g) and abs(g.loc[i + 1, "x"] - g.loc[i, "x"]) <= CONFIRM * h["scale"]:
+                elif "ref" in h and confirmed(g, i, h["ref"], h["move"]):
                     released.append(h | {"released": f"confirmed by the next value ({g.loc[i + 1, 'value']:g})"})
                 else:
                     held_idx.add(i)
@@ -186,11 +195,12 @@ def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
                 j = judge(g, i, floor, held_idx)
                 if not j:
                     continue
-                if i + 1 < len(g) and abs(g.loc[i + 1, "x"] - g.loc[i, "x"]) <= CONFIRM * j["scale"]:
-                    continue  # the move already held for another period: a real level shift
+                if confirmed(g, i, j["ref"], j["move"]):
+                    continue  # the next value already kept the move: a real shift
                 h = {"id": ids[i], "table": spec.table, "column": spec.value, "key": key,
                      "period": str(g.loc[i, "period"].date()), "value": float(g.loc[i, "value"]),
                      "previous": j["previous"], "ratio": round(j["ratio"], 1), "scale": j["scale"],
+                     "ref": j["ref"], "move": j["move"],
                      "first_flagged": utcnow().isoformat()}
                 held_idx.add(i)
                 holds.append(h)
@@ -198,8 +208,23 @@ def scan(state: dict | None = None, reviewed: dict | None = None) -> dict:
     return {"holds": holds, "released": released, "new": new}
 
 
+def flags_vectorized(g: pd.DataFrame, floor: float) -> pd.DataFrame:
+    """The same rule as judge() and confirmed(), for every observation at once (no holds), for backtests."""
+    x, per = g["x"], g["period"]
+    d = x.diff()
+    calm = d.where(~per.between(*PANDEMIC))
+    scale = calm.abs().shift(1).rolling(LOOKBACK, min_periods=MIN_HISTORY).median()
+    a = x - x.shift(1)
+    b = x - x.shift(1).rolling(3).median()
+    move = a.where(a.abs() < b.abs(), b)
+    flag = (move.abs() > K * scale) & (move.abs() > floor) & ~per.between(*PANDEMIC)
+    after = x.shift(-1) - (x - move)
+    conf = (after * move > 0) & (after.abs() >= CONFIRM * move.abs())
+    return g.assign(move=move, scale=scale, flag=flag & ~conf)
+
+
 def backtest(start: str = "2010-01-01", end: str = "2019-12-31") -> pd.DataFrame:
-    """How often would the rule have fired in calm years? One row per table and column."""
+    """How often would the rule have held a value? One row per table and column."""
     units, rows = _bls_units(), []
     cache: dict[str, pd.DataFrame] = {}
     for spec in SPECS:
@@ -209,16 +234,14 @@ def backtest(start: str = "2010-01-01", end: str = "2019-12-31") -> pd.DataFrame
         examples = []
         for key, g, floor in _series(spec, cache[spec.table], units):
             n_series += 1
-            for i in range(MIN_HISTORY + 1, len(g)):
-                t = g.loc[i, "period"]
-                if not (pd.Timestamp(start) <= t <= pd.Timestamp(end)):
-                    continue
-                n_obs += 1
-                j = judge(g, i, floor, set())
-                if j and not (i + 1 < len(g) and abs(g.loc[i + 1, "x"] - g.loc[i, "x"]) <= CONFIRM * j["scale"]):
-                    n_flag += 1
-                    if len(examples) < 5:
-                        examples.append(f"{key} {t.date()} {g.loc[i, 'value']:g} (x{j['ratio']:.0f})")
+            f = flags_vectorized(g, floor)
+            f = f[f["period"].between(pd.Timestamp(start), pd.Timestamp(end))]
+            n_obs += len(f)
+            hit = f[f["flag"]]
+            n_flag += len(hit)
+            for _, r in hit.head(2).iterrows():
+                if len(examples) < 6:
+                    examples.append(f"{'/'.join(key.values())} {r['period'].date()} {r['value']:g} (x{abs(r['move']) / r['scale']:.0f})")
         rows.append({"table": spec.table, "column": spec.value, "series": n_series, "obs": n_obs, "held": n_flag,
                      "per_1000": round(1000 * n_flag / n_obs, 2) if n_obs else None, "examples": "; ".join(examples)})
     return pd.DataFrame(rows)
@@ -257,8 +280,13 @@ def active_holds() -> dict[str, list[dict]]:
     return out
 
 
+LONG_TABLES = {"bls_series", "bfs", "wage_tracker", "indeed_postings", "indeed_sector", "indeed_state",
+               "indeed_metro", "indeed_ai"}
+
+
 def drop_held(table: str, df: pd.DataFrame, holds: list[dict]) -> pd.DataFrame:
-    """Leave held values out of a raw table (the row's value becomes null)."""
+    """Leave held values out of a raw table: the row goes in long tables (one value per row), the
+    value becomes null in wide ones (claims_national, qcew_areas), as a missing release would look."""
     if not holds or df.empty:
         return df
     df = df.copy()
@@ -272,7 +300,11 @@ def drop_held(table: str, df: pd.DataFrame, holds: list[dict]) -> pd.DataFrame:
         for k, v in h["key"].items():
             m &= df[k].astype(str) == v
         if m.any():
-            df.loc[m, col] = None
+            if table in LONG_TABLES:
+                df = df[~m]
+                per = per[~m] if per is not None else None
+            else:
+                df.loc[m, col] = None
     return df
 
 

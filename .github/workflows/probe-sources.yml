@@ -23,4 +23,5 @@ jobs:
       - run: python -m lmm ingest --only claims,qcew,bfs,wage_tracker --force | head -c 3000
       - run: python -m lmm.anomaly backtest 2010-01-01 2019-12-31
       - run: python -m lmm.anomaly backtest 2023-08-01 2026-12-31
-      - run: python -m lmm.anomaly | head -c 6000
+      - run: python -m lmm.anomaly | head -c 8000
+      - run: python -c "import pandas as pd; d=pd.read_parquet('data/raw/qcew_areas/qcew_areas.parquet'); print(d[(d.area_fips=='06085')&(d.qtr==2)&(d.year>=2025)].to_string())"

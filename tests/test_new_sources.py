@@ -98,7 +98,7 @@ def test_scan_holds_spike_releases_when_confirmed(tmp_path, monkeypatch):
     held = r["holds"]
     # it is left out of the load
     raw = pd.read_parquet(raw_dir("bfs") / "bfs.parquet")
-    assert anomaly.drop_held("bfs", raw, held)["value"].isna().sum() == 1
+    assert len(anomaly.drop_held("bfs", raw, held)) == len(raw) - 1
     # next month stays at the new level: confirmed, released
     put(base[:99] + [base[98] * 1.8, base[98] * 1.8 * 1.001])
     r2 = anomaly.scan(state={"holds": held}, reviewed={})
@@ -109,3 +109,11 @@ def test_scan_holds_spike_releases_when_confirmed(tmp_path, monkeypatch):
     assert len(r3["holds"]) == 1
     r4 = anomaly.scan(state={"holds": held}, reviewed={held[0]["id"]: held[0]["value"]})
     assert r4["holds"] == [] and r4["released"][0]["released"] == "accepted by a reviewer"
+
+
+def test_vectorized_rule_matches_judge():
+    vals = [100 * (1 + 0.003 * i + 0.002 * math.sin(i)) for i in range(80)]
+    g = _prep(_series(vals + [vals[-1] * 1.4, vals[-1]]))
+    f = anomaly.flags_vectorized(g, 0.02)
+    assert list(f.index[f["flag"]]) == [80]
+    assert anomaly.judge(g, 80, 0.02, set()) is not None

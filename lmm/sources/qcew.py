@@ -84,6 +84,8 @@ def run(cfg: dict, http: Http) -> SourceResult:
     t = pd.read_csv(io.BytesIO(http.get(TITLES_URL, timeout=120).content), dtype=str)
     if not {"area_fips", "area_title"} <= set(t.columns) or len(t) < 3000:
         raise SourceError(f"QCEW area titles: unexpected file ({len(t)} rows, {list(t.columns)[:3]})")
+    # the titles file lists some areas twice (same title); one row per area keeps the joins one-to-one
+    t = t.drop_duplicates("area_fips", keep="first")
     write_parquet(t[["area_fips", "area_title"]].assign(fetched_at=fetched_at), raw_dir("qcew_titles") / "qcew_titles.parquet")
     q = pd.read_parquet(path, columns=["year", "qtr"]).astype(int)
     latest = max(zip(q["year"], q["qtr"], strict=True))

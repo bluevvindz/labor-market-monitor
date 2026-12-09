@@ -21,7 +21,7 @@ qcew,US000,employment,2026-04-01,157300000,0.002,https://www.bls.gov/news.releas
 qcew,US000,emp_pct_1y,2026-04-01,0.5,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
 qcew,US000,avg_wkly_wage,2026-04-01,1500,0.005,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
 qcew,US000,wage_pct_1y,2026-04-01,4.5,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm,2026-12-09
-qcew,06085,wage_pct_1y,2026-04-01,19.8,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm (Santa Clara County),2026-12-09
+qcew,06085,avg_wkly_wage,2026-04-01,4516,0.005,https://www.bls.gov/news.release/cewqtr.t01.htm (Santa Clara County),2026-12-09
 qcew,11001,emp_pct_1y,2026-04-01,-4.1,0.15,https://www.bls.gov/news.release/cewqtr.nr0.htm (Washington DC),2026-12-09
 bfs,US,applications,2026-10-01,501609,0.01,https://www.census.gov/econ/bfs/current/index.html (release of 2026-11-12),2026-12-09
 wgt,Overall,3mma,2026-09-01,3.9,0.15,https://fred.stlouisfed.org/data/FRBATLWGT3MMAUMHWGO (FRED copy of the Atlanta Fed series),2026-12-09
