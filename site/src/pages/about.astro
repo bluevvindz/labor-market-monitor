@@ -8,7 +8,7 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
 ---
 <Base title="How it works" description="Where the numbers come from, how they are checked, and what this site will not do.">
   <h1>How it works</h1>
-  <p class="lede">This site tracks who is hiring and who is cutting in the US, from government data and job postings. It checks for new releases every three hours, publishes them on its own, and tests the numbers before it does.</p>
+  <p class="lede">This site tracks who is hiring and who is cutting in the US, from government data and job postings. It looks for new data every few hours, publishes new releases on its own, and tests the numbers before it does.</p>
 
   <h2 class="band">Where the numbers come from</h2>
   <ul>
@@ -31,10 +31,10 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
 
   <h2 class="band">How the numbers are checked</h2>
   <ul>
-    <li>Every run tests the data before publishing: values in plausible ranges, nothing missing that arrived before, no source that suddenly shrank.</li>
+    <li>Every run tests the data before publishing: values in plausible ranges, and no source that suddenly loads nothing or shrinks by more than a quarter.</li>
     <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for normal revisions.</li>
-    <li>Every fixed sentence on the site that depends on the data has a test. If the data stops supporting it, nothing publishes.</li>
-    <li>If a check fails, the affected data keeps its last good version and we get an alert.</li>
+    <li>Sentences with numbers in them are written from the data on every run. Fixed sentences about the data, such as a missing month, have a test, and if the data stops supporting one, nothing publishes.</li>
+    <li>If a check fails, the whole site keeps its last good version and we get an alert.</li>
     {held.length > 0 && <li>A source value that sits far outside its usual range can be held back after a person reviews it. Held values are listed on the <a href={u('/data')}>Data page</a>.</li>}
   </ul>
 

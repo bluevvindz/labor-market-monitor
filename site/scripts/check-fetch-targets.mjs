@@ -15,5 +15,6 @@ for (const f of readdirSync(pages, { recursive: true })) {
     if (!existsSync(join(dist, m[1]))) missing.push(`${f} fetches ${m[1]}, which is not in ${dist}`);
   }
 }
+if (!n) { console.error('fetch targets: matched no fetch() calls, so the check found nothing to test'); process.exit(1); }
 if (missing.length) { console.error(missing.join('\n')); process.exit(1); }
 console.log(`fetch targets: ${n} found in ${dist}`);

@@ -146,9 +146,13 @@ const urLatest = urLast ? monthLabel(urLast + '-01') : 'n/a';
       // shown only when the month really has no state data, so the data itself guards this sentence
       if (!vals.length) $('say').textContent = S.m === 'ur' && M[t] === '2025-10' ? 'No data for October 2025: the 2025 shutdown left no October 2025 household survey, so no state has an unemployment rate that month.' : `No data for ${monthName(M[t])}.`;
       else {
-        const bad = me.good === 'up' ? vals.filter(([, v]) => v < 0) : vals.filter(([, v]) => v > 0);
+        // within a small band of normal counts as about normal, not above or below
+        const eps = { ur: 0.1, lay: 0.05, hire: 0.05, post: 1 }[S.m];
+        const bad = me.good === 'up' ? vals.filter(([, v]) => v < -eps) : vals.filter(([, v]) => v > eps);
+        const missing = GRID.map(([ab]) => byAbbr.get(ab)).filter((x) => x && me.v(x, t) == null).map((x) => x.name);
+        const of = vals.length === 51 ? 'the 50 states and DC' : `the ${vals.length} places with data (states and DC)`;
         const worst = me.good === 'up' ? vals.at(-1) : vals[0], best = me.good === 'up' ? vals[0] : vals.at(-1);
-        $('say').textContent = `In ${monthName(M[t])}, ${bad.length} of ${vals.length} states had ${me.what}${S.m === 'post' ? '' : ' their own 2017-19 average'}. Furthest on that side: ${worst[0].name} (${me.fmt(worst[1]).split(' vs')[0]}). ${(me.good === 'up' ? best[1] > 0 : best[1] < 0) ? 'Furthest the other way' : 'Closest to normal'}: ${best[0].name} (${me.fmt(best[1]).split(' vs')[0]}).`;
+        $('say').textContent = `In ${monthName(M[t])}, ${bad.length} of ${of} had ${me.what}${S.m === 'post' ? '' : ' their own 2017-19 average'} (by more than ${S.m === 'post' ? '1 index point' : `${eps} points`}).${missing.length ? ` No figure for ${missing.join(', ')} this month (not published, or held back after failing a range check; see Data).` : ''} Furthest on that side: ${worst[0].name} (${me.fmt(worst[1]).split(' vs')[0]}). ${(me.good === 'up' ? best[1] > 0 : best[1] < 0) ? 'Furthest the other way' : 'Closest to normal'}: ${best[0].name} (${me.fmt(best[1]).split(' vs')[0]}).`;
       }
       $('pick').value = S.s;
       if (!skipState) { S.t = t === SPAN[S.m][1] ? '' : M[t]; writeState(S, DEF); drawDetail(); }

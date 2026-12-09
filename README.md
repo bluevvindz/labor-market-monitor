@@ -12,4 +12,5 @@ https://jobs.secondorderdata.com (coming soon).
 Run it locally without network: `pip install -r requirements.txt && python -m lmm run --offline --force`.
 
 Data: U.S. Bureau of Labor Statistics (public domain). Job postings data: Indeed Hiring Lab
-(CC BY 4.0).
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). AI exposure scores: Eloundou, Manning,
+Mishkin and Rock (2023), MIT license. Recession dates: NBER.

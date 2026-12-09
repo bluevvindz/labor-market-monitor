@@ -16,7 +16,7 @@ Lessons that apply to every project live in `docs/PLAYBOOK.md` (copied from the 
 
 ## Data test, 2026-12-04
 
-Scope doc with charts: https://claude.ai/artifact/JSN6TRf98wvU1tQ6EP91wC
+Scope doc with charts: private draft, not published.
 
 Data pulled Dec 4, 2026. BLS payrolls through Nov 2026, JOLTS through Oct 2026, Indeed postings through Nov 13 2026, Indeed AI tracker through Nov 2026. Oct 2025 CPS is missing (43-day federal shutdown).
 
@@ -116,3 +116,16 @@ Method notes:
 - In Oct 2026, 30 of 51 states had unemployment above their own 2017-19 average (Colorado furthest above at +1.6 points, Mississippi furthest below at -1.8). Layoffs in Dec 2025: 9 of 50 states above their normal. The sentence under the map is generated for whichever month is on screen.
 - New claim guard places.state-jolts-annual: the source line says BLS now publishes state JOLTS once a year, so the guard fails if monthly state data after Dec 2025 appears.
 - Reviewer fixes: Oct 2025 (no household survey) now says so instead of repeating September; the detail chart plots the same 3-month average as the tiles (raw monthly contradicted 7 tiles in Dec 2025); the state-JOLTS guard accepts any December, since BLS's annual release adds a full prior year of monthly estimates (first one Jul 22 2026, covering 2025); sources note that 2017-19 was a strong market; no "-0.0" tiles.
+
+## Dec 9: hostile review (Fable 5.2), first fixes
+
+Verdict "share after fixes". The headline numbers recomputed from the CSVs, and "low-hire, low-fire, not firing" held. Summary in /mnt/project-files/labor/reviews/hostile-review-2026-12-09.md. Fixed in this PR:
+- /ai wage note claimed jobs with no median wage were "mainly doctors"; the only five are performers paid hourly. Reworded.
+- /about overclaimed the guards ("every fixed sentence ... has a test") and the completeness rule ("nothing missing"). Reworded to what the gates actually do; a failed check keeps the whole site at its last good version.
+- /places sentence dropped Idaho (held Dec 2025 layoffs) silently; it now names missing states, counts "the 50 states and DC", and ignores moves within a small band of normal (0.1 pt unemployment, 0.05 pt JOLTS, 1 index point postings). Industries heat-map count ignores job changes under 0.1%.
+- /industries now opens on the latest era (Aug 2023 on) instead of the last 96 months, which pooled five eras ("Computer systems design up 9.1% from Dec 2018" vs -4.7% since Aug 2023).
+- Homepage: "a few cases" of shared JOLTS rates was 7 of 19 bubbles; reworded.
+- Attribution: Data page and README now credit OEWS/LAUS, Indeed with licence link and our changes, Eloundou et al. (MIT) and NBER.
+- check-fetch-targets now fails if it matches no fetch calls.
+- Removed a private draft link from this log (it stays in git history; no rewrite).
+Open, waiting on Kevin: era labels and the hot-market end date (decision card). Still to do: Information tag and preliminary-month marking, postings baseline on /ai, exposure sensitivity (human vs GPT-4), yearly young ratios, staleness by data age, LICENSE file (owner's choice).

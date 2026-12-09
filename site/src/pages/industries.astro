@@ -83,7 +83,9 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const M = D.months, last = M.length - 1;
     const byCode = new Map(D.industries.map((x) => [x.code, x]));
     const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
-    const DEF = { i: '60541500', c: '', from: M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs' };
+    // open on the latest era, so the first sentence never pools recessions, the pandemic and the hot market
+    const latestEra = [...D.eras].filter((e) => e.kind === 'regime' && M.includes(e.start)).sort((a, b) => (a.start < b.start ? 1 : -1))[0];
+    const DEF = { i: '60541500', c: '', from: latestEra ? latestEra.start : M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs' };
     const S = readState(DEF);
     if (!byCode.has(S.i)) S.i = DEF.i;
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
@@ -168,11 +170,11 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       // one sentence from the data for the latest month
       const vals = rows.map((r) => r.values[L]);
       // JOLTS rates are noisy: within 0.05 points of normal counts as about normal, not above or below
-      const eps = m === 'jobs' ? 0 : 0.05;
+      const eps = m === 'jobs' ? 0.1 : 0.05;
       const up = vals.filter((v) => (me.good === 'up' ? v > eps : v < -eps)).length;
       const top = rows[0], bot = rows[rows.length - 1];
       $('heat-say').textContent = m === 'jobs'
-        ? `In ${monthName(M[L])}, ${up} of ${rows.length} sectors had more jobs than a year earlier. ${top.label} ${top.values[L] > 0 ? 'grew fastest' : 'shrank least'} (${fmtPct(top.values[L])}) and ${bot.label} ${bot.values[L] < 0 ? 'shrank most' : 'grew slowest'} (${fmtPct(bot.values[L])}).`
+        ? `In ${monthName(M[L])}, ${up} of ${rows.length} sectors had more jobs than a year earlier (counting only changes above 0.1%). ${top.label} ${top.values[L] > 0 ? 'grew fastest' : 'shrank least'} (${fmtPct(top.values[L])}) and ${bot.label} ${bot.values[L] < 0 ? 'shrank most' : 'grew slowest'} (${fmtPct(bot.values[L])}).`
         : `In the three months to ${monthName(M[L])}, ${up} of ${rows.length} industry groups had ${m === 'lay' ? 'fewer layoffs' : 'more hiring'} than in 2017 to 2019. ${bot.label} ${m === 'lay' ? (bot.values[L] > 0 ? 'had layoffs furthest above normal' : 'came closest to its normal layoff rate') : (bot.values[L] < 0 ? 'had hiring furthest below normal' : 'came closest to its normal hiring rate')} (${bot.values[L] > 0 ? '+' : ''}${bot.values[L].toFixed(2)} points).`;
       $('heat-src').textContent = m === 'jobs'
         ? 'BLS Current Employment Statistics, seasonally adjusted payroll jobs. Each cell is the change from the same month a year earlier.'
