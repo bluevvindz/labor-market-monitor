@@ -10,8 +10,6 @@
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
-    "astro": "^7.4.14",
-    "topojson-client": "^3.1.0",
-    "us-atlas": "^3.0.1"
+    "astro": "^7.4.14"
   }
 }
