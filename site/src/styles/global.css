@@ -202,3 +202,43 @@ footer p { max-width: none; }
 .mapwrap .facts .linkbtn { font-size: 14px; }
 .playbar .scrub { display: contents; }
 .playbar .scrub[hidden] { display: none !important; }
+/* numbers on the map */
+.usmap .um-nums { pointer-events: none; }
+.usmap .um-nums text { text-anchor: middle; fill: var(--ink); paint-order: stroke; stroke: rgba(255,255,255,.55); stroke-width: 2.5px; stroke-linejoin: round; }
+.usmap .um-nums .m { font-size: calc(12.5px * var(--s, 1)); font-weight: 750; }
+.usmap .um-nums .s { font-size: calc(9.5px * var(--s, 1)); font-weight: 500; }
+.usmap .um-nums .on-dark text { fill: #fff; stroke: none; }
+.usmap .um-small text.um-bv { font-weight: 600; }
+.usmap .um-cnums { pointer-events: none; }
+.usmap .um-cnums text { text-anchor: middle; dominant-baseline: middle; font-size: calc(11px * var(--s, 1) / var(--k, 1)); font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: calc(2.5px / var(--k, 1)); opacity: 0; animation: um-fade .4s ease forwards; }
+@keyframes um-fade { to { opacity: 1; } }
+.usmap .um-counties path.picked { stroke: var(--ink); stroke-width: calc(2.2px / var(--k, 1)); }
+@media (prefers-reduced-motion: reduce) { .usmap .um-cnums text { animation: none; opacity: 1; } }
+.county-card { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--ink); }
+.county-card h3 { font-size: 16px; margin: 0; }
+/* jobs-by-industry column beside the homepage map */
+.mapwrap .ind .mini-bars .bar { grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.6em; font-size: 13px; min-height: 26px; padding: 2px 4px; gap: 8px; }
+.mapwrap .ind .mini-bars .bar .track { height: 11px; }
+.mapwrap .ind .mini-bars .bar .v { font-size: 12.5px; }
+@media (min-width: 1380px) {
+  .mapwrap { grid-template-columns: minmax(0, 1fr) 280px 300px; width: min(1520px, calc(100vw - 48px)); margin-left: calc(50% - min(760px, calc(50vw - 24px))); }
+}
+@media (min-width: 861px) and (max-width: 1379px) { .mapwrap .ind { grid-column: 1 / -1; } .mapwrap .ind .mini-bars { display: block; columns: 2; column-gap: 28px; } .mapwrap .ind .mini-bars .bar { break-inside: avoid; } }
+.mapwrap .foot-ctl { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* measure switch: rows in the side panel, chips above the map on phones */
+.mapwrap .mrows { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.mapwrap .mrows .k { margin-bottom: 4px; }
+.mapwrap .mrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; min-height: 36px; padding: 6px 10px; margin: 2px 0; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.mapwrap .mrow b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mapwrap .mrow:hover { background: var(--wash, rgba(127,127,127,.08)); }
+.mapwrap .mrow.on { border-color: var(--ink); font-weight: 700; }
+.mapwrap .mnote { font-size: 12px; color: var(--mute); margin: 6px 2px 0; line-height: 1.35; }
+.mapwrap .mchips, .mapwrap .mnote-m { display: none; }
+@media (max-width: 860px) {
+  .mapwrap .mrows { display: none; }
+  .mapwrap .mnote-m { display: block; margin: 0 2px 6px; }
+  .mapwrap .mchips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 0 6px; }
+  .mapwrap .mchips .mrow { justify-content: center; margin: 0; min-height: 44px; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 10px; text-align: center; }
+  .mapwrap .mchips .mrow.on { border-color: var(--ink); }
+}

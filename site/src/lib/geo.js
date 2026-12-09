@@ -25,7 +25,8 @@ export function geo() {
     if (!ABBR[s]) continue;
     if (!counties.has(s)) counties.set(s, []);
     const [cx, cy] = path.centroid(f);
-    counties.get(s).push({ fips: String(f.id), name: f.properties.name, d: path(f), c: [r1(cx), r1(cy)] });
+    const [[bx0, by0], [bx1, by1]] = path.bounds(f);
+    counties.get(s).push({ fips: String(f.id), name: f.properties.name, d: path(f), c: [r1(cx), r1(cy)], w: r1(Math.min(bx1 - bx0, by1 - by0)) });
   }
   cache = { states, borders, counties, ABBR };
   return cache;
