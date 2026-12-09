@@ -39,11 +39,15 @@ export function placeEraLabels(segs, measure, bounds, rows = 2) {
   }
   // names with no room: a number over the band, spelled out in the key under the chart
   out.key = [];
+  let prev = null;
   missed.forEach((s, i) => {
-    const text = String(i + 1), w = measure(text);
-    // drawn inside the band itself (row -1), so it never collides with the names above
-    out.push({ seg: s, text, x: (s.x0 + s.x1) / 2, w, row: -1, marker: true });
+    const text = String(i + 1), w = measure(text), x = (s.x0 + s.x1) / 2;
     out.key.push(`${text} ${s.label}`);
+    // drawn inside the band itself (row -1), so it never collides with the names above; numbers on bands
+    // too thin to keep apart join into one ("1-2") centred across both
+    if (prev && x - w / 2 < prev.x + prev.w / 2 + 4) { prev.text = `${prev.text.split('-')[0]}-${text}`; prev.x = (prev.x0 + x) / 2; prev.w = measure(prev.text); return; }
+    prev = { seg: s, text, x, x0: x, w, row: -1, marker: true };
+    out.push(prev);
   });
   return out;
 }

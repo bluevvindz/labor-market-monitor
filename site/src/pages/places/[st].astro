@@ -142,7 +142,7 @@ const the = abbr === 'DC' ? 'the ' : '';
       // the end date is the last month BLS published for any state; a month held back for this state is said so
       const own = lastOf(S.lay), e = Math.max(...D.states.map((x) => lastOf(x.lay)));
       if (e >= 0) $('jolts-end').textContent = monthName(M[e]);
-      if (own >= 0 && own < e) $('jolts-held').textContent = ` ${S.name}'s ${monthName(M[e])} layoffs figure failed our range check, so it is held back (see Data).`;
+      if (own >= 0 && own < e) $('jolts-held').textContent = ` ${S.name}'s ${monthName(M[e])} layoffs figure is held back by our data checks (see Data).`;
     }
     for (const [k, id] of [['lay', 'f-lay'], ['hire', 'f-hire']]) {
       const e = lastOf(S[k]);

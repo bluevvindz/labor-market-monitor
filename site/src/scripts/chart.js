@@ -65,7 +65,8 @@ export function lineChart(box, opts) {
     const fsE = narrow ? 10.5 : 11;
     const labs = placeEraLabels(segs, (t) => t.length * fsE * 0.6, [L, W - R], 3);
     eraKey(box, labs);
-    for (const lb of labs.filter((o) => o.marker)) g += `<text x="${lb.x}" y="${T + 12}" text-anchor="middle" font-size="${fsE}" font-weight="700" fill="${css('--ink')}">${esc(lb.text)}</text>`;
+    // era numbers go on last, with a halo, so grid and data lines never run through them
+    const marks = labs.filter((o) => o.marker).map((lb) => `<text x="${lb.x}" y="${T + 12}" text-anchor="middle" font-size="${fsE}" font-weight="700" fill="${css('--ink')}" stroke="${css('--panel')}" stroke-width="3" paint-order="stroke">${esc(lb.text)}</text>`).join('');
     for (const lb of labs.filter((o) => !o.marker)) {
       const y = T - 4 - lb.row * 13, cx = Math.max(lb.seg.x0, Math.min(lb.seg.x1, lb.x));
       g += `<text x="${lb.x}" y="${y}" text-anchor="middle" font-size="${fsE}" fill="${css('--ink')}" ${lb.seg.kind === 'recession' || lb.seg.id === 'pandemic' ? 'font-weight="700"' : ''}>${esc(lb.text)}</text>`;
@@ -106,7 +107,7 @@ export function lineChart(box, opts) {
     }
     g += `<line id="cursor" y1="${T}" y2="${H - B}" stroke="${css('--ink')}" opacity="0" />`;
     g += `<rect id="brush" y="${T}" height="${H - T - B}" fill="${css('--slate')}" opacity="0.15" width="0"/>`;
-    svg.innerHTML = g;
+    svg.innerHTML = g + marks;
     const cursor = svg.querySelector('#cursor'), brush = svg.querySelector('#brush');
     const at = (ev) => { const r = svg.getBoundingClientRect(); const x = ev.clientX - r.left; return Math.max(i0, Math.min(i1, Math.round(i0 + ((x - L) / (W - L - R)) * n))); };
     let start = null;
