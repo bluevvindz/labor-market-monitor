@@ -41,7 +41,7 @@ const the = abbr === 'DC' ? 'the ' : '';
 
   <section class="band" id="s-metro" hidden>
     <h2>Metro areas</h2>
-    <p class="how">Unemployment in each metro area, against the same month a year earlier. These rates are not seasonally adjusted, so only same-month comparisons are fair.</p>
+    <p class="how">Unemployment in each metro area, against its own normal for the same month of the year (the 2017 to 2019 average). These rates are not seasonally adjusted, so only same-month comparisons are fair. The newest month is preliminary.</p>
     <div class="panel scroll"><table id="metros"></table></div>
   </section>
 
@@ -134,28 +134,35 @@ const the = abbr === 'DC' ? 'the ' : '';
     // ---- jobs by industry, metros and counties: only once the state data is published ----
     if (P?.jobs?.industries?.length) {
       const pm = P.months, e = (arr) => lastOf(arr);
-      const rows = P.jobs.industries.map((x) => { const i = e(x.emp); return { name: x.short || x.name, now: x.emp[i], yr: i >= 12 ? x.emp[i - 12] : null, i }; }).filter((r) => r.now != null && r.yr != null);
+      // a combined group (mining + construction) is shown only when the state has no separate rows for its parts
+      const codes = new Set(P.jobs.industries.map((x) => x.code));
+      const inds = P.jobs.industries.filter((x) => !(x.code === '15000000' && (codes.has('10000000') || codes.has('20000000'))));
+      const rows = inds.map((x) => { const i = e(x.emp); return { name: x.short || x.name, now: x.emp[i], yr: i >= 12 ? x.emp[i - 12] : null, i }; }).filter((r) => r.now != null && r.yr != null);
       rows.forEach((r) => { r.ch = r.now - r.yr; });
       rows.sort((a, b) => b.ch - a.ch);
+      // emp is in thousands; round to the nearest hundred jobs so a small change never reads as 0,000
+      const jobsTxt = (ch) => { const n = Math.round((ch * 1000) / 100) * 100; return n === 0 ? 'about 0' : `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString('en-US')}`; };
       const mx = Math.max(...rows.map((r) => Math.abs(r.ch)), 1), mi = rows[0]?.i;
       $('jobs-how').textContent = `Change in jobs over the year to ${monthName(pm[mi])}. Blue: adding jobs. Red: losing them.`;
-      $('jobs').innerHTML = rows.map((r) => `<div class="bar" role="listitem" style="cursor:default"><span>${esc(r.name)}</span><span class="track"><b style="left:${r.ch < 0 ? 50 - (50 * -r.ch) / mx : 50}%;width:${(50 * Math.abs(r.ch)) / mx}%;background:${css(r.ch < 0 ? '--brick' : '--slate')}"></b></span><span class="v">${r.ch > 0 ? '+' : r.ch < 0 ? '−' : ''}${Math.abs(Math.round(r.ch)).toLocaleString('en-US')}${r.ch === 0 ? '' : ',000'}</span></div>`).join('');
+      $('jobs').innerHTML = rows.map((r) => `<div class="bar" role="listitem" style="cursor:default"><span>${esc(r.name)}</span><span class="track"><b style="left:${r.ch < 0 ? 50 - (50 * -r.ch) / mx : 50}%;width:${(50 * Math.abs(r.ch)) / mx}%;background:${css(r.ch < 0 ? '--brick' : '--slate')}"></b></span><span class="v">${jobsTxt(r.ch)}</span></div>`).join('');
       $('s-jobs').hidden = false;
     }
     if (P?.metros?.length) {
       const pm = P.months;
-      const mrows = P.metros.map((m) => { const i = lastOf(m.ur); return { name: m.name, ur: m.ur[i], ya: i >= 12 ? m.ur[i - 12] : null, month: pm[i] }; }).filter((r) => r.ur != null).sort((a, b) => b.ur - a.ur);
-      $('metros').innerHTML = `<thead><tr><th>Metro area</th><th class="n">Unemployed</th><th class="n">A year earlier</th><th class="n">Change</th></tr></thead><tbody>${mrows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.ur.toFixed(1)}%</td><td class="n">${r.ya == null ? 'n/a' : `${r.ya.toFixed(1)}%`}</td><td class="n">${r.ya == null ? '' : `${sg(r.ur - r.ya)} pts`}</td></tr>`).join('')}</tbody>`;
+      const mrows = P.metros.map((m) => { const i = lastOf(m.ur); return { name: m.name, ur: m.ur[i], n: m.ur_normal_latest, month: pm[i] }; }).filter((r) => r.ur != null).sort((a, b) => (b.n == null ? -9 : b.ur - b.n) - (a.n == null ? -9 : a.ur - a.n));
+      $('metros').innerHTML = `<thead><tr><th>Metro area, ${monthName(mrows[0]?.month || pm.at(-1))}</th><th class="n">Unemployed</th><th class="n">Normal for the month</th><th class="n">Difference</th></tr></thead><tbody>${mrows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.ur.toFixed(1)}%</td><td class="n">${r.n == null ? 'n/a' : `${r.n.toFixed(1)}%`}</td><td class="n">${r.n == null ? '' : `${sg(r.ur - r.n)} pts`}</td></tr>`).join('')}</tbody>`;
       $('s-metro').hidden = false;
     }
     if (countyMap && countyMap.size > 1) {
       const cs = [...countyMap.values()].filter((c) => c.ur_latest != null && c.ur_normal != null).map((c) => ({ ...c, g: c.ur_latest - c.ur_normal })).sort((a, b) => b.g - a.g);
       const row = (c) => `<tr><td>${esc(c.name)}</td><td class="n">${c.ur_latest.toFixed(1)}%</td><td class="n">${sg(c.g)} pts</td></tr>`;
-      const k = Math.min(8, Math.floor(cs.length / 2));
+      const k = 8, r1 = (x) => Math.round(x * 10) / 10;
       $('county-how').textContent = `${cs.length} counties, ${monthName(cs[0]?.month || P.months.at(-1))}. Each county's rate against its own normal for the same month of the year.`;
-      $('c-hi').innerHTML = `<tbody>${cs.slice(0, k).map(row).join('')}</tbody>`;
-      $('c-lo').innerHTML = `<tbody>${cs.slice(-k).reverse().map(row).join('')}</tbody>`;
-      $('s-county').hidden = k < 1;
+      const hi = cs.filter((c) => r1(c.g) > 0.1).slice(0, k), lo = cs.filter((c) => r1(c.g) < -0.1).slice(-k).reverse();
+      const none = (w) => `<tbody><tr><td>No county is more than 0.1 points ${w} its normal this month.</td></tr></tbody>`;
+      $('c-hi').innerHTML = hi.length ? `<tbody>${hi.map(row).join('')}</tbody>` : none('above');
+      $('c-lo').innerHTML = lo.length ? `<tbody>${lo.map(row).join('')}</tbody>` : none('below');
+      $('s-county').hidden = cs.length < 1;
     }
   </script>
 </Base>
