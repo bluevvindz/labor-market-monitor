@@ -77,3 +77,8 @@ Method notes:
 ## Dec 7: unemployment by age for the entry-level test
 
 - Added CPS unemployment rates for ages 25-34 (LNS14000089) and 25-54 (LNS14000060), both seasonally adjusted, to national_monthly. Series titles checked on data.bls.gov. With the existing 20-24 and 16-19 rates this allows a young-vs-prime-age gap by era, the BLS side of the "AI hits entry-level jobs" question. No page uses them yet.
+
+## Dec 9: a source waiting for its secret blocked every publish for 28 hours
+
+- From Dec 7 ~18:00 UTC to Dec 9 00:16 UTC every pipeline run failed `min_rows` on fct_occupation_ai: LMM_USER_AGENT was not set yet, so OEWS was "waiting", its marts were empty, and the test blocked the whole publish (alert issue 14 opened and later closed itself). The site stayed on its last good version. Cause: PR 11 added row-count tests to an optional source's marts.
+- Fix: the CLI passes sources that are waiting for a secret and hold no raw rows to dbt as `waiting_sources`; the OEWS marts' min_rows tests switch off for them. Regression test in tests/test_pipeline_offline.py. Rule for future sources: a missing secret never blocks other sources.

@@ -92,6 +92,19 @@ def stale_sources() -> list[dict]:
     return out
 
 
+def waiting_without_data(ingest_results: dict, loaded: dict) -> tuple[str, ...]:
+    """Sources waiting for a secret whose raw tables hold no rows yet. A missing secret is a setup
+    state, not a failure, so their marts' minimum-row tests must not block the other sources."""
+    out = []
+    for name, r in ingest_results.items():
+        if r.get("status") != "waiting_for_secret":
+            continue
+        tables = {t: n for t, n in (loaded or {}).items() if t == name or t.startswith(name + "_")}
+        if not any(tables.values()):
+            out.append(name)
+    return tuple(out)
+
+
 def cmd_run(args) -> int:
     from lmm import export as exp
     from lmm import load as ld
@@ -107,7 +120,7 @@ def cmd_run(args) -> int:
             for p in report["completeness"]:
                 log.error("completeness: %s", p["detail"])
             raise RuntimeError("raw data incomplete: " + "; ".join(p["table"] for p in report["completeness"]))
-        report["dbt"] = tr.build(golden=not args.offline)
+        report["dbt"] = tr.build(golden=not args.offline, waiting=waiting_without_data(report["ingest"], report["load"]))
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
     if report["dbt"].get("ok"):
