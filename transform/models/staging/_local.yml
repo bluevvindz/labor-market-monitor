@@ -1,0 +1,11 @@
+version: 2
+# Raw local tables must hold one value per key: the marts pivot with max(), which would hide a duplicate.
+models:
+  - name: stg_laus_state
+    data_tests: [{unique_combination: {columns: [area_code, measure, seasonal, month]}}]
+  - name: stg_laus_metro
+    data_tests: [{unique_combination: {columns: [area_code, measure, seasonal, month]}}]
+  - name: stg_laus_county
+    data_tests: [{unique_combination: {columns: [area_code, measure, seasonal, month]}}]
+  - name: stg_sae
+    data_tests: [{unique_combination: {columns: [state_fips, area_code, industry_code, seasonal, month]}}]

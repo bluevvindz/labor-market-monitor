@@ -18,4 +18,10 @@ sources:
       - name: bfs
       - name: wage_tracker
       - name: anomaly_holds
+      - name: laus_state
+      - name: laus_metro
+      - name: laus_county
+      - name: laus_areas
+      - name: sae
+      - name: sae_areas
       - name: pipeline_state
