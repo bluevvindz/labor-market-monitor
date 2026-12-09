@@ -41,25 +41,28 @@ const evenFifths = shares.length === 5 && shares.every((v) => v >= 15 && v <= 25
 // the biggest occupations in the most exposed fifth, named from the data
 const bigTop = occ.filter((r) => r.exposure_quintile === 5).sort((a, b) => b.employment - a.employment).slice(0, 3);
 // BLS titles can contain commas ("Office Clerks, General"), so the list uses semicolons
+const noWage = occ.filter((r) => r.median_annual_wage == null);
 const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('; ')}; and ${xs.at(-1)}`);
 ---
 <Base title="Your job and AI" description="Look up any occupation: how many of its tasks 2023-era AI could speed up, how many people do it and what it pays, and how exposed your metro's jobs are.">
-  <h1>Your job and AI</h1>
-  <p class="lede">Look up any occupation to see how many of its listed tasks a language model could speed up, by a published 2023 research estimate, next to how many people do that job and what it pays. Exposure is not job loss: a task AI can help with may be made faster rather than taken away.</p>
+  <h1>Which jobs are most exposed to AI?</h1>
+  <p class="lede short-m">Every bubble is an occupation, sized by how many people do it. Further right, more of the job's tasks a language model could speed up, by a published 2023 research estimate. Higher up, better paid. Click a bubble, or a group below, to explore. Exposure is not job loss: a task AI helps with may get faster rather than disappear.</p>
   {!ready && <p class="panel band">The occupation data has not loaded yet. This page fills in after the next pipeline run that includes it.</p>}
   {ready && <>
-  <section class="panel band" aria-label="Find your job">
+  <div class="chips scroll" id="fam" role="group" aria-label="Show a job family" style="margin-top:6px"></div>
+  <div class="chips scroll" id="picks" role="group" aria-label="Jump to a job" style="margin-top:8px"></div>
+  <div class="panel" style="padding:8px 8px 4px;margin-top:10px"><div id="occmap" class="bub"></div></div>
+  <p class="hint">Pay axis is a log scale.{noWage.length > 0 && <> {noWage.length === 1 ? 'One job has' : `${noWage.length} jobs have`} no published median annual wage and {noWage.length === 1 ? 'is' : 'are'} left off the chart but kept in the data: {listJoin(noWage.map((r) => r.occ_title))}.</>}</p>
+
+  <section class="band" aria-live="polite">
     <div class="controls">
-      <label class="field" style="flex:1 1 22em">Your occupation
+      <label class="field" style="flex:1 1 22em">Or find your job
         <input type="search" id="pick" list="occ-list" placeholder="Type a job, e.g. accountant" autocomplete="off" />
       </label>
       <button class="btn ghost" id="share" type="button">Copy link to this view</button>
     </div>
     <datalist id="occ-list"></datalist>
     <p class="hint" id="share-msg" aria-live="polite" style="margin:8px 0 0"></p>
-  </section>
-
-  <section class="band" aria-live="polite">
     <h2 id="o-title">Pick an occupation</h2>
     <div class="grid4" id="o-tiles"></div>
     <p class="hint" id="o-note"></p>
@@ -106,13 +109,54 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
   </script>
   <script>
     import { readState, writeState, esc } from '../scripts/chart.js';
+    import { bubbleChart } from '../scripts/bubbles.js';
     const O = window.__OCC || [];
     if (O.length) {
       const $ = (id) => document.getElementById(id);
       const by = new Map(O.map((o) => [o.c, o]));
-      const DEF = { o: (O.find((o) => o.c === '13-2011') || O[0]).c };
+      const DEF = { o: (O.find((o) => o.c === '13-2011') || O[0]).c, f: '' };
       const S = readState(DEF);
       if (!by.has(S.o)) S.o = DEF.o;
+      // SOC major groups folded into seven families, one colour each
+      const FAM = [
+        ['biz', 'Management and finance', ['11', '13'], '#3f7fb5'],
+        ['tech', 'Computers, engineering, science', ['15', '17', '19'], '#9060b8'],
+        ['office', 'Office and sales', ['41', '43'], '#e0742c'],
+        ['people', 'Education, legal, arts, social', ['21', '23', '25', '27'], '#2a9a9a'],
+        ['health', 'Health care', ['29', '31'], '#3d8a4a'],
+        ['service', 'Food, cleaning, care, protection', ['33', '35', '37', '39'], '#c4962a'],
+        ['hands', 'Farming, building, making, moving, fixing', ['45', '47', '49', '51', '53'], '#9a7d68'],
+      ];
+      const famOf = (c) => FAM.find((f) => f[2].includes(c.slice(0, 2))) || FAM[6];
+      if (S.f && !FAM.some((f) => f[0] === S.f)) S.f = '';
+      $('fam').innerHTML = `<button class="chip" type="button" data-f="" aria-pressed="false">All jobs</button>` + FAM.map(([id, l, , col]) => `<button class="chip" type="button" data-f="${id}" aria-pressed="false"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col};margin-right:6px"></i>${esc(l)}</button>`).join('');
+      const PICKS = [['15-1252', 'Software developers'], ['43-4051', 'Customer service reps'], ['13-2011', 'Accountants'], ['29-1141', 'Registered nurses'], ['53-3032', 'Truck drivers'], ['41-2011', 'Cashiers'], ['23-1011', 'Lawyers'], ['27-3043', 'Writers']].filter(([c]) => by.has(c));
+      $('picks').innerHTML = '<span class="hint" style="align-self:center;margin-right:4px">Try:</span>' + PICKS.map(([c, l]) => `<button class="chip" type="button" data-o="${c}">${esc(l)}</button>`).join('');
+      const fmtK = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
+      const chart = bubbleChart($('occmap'), {
+        label: 'Bubble chart of every occupation: AI exposure score against median pay, sized by jobs',
+        xLabel: 'AI exposure score (share of tasks)', yLabel: 'Median pay (log scale)', logY: true, noZero: true,
+        xFmt: (v) => `${Math.round(v)}%`, yFmt: (v) => `$${Math.round(v / 1000)}k`, yTicks: [25000, 35000, 50000, 75000, 100000, 150000, 200000, 300000, 500000],
+        rMax: 30, rMin: 2.2, maxV: Math.max(...O.map((o) => o.e)), dimOthers: false, ease: 0.25,
+        onSelect: (id) => { S.o = id; render(); },
+      });
+      const wages = O.filter((o) => o.w != null).map((o) => o.w);
+      const yDom = [Math.min(...wages) * 0.92, Math.max(...wages) * 1.08];
+      function drawMap() {
+        const pts = O.map((o) => {
+          const f = famOf(o.c), on = !S.f || f[0] === S.f;
+          return { id: o.c, x: o.h == null ? null : o.h * 100, y: o.w, v: o.e, color: f[3], faint: !on, label: o.t,
+            short: o.t.length > 34 ? `${o.t.slice(0, 32)}…` : o.t, showLabel: false,
+            tip: `<b>${esc(o.t)}</b><br>${Math.round(o.h * 100)}% of tasks exposed · ${o.w == null ? 'pay not published' : '$' + Math.round(o.w).toLocaleString('en-US') + ' median'}<br>${fmtK(o.e)} jobs · ${esc(f[1])}` };
+        });
+        // name the biggest jobs in view so the chart reads without hovering
+        const big = pts.filter((p) => !p.faint && p.y != null).sort((a, b) => b.v - a.v).slice(0, innerWidth > 760 ? 7 : 3);
+        for (const p of big) p.showLabel = true;
+        chart.update({ points: pts, selected: S.o, domain: [-2, 102, yDom[0], yDom[1]] });
+        for (const b of $('fam').querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.f === S.f));
+      }
+      $('fam').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; S.f = S.f === b.dataset.f ? '' : b.dataset.f; writeState(S, DEF); drawMap(); });
+      $('picks').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; S.o = b.dataset.o; S.f = ''; render(); });
       $('occ-list').innerHTML = O.map((o) => `<option value="${esc(o.t)}"></option>`).join('');
       const usd = (v) => `$${Math.round(v).toLocaleString('en-US')}`;
       const pct = (v) => (v == null ? 'n/a' : `${Math.round(v * 100)}%`);
@@ -131,9 +175,10 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
           ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating: ${pct(o.g)}`],
           ['Compared with other jobs', `${o.b}%`, `of US wage and salary jobs score lower. This job is in the ${group[o.q - 1]} group.`],
           ['People in this job', o.e.toLocaleString('en-US'), 'wage and salary jobs, May survey'],
-          ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS does not publish a median for this job, often because it is above the top wage it publishes' : 'a year'],
+          ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS publishes only an hourly wage for this job, or no median at all' : 'a year'],
         ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d mute">${esc(d)}</div></div>`).join('');
         $('o-note').textContent = notes[o.m] ?? '';
+        drawMap();
       }
       // exact title first; otherwise a single title containing what was typed
       function pick(final) {
