@@ -29,3 +29,26 @@ bfs,US,applications,2026-10-01,501609,0.03,https://www.census.gov/econ/bfs/curre
 wgt,Overall,3mma,2026-09-01,3.9,0.15,https://fred.stlouisfed.org/data/FRBATLWGT3MMAUMHWGO (FRED copy of the Atlanta Fed series),2026-12-09
 oews,29-1141,employment,2025-05-01,3400000,0.02,https://www.bls.gov/news.release/ocwage.nr0.htm (May 2025: registered nurses 3.4 million),2026-12-09
 oews,41-2031,employment,2025-05-01,3900000,0.02,https://www.bls.gov/news.release/ocwage.nr0.htm (May 2025: retail salespersons 3.9 million),2026-12-09
+laus_state,06,unemployment_rate,2026-09-01,5.1,0.15,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_state,06,labor_force,2026-09-01,19478560,0.005,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_state,11,unemployment_rate,2026-09-01,5.6,0.15,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_state,36,unemployment_rate,2026-09-01,4.3,0.15,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_state,48,unemployment_rate,2026-09-01,4.4,0.15,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_state,48,labor_force,2026-09-01,15948339,0.005,https://www.bls.gov/news.release/laus.t01.htm (Sept. 2026),2026-12-09
+laus_metro,41940,unemployment_rate,2026-09-01,4.2,0.15,https://www.bls.gov/news.release/metro.t01.htm (San Jose; not seasonally adjusted),2026-12-09
+laus_metro,41940,unemployment_rate,2025-09-01,4.5,0.15,https://www.bls.gov/news.release/metro.t01.htm (San Jose; not seasonally adjusted),2026-12-09
+laus_metro,41940,labor_force,2026-09-01,1077311,0.005,https://www.bls.gov/news.release/metro.t01.htm (San Jose),2026-12-09
+laus_metro,47900,unemployment_rate,2026-09-01,3.7,0.15,https://www.bls.gov/news.release/metro.t01.htm (Washington DC metro),2026-12-09
+laus_metro,47900,unemployment_rate,2025-09-01,4.1,0.15,https://www.bls.gov/news.release/metro.t01.htm (Washington DC metro),2026-12-09
+laus_metro,47900,labor_force,2026-09-01,3435037,0.005,https://www.bls.gov/news.release/metro.t01.htm (Washington DC metro),2026-12-09
+laus_metro,35620,unemployment_rate,2026-09-01,4.5,0.15,https://www.bls.gov/news.release/metro.t01.htm (New York metro),2026-12-09
+laus_metro,12420,labor_force,2026-09-01,1573403,0.005,https://www.bls.gov/news.release/metro.t01.htm (Austin),2026-12-09
+sae_state,06,jobs_k,2026-09-01,18164.1,0.005,https://www.bls.gov/news.release/laus.t03.htm (California; seasonally adjusted),2026-12-09
+sae_state,48,jobs_k,2026-09-01,14469.9,0.005,https://www.bls.gov/news.release/laus.t03.htm (Texas; seasonally adjusted),2026-12-09
+sae_state,11,jobs_k,2026-09-01,718.8,0.005,https://www.bls.gov/news.release/laus.t03.htm (District of Columbia; seasonally adjusted),2026-12-09
+sae_state,36,jobs_k,2026-09-01,9955.5,0.005,https://www.bls.gov/news.release/laus.t03.htm (New York; seasonally adjusted),2026-12-09
+sae_metro,41940,jobs_nsa_k,2026-09-01,1180.3,0.005,https://www.bls.gov/news.release/metro.t03.htm (San Jose; not seasonally adjusted),2026-12-09
+sae_metro,47900,jobs_nsa_k,2026-09-01,3294.4,0.005,https://www.bls.gov/news.release/metro.t03.htm (Washington DC metro; not seasonally adjusted),2026-12-09
+sae_metro,47900,jobs_nsa_k,2025-09-01,3353.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (Washington DC metro; not seasonally adjusted),2026-12-09
+sae_metro,12420,jobs_nsa_k,2026-09-01,1419.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (Austin; not seasonally adjusted),2026-12-09
+sae_metro,35620,jobs_nsa_k,2026-09-01,10026.0,0.005,https://www.bls.gov/news.release/metro.t03.htm (New York metro; not seasonally adjusted),2026-12-09

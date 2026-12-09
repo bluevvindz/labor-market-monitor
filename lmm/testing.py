@@ -103,6 +103,9 @@ class FixtureHttp:
             return FakeResponse(bfs_csv())
         if "atlantafed.org" in url and url.endswith(".xlsx"):
             return FakeResponse((FIX / "wage_tracker.xlsx").read_bytes())
+        if "download.bls.gov/pub/time.series/" in url:
+            from lmm.testing_local import route
+            return FakeResponse(route(url))
         if "raw.githubusercontent.com/hiring-lab/" in url:
             return FakeResponse((FIX / "indeed" / url.rsplit("/", 1)[1]).read_bytes())
         raise SourceError(f"no fixture for {url}")

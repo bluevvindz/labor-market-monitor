@@ -53,6 +53,18 @@ with ours as (
     select 'oews', occ_code, 'employment', cast(cast(year - 1 as varchar) || '-05-01' as date), employment_prev from {{ ref('fct_occupation_ai') }}
     union all
     select 'wgt', 'Overall', '3mma', month, value from {{ ref('fct_wage_growth_monthly') }} where series = 'Overall' and smoothing = '3mma'
+    union all
+    select 'laus_state', fips, 'unemployment_rate', month, unemployment_rate from {{ ref('fct_local_state_monthly') }}
+    union all
+    select 'laus_state', fips, 'labor_force', month, labor_force from {{ ref('fct_local_state_monthly') }}
+    union all
+    select 'laus_metro', cbsa, 'unemployment_rate', month, unemployment_rate from {{ ref('fct_local_metro_monthly') }}
+    union all
+    select 'laus_metro', cbsa, 'labor_force', month, labor_force from {{ ref('fct_local_metro_monthly') }}
+    union all
+    select 'sae_state', fips, 'jobs_k', month, total_nonfarm from {{ ref('fct_local_state_industry_monthly') }}
+    union all
+    select 'sae_metro', cbsa, 'jobs_nsa_k', month, jobs_nsa_k from {{ ref('fct_local_metro_monthly') }}
 )
 -- held values: the anomaly check left these out on purpose (named in the alert and on the Data page), so
 -- a missing golden value there is a hold, not a failure. Matched by source and period.
@@ -68,7 +80,7 @@ where (o.value is null
        -- failed. An empty OEWS table is not a roll-off: then every OEWS golden fails.
        and not (g.kind = 'oews' and g.month < coalesce((select cast(cast(max(year) - 1 as varchar) || '-05-01' as date) from {{ ref('fct_occupation_ai') }}), date '1900-01-01')))
    -- levels are checked as a share of the value, rates and percent changes in points
-   or (g.measure in ('employees_k', 'ic_sa', 'cc_sa', 'ic_nsa', 'cc_nsa', 'ic_sa_4wk', 'employment', 'avg_wkly_wage', 'applications')
+   or (g.measure in ('employees_k', 'ic_sa', 'cc_sa', 'ic_nsa', 'cc_nsa', 'ic_sa_4wk', 'employment', 'avg_wkly_wage', 'applications', 'labor_force', 'jobs_k', 'jobs_nsa_k')
        and abs(o.value / g.value - 1) > g.tolerance)
-   or (g.measure not in ('employees_k', 'ic_sa', 'cc_sa', 'ic_nsa', 'cc_nsa', 'ic_sa_4wk', 'employment', 'avg_wkly_wage', 'applications')
+   or (g.measure not in ('employees_k', 'ic_sa', 'cc_sa', 'ic_nsa', 'cc_nsa', 'ic_sa_4wk', 'employment', 'avg_wkly_wage', 'applications', 'labor_force', 'jobs_k', 'jobs_nsa_k')
        and abs(o.value - g.value) > g.tolerance)

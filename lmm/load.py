@@ -40,6 +40,12 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "bfs": {"series": T, "geo": T, "month": DATE, "value": D, "fetched_at": TS},
     "wage_tracker": {"series": T, "smoothing": T, "month": DATE, "value": D, "fetched_at": TS},
     "anomaly_holds": {"hold_id": T, "source_table": T, "kind": T, "column_name": T, "period": DATE, "value": D},
+    **{t: {"area_code": T, "measure": T, "seasonal": T, "month": DATE, "value": D, "preliminary": T, "fetched_at": TS}
+       for t in ("laus_state", "laus_metro", "laus_county")},
+    "laus_areas": {"area_type": T, "area_code": T, "area_name": T, "fetched_at": TS},
+    "sae": {"state_fips": T, "area_code": T, "industry_code": T, "seasonal": T, "month": DATE, "value": D,
+            "preliminary": T, "fetched_at": TS},
+    "sae_areas": {"kind": T, "code": T, "name": T, "fetched_at": TS},
     "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},

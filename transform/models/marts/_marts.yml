@@ -164,3 +164,72 @@ models:
     description: U-6, part time for economic reasons, long-term unemployed share, prime-age participation, real hourly pay, CPI.
     data_tests:
       - unique_combination: {columns: [month]}
+
+  - name: fct_local_state_monthly
+    description: LAUS state unemployment, labor force and participation (seasonally adjusted), monthly since 2000.
+    data_tests:
+      - unique_combination: {columns: [fips, month]}
+      - min_rows: {min_count: 15000, config: {severity: warn}}
+    columns:
+      - name: unemployment_rate
+        data_tests: [not_null, {value_between: {min_value: 0.5, max_value: 35}}]
+      - name: participation_rate
+        data_tests: [{value_between: {min_value: 45, max_value: 80}}]
+      - name: month
+        data_tests: [{recency_days: {max_days: 120, config: {severity: warn}}}]
+
+  - name: fct_local_metro_monthly
+    description: Unemployment (LAUS, unadjusted) and payroll jobs (State and Metro CES) for every metro area, monthly since 2000.
+    data_tests:
+      - unique_combination: {columns: [cbsa, month]}
+      - min_rows: {min_count: 100000, config: {severity: warn}}
+    columns:
+      - name: unemployment_rate
+        data_tests: [{value_between: {min_value: 0, max_value: 50}}]
+      - name: jobs_k
+        data_tests: [{value_between: {min_value: 0, max_value: 15000}}]
+
+  - name: fct_local_metro_industry_latest
+    description: Jobs by industry for every metro in the newest month, unadjusted, with change from a year earlier and from 2019.
+    data_tests:
+      - unique_combination: {columns: [cbsa, industry_code]}
+    columns:
+      - name: jobs_k
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 15000}}]
+
+  - name: fct_local_county_latest
+    description: Newest month of LAUS county estimates (unadjusted) against a year earlier and the county's 2017-19 normal for that month.
+    data_tests:
+      - unique_combination: {columns: [fips]}
+      - min_rows: {min_count: 3000, config: {severity: warn}}
+    columns:
+      - name: unemployment_rate
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 60}}]
+      - name: fips
+        data_tests: [not_null]
+
+  - name: fct_local_county_eras
+    description: Average county unemployment rate in each era (complete eras only) and over the last 12 months.
+    data_tests:
+      - unique_combination: {columns: [fips, era_id]}
+    columns:
+      - name: unemployment_rate
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 60}}]
+
+  - name: fct_local_state_industry_monthly
+    description: Payroll jobs by supersector for every state (State and Metro CES, thousands), monthly since 2000, one column per industry.
+    data_tests:
+      - unique_combination: {columns: [fips, month]}
+      - min_rows: {min_count: 15000, config: {severity: warn}}
+    columns:
+      - name: total_nonfarm
+        data_tests: [not_null, {value_between: {min_value: 100, max_value: 25000}}]
+
+  - name: fct_local_metros
+    description: One row per metro area with its newest unemployment, jobs and Indeed postings readings.
+    data_tests:
+      - unique_combination: {columns: [cbsa]}
+      - min_rows: {min_count: 380, config: {severity: warn}}
+    columns:
+      - name: metro
+        data_tests: [not_null]

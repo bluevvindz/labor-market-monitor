@@ -26,6 +26,8 @@ TABLE_SOURCE = {
     "oews_national": "oews", "oews_metro": "oews",
     "claims_national": "claims", "claims_state": "claims",
     "qcew_areas": "qcew", "qcew_titles": "qcew",
+    "laus_state": "laus", "laus_metro": "laus", "laus_county": "laus", "laus_areas": "laus",
+    "sae_areas": "sae",
 }
 SKIP = {"pipeline_state", "anomaly_holds"}  # written by the run itself
 

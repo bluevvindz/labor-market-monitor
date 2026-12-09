@@ -46,3 +46,17 @@ wage_tracker:
   cadence_hours: 20         # monthly, a few days after the CPS microdata
   stale_after_hours: 1200
   critical: false
+
+laus:
+  enabled: true
+  cadence_hours: 20         # BLS bulk files; downloads only when BLS has rewritten them (about twice a month)
+  stale_after_hours: 1200   # monthly releases; shutdowns can delay them for weeks
+  critical: false
+  requires_env: LMM_USER_AGENT   # download.bls.gov refuses requests without a contact User-Agent
+
+sae:
+  enabled: true
+  cadence_hours: 20         # State and Metro CES bulk file; downloads only when rewritten
+  stale_after_hours: 1200
+  critical: false
+  requires_env: LMM_USER_AGENT

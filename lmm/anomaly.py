@@ -36,6 +36,7 @@ CHECK_LAST = 4     # only the newest observations are judged; older ones are his
 LOOKBACK = 60
 MIN_HISTORY = 24
 PANDEMIC = (pd.Timestamp("2020-03-01"), pd.Timestamp("2021-06-30"))
+LAUS_RATES = ("unemployment_rate", "participation_rate", "emp_pop_ratio")
 
 
 @dataclass
@@ -79,6 +80,24 @@ SPECS = [
     Spec("indeed_ai", [], "date", "ai_share_pct", transform="diff", floor=0.5),
     Spec("qcew_areas", ["area_fips", "own_code"], "period", "oty_month3_emplvl_pct_chg", transform="diff", floor=2.0,
          where=lambda d: d["agglvl_code"].isin([10, 11, 50, 51, 40])),
+    # Local data (LAUS, State and Metro CES). Metro and county series are unadjusted, so their usual
+    # monthly move already includes seasonal swings; small counties are noisy, hence the high floors.
+    Spec("laus_state", ["area_code", "measure", "seasonal"], "month", "value", transform="diff", floor=0.3,
+         where=lambda d: d["measure"].isin(LAUS_RATES)),
+    Spec("laus_state", ["area_code", "measure", "seasonal"], "month", "value", floor=0.02,
+         where=lambda d: ~d["measure"].isin(LAUS_RATES)),
+    Spec("laus_metro", ["area_code", "measure"], "month", "value", transform="diff", floor=1.0,
+         where=lambda d: d["measure"] == "unemployment_rate"),
+    Spec("laus_metro", ["area_code", "measure"], "month", "value", floor=0.03,
+         where=lambda d: d["measure"] == "labor_force"),
+    Spec("laus_county", ["area_code", "measure"], "month", "value", transform="diff", floor=1.5, k=10.0,
+         where=lambda d: d["measure"] == "unemployment_rate"),
+    # state supersectors: backtest 2010-19 held 1.2 per 1,000 at K=8 (the 2010 census hiring), so K=10
+    Spec("sae", ["state_fips", "area_code", "industry_code", "seasonal"], "month", "value", floor=0.03, k=10.0,
+         where=lambda d: (d["area_code"] == "00000") & (d["seasonal"] == "S")),
+    # metro industries are unadjusted: school-year swings in local government move 15-20% every July
+    Spec("sae", ["state_fips", "area_code", "industry_code", "seasonal"], "month", "value", floor=0.2, k=10.0,
+         where=lambda d: (d["area_code"] != "00000") & (d["seasonal"] == "U")),
 ]
 
 
@@ -383,6 +402,8 @@ def holds_table() -> pd.DataFrame:
         if h["table"] == "bls_series":
             sid = h["key"].get("series_id", "")
             kind = "ces" if sid.startswith("CE") else "jolts" if sid.startswith("JT") else "cps" if sid.startswith("LN") else "bls"
+        elif h["table"] == "sae":  # golden kinds for State and Metro CES: statewide vs metro areas
+            kind = "sae_state" if h["key"].get("area_code") == "00000" else "sae_metro"
         rows.append({"hold_id": h["id"], "source_table": h["table"], "kind": kind or h["table"],
                      "column_name": h["column"], "period": h["period"], "value": h["value"]})
     return pd.DataFrame(rows, columns=["hold_id", "source_table", "kind", "column_name", "period", "value"])
@@ -391,7 +412,7 @@ def holds_table() -> pd.DataFrame:
 QCEW_EMP_COLS = ["oty_month3_emplvl_pct_chg", "month1_emplvl", "month2_emplvl", "month3_emplvl"]
 
 LONG_TABLES = {"bls_series", "bfs", "wage_tracker", "indeed_postings", "indeed_sector", "indeed_state",
-               "indeed_metro", "indeed_ai"}
+               "indeed_metro", "indeed_ai", "laus_state", "laus_metro", "laus_county", "sae"}
 
 
 def drop_held(table: str, df: pd.DataFrame, holds: list[dict]) -> pd.DataFrame:

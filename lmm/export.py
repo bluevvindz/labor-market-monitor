@@ -142,6 +142,41 @@ DATASETS: list[dict[str, Any]] = [
      "description": "Slack and pay beyond the headline rate: U-6, part time for economic reasons, long-term unemployed share, prime-age participation and employment, real hourly pay, CPI.",
      "notes": ["real_ahe: BLS average hourly earnings of private employees in 1982-84 dollars (deflated by CPI-U).",
                "October 2025 CPS and CPI were never published because of the federal shutdown."]},
+    {"name": "local_state_monthly", "table": "fct_local_state_monthly", "order": "fips, month",
+     "source": BLS, "date_col": "month",
+     "description": "By state: unemployment rate, labor force, employed, unemployed, participation and employment-population ratio (LAUS, seasonally adjusted), monthly since 2000.",
+     "notes": ["ur_2017_19 is the state's own 2017-2019 average rate, our 'normal' baseline.",
+               "October 2025 is missing: the household survey was not collected during the federal shutdown.",
+               "The newest month is preliminary (preliminary = true) and is revised the next month."]},
+    {"name": "local_state_industry_monthly", "table": "fct_local_state_industry_monthly", "order": "fips, month",
+     "source": BLS, "date_col": "month",
+     "description": "By state: payroll jobs by supersector, thousands (Current Employment Statistics, State and Metro Area), monthly since 2000.",
+     "notes": ["Seasonally adjusted where BLS publishes the series; industry codes listed in sa_missing are unadjusted for that state.",
+               "Some small states publish mining, logging and construction combined (mining_logging_construction).",
+               "State totals are estimated separately and do not add up exactly to the national CES total."]},
+    {"name": "local_metro_monthly", "table": "fct_local_metro_monthly", "order": "cbsa, month",
+     "columns": ["cbsa", "month", "unemployment_rate", "labor_force", "jobs_k", "jobs_sa", "jobs_nsa_k", "preliminary"],
+     "source": BLS, "date_col": "month",
+     "description": "By metro area (CBSA code): unemployment rate and labor force (LAUS, NOT seasonally adjusted) and payroll jobs (State and Metro Area CES, thousands), monthly since 2000.",
+     "notes": ["Unemployment for metros is published only unadjusted: compare a month with the same month a year earlier, not with the month before.",
+               "jobs_k is seasonally adjusted where BLS publishes it (jobs_sa = true); jobs_nsa_k is the unadjusted series.",
+               "Names and the newest readings are in local_metros."]},
+    {"name": "local_metros", "table": "fct_local_metros", "order": "cbsa",
+     "source": {**BLS, "also": INDEED}, "date_col": "ur_month",
+     "description": "One row per metro area: newest unemployment rate (vs a year earlier and its 2017-19 normal for that month), payroll jobs and their change over a year, and the Indeed job postings index (Feb 1 2020 = 100).",
+     "notes": ["Indeed postings cover the larger metros only; postings data: Indeed Hiring Lab, CC BY 4.0."]},
+    {"name": "local_metro_industries", "table": "fct_local_metro_industry_latest", "order": "cbsa, industry_code",
+     "source": BLS, "date_col": "month",
+     "description": "By metro area: payroll jobs by industry in the newest month (thousands, NOT seasonally adjusted), with the change from a year earlier and from the same month of 2019.",
+     "notes": ["Industry codes are CES supersector codes (00000000 total nonfarm, 90910000 federal government, ...)."]},
+    {"name": "local_county_latest", "table": "fct_local_county_latest", "order": "fips",
+     "source": BLS, "date_col": "month",
+     "description": "By county (5-digit FIPS): newest monthly unemployment rate and labor force (LAUS, NOT seasonally adjusted), a year earlier, and the county's own 2017-19 average for the same calendar month.",
+     "notes": ["Small counties swing a lot; weigh them by labor_force.", "The newest month is preliminary."]},
+    {"name": "local_county_eras", "table": "fct_local_county_eras", "order": "fips, start_month",
+     "source": BLS, "date_col": "end_month",
+     "description": "By county: average unemployment rate in each era (eras dataset) and over the last 12 months, from monthly LAUS estimates.",
+     "notes": ["An era is published only when the county has (nearly) every month of it; the shutdown gap of October 2025 is left out, not filled."]},
     {"name": "eras", "table": "eras", "schema": "reference", "order": "start_month",
      "source": {"name": "Labor Market Monitor (our definitions; recession dates from NBER)",
                 "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions"},
@@ -200,7 +235,8 @@ def export() -> dict:
     generated_at = utcnow().isoformat()
     manifest = []
     for spec in DATASETS:
-        df = q(f"select * from {spec.get('schema', 'marts')}.{spec['table']} order by {spec['order']}")
+        cols = ", ".join(spec["columns"]) if spec.get("columns") else "*"  # large tables publish a narrower set
+        df = q(f"select {cols} from {spec.get('schema', 'marts')}.{spec['table']} order by {spec['order']}")
         manifest.append(write_dataset(spec, df, generated_at))
     # values the anomaly check is holding for review (lmm/anomaly.py), so the Data page can list them
     from lmm.anomaly import load_state
