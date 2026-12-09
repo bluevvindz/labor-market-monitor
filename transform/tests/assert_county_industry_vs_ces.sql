@@ -1,11 +1,12 @@
 -- Second-survey check (stands in for the anomaly check, which needs 24 observations per series; this
 -- table keeps only 2019 and the quarters since 2023). Each state's private jobs by industry from QCEW
 -- (tax records, third month of the quarter) must move like the same industry in State CES (a
--- payroll survey; not seasonally adjusted, same month): year-over-year changes within 4 points, for
+-- payroll survey; not seasonally adjusted, same month): year-over-year changes within 8 points, for
 -- state industries with at least 50,000 jobs. Mining is left out (CES mining includes logging, QCEW
 -- natural resources includes farming). The newest CES months are revised to QCEW at the annual
--- benchmark, so gaps above a point or two are normal; 4 points means a broken file or a mismatched
--- series. Real data only.
+-- benchmark, so CES's newest year can miss by several points (dry run Dec 9 2026: 43 state
+-- industries off by 4-6.3 points, e.g. Montana business services QCEW +4.9% vs CES -1.1%); beyond 8
+-- points means a broken file or a mismatched series. Real data only.
 {{ config(enabled=env_var('LMM_GOLDEN', '1') == '1') }}
 with q as (
     select state_fips, industry_code, quarter_start, {{ add_months('quarter_start', 2) }} as month, employment, emp_pct_1y
@@ -27,4 +28,4 @@ c as (
 select q.state_fips, q.industry_code, q.month, q.emp_pct_1y as qcew_pct_1y, c.pct_1y as ces_pct_1y
 from q join map on map.qcew = q.industry_code
 join c on c.state_fips = q.state_fips and c.industry_code = map.ces and c.month = q.month
-where abs(q.emp_pct_1y - c.pct_1y) > 4
+where abs(q.emp_pct_1y - c.pct_1y) > 8

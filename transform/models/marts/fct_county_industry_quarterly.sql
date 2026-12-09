@@ -3,8 +3,10 @@
 -- Suppressed cells (BLS hides a county's industry when it would reveal one employer) stay null and
 -- `suppressed` is true: never read them as zero. Changes are computed from levels, not BLS's
 -- over-the-year percentages, and a change is null when either end is suppressed.
--- share: the industry's share of the area's private jobs. lq: that share divided by the U.S. share
--- (1.0 = same mix as the country; 2.0 = twice as concentrated).
+-- share: the industry's share of the area's private jobs; us_share the same for the U.S.
+-- lq: BLS's published location quotient, how concentrated the industry is locally against the U.S.
+-- (1.0 = same as the country; 2.0 = twice as concentrated). BLS measures it against all jobs, public
+-- included, so it differs a little from share / us_share.
 -- DC: BLS publishes DC's industries for the state and suppresses the identical county, so the county
 -- row takes the state's values.
 with raw as (
@@ -43,9 +45,7 @@ select q.area_type, q.area_fips as fips, t.area_title as name,
        q.emp as employment, q.wage as avg_wkly_wage,
        case when tot.private_emp > 0 then q.emp / tot.private_emp end as share,
        case when ustot.us_private > 0 then us.us_emp / ustot.us_private end as us_share,
-       case when tot.private_emp > 0 and us.us_emp > 0
-            then (q.emp / tot.private_emp) / (us.us_emp / ustot.us_private) end as lq,
-       q.bls_lq,
+       q.bls_lq as lq,
        ya.emp as emp_1y_ago,
        case when ya.emp > 0 and q.emp is not null then 100 * (q.emp / ya.emp - 1) end as emp_pct_1y,
        b.emp as emp_2019,
