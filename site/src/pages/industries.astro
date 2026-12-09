@@ -7,7 +7,23 @@ const joltsLatest = monthLabel(metaOf('jolts_monthly').latest_period);
 const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code)).size;
 ---
 <Base title="Industries" description="Pick any industry: jobs, openings, hires, quits and layoffs against its own normal, compared with any other industry, over any period.">
-  <h1>Pick an industry, any period</h1>
+  <section class="hero">
+    <h1>Every industry, every month since 2001</h1>
+    <p class="lede">Each row is an industry and each thin column is a month, so recessions show up as streaks running down the page. Switch between jobs, layoffs and hiring, hover any month, and click a row to open that industry below.</p>
+    <div class="chips" id="heat-m" role="group" aria-label="What the colours show" style="margin:12px 0 10px">
+      <button class="chip" type="button" data-m="jobs" aria-pressed="false">Jobs vs a year earlier</button>
+      <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs vs normal</button>
+      <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring vs normal</button>
+    </div>
+    <div class="panel">
+      <div id="heat" role="img" aria-label="Heat map of industries by month"></div>
+      <div class="legend-row" id="heat-key" style="margin-top:10px"></div>
+    </div>
+    <p class="lede short-m" id="heat-say" style="margin-top:12px"></p>
+    <p class="source" id="heat-src"></p>
+  </section>
+
+  <h2 style="margin-top:28px">Pick an industry, any period</h2>
   <p class="lede">Payroll jobs for {count} industries and groups, with openings, hiring, quits and layoffs set against the 2017 to 2019 normal of the JOLTS group each one belongs to. Click a bar to switch industry, drag across a chart to zoom in, and share the link: it keeps your view.</p>
 
   <section class="panel band" aria-label="Choose what to show" style="margin-top:20px">
@@ -60,16 +76,18 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
 
   <script>
     import { lineChart, readState, writeState, monthName, esc } from '../scripts/chart.js';
+    import { heatmap } from '../scripts/heat.js';
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const D = await (await fetch(`${base}/data/industries.json`)).json();
     const M = D.months, last = M.length - 1;
     const byCode = new Map(D.industries.map((x) => [x.code, x]));
     const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
-    const DEF = { i: '60541500', c: '', from: M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's' };
+    const DEF = { i: '60541500', c: '', from: M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs' };
     const S = readState(DEF);
     if (!byCode.has(S.i)) S.i = DEF.i;
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
+    if (!['jobs', 'lay', 'hire'].includes(S.h)) S.h = DEF.h;
     const $ = (id) => document.getElementById(id);
     const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and discharges' };
 
@@ -92,11 +110,81 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const mean = (arr, from, to) => { let s = 0, k = 0; for (let i = M.indexOf(from); i <= M.indexOf(to); i++) if (arr[i] != null) { s += arr[i]; k++; } return k ? s / k : null; };
     let charts = [];
 
+    // ---- hero heat map: rows = sectors (jobs) or JOLTS groups (layoffs, hiring), columns = months ----
+    const hexRgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const avg3 = (arr, i) => { if (i < 2) return null; const w = [arr[i - 2], arr[i - 1], arr[i]]; return w.some((v) => v == null) ? null : (w[0] + w[1] + w[2]) / 3; };
+    const MEAS = {
+      jobs: { cap: 6, good: 'up', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}% vs a year earlier`, key: ['Fewer jobs than a year earlier', 'More jobs'], ends: '6%' },
+      lay: { cap: 0.8, good: 'down', rate: 'layoffs_rate', fmt: (v) => `layoffs ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 normal (3-month average)`, key: ['More layoffs than normal', 'Fewer layoffs than normal'], ends: '0.8 pts' },
+      hire: { cap: 1.5, good: 'up', rate: 'hires_rate', fmt: (v) => `hires ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 normal (3-month average)`, key: ['Less hiring than normal', 'More hiring than normal'], ends: '1.5 pts' },
+    };
+    // JOLTS groups that are not just a sum of other rows: the 17 finest groups BLS publishes
+    const JG = ['110099', '230000', '300000', '420000', '440000', '480099', '510000', '520000', '530000', '540099', '610000', '620000', '710000', '720000', '810000', '910000', '920000'];
+    // a JOLTS row opens the industry with the same name, else the broadest industry that sits in that group
+    const latestEmp = (z) => { const k = lastWith(z.emp); return k < 0 ? 0 : z.emp[k]; };
+    const joltsPick = (code) => { const c = D.industries.filter((z) => z.jolts === code).sort((a, b) => (a.level ?? 9) - (b.level ?? 9) || latestEmp(b) - latestEmp(a)); return (c.find((z) => z.name.toLowerCase() === D.jolts[code].name.toLowerCase()) || c[0])?.code; };
+    // the sector row an industry sits in: its code starts with the sector's code minus trailing zeros
+    // (at least the two-digit supersector, so Information 50000000 is '50', not '5')
+    // (durable 31 and nondurable 32 goods both sit in Manufacturing 30)
+    const sectorOf = (code) => { const c = /^3[12]/.test(code) ? `30${code.slice(2)}` : code; return D.industries.find((z) => z.sector && c.startsWith(z.code.replace(/0+$/, '').padEnd(2, '0')))?.code; };
+    function heatRows(m) {
+      if (m === 'jobs') {
+        return D.industries.filter((z) => z.sector).map((z) => ({ id: z.code, label: z.name, values: z.emp.map((v, i) => (i < 12 ? null : pct(v, z.emp[i - 12]))) }));
+      }
+      const k = MEAS[m].rate;
+      return JG.filter((c) => D.jolts[c] && D.jolts[c].rates[k] && D.jolts[c].normal[k] != null && joltsPick(c)).map((c) => {
+        const j = D.jolts[c], n = j.normal[k];
+        return { id: joltsPick(c), jg: c, label: j.name, values: j.rates[k].map((_, i) => { const a = avg3(j.rates[k], i); return a == null ? null : a - n; }) };
+      });
+    }
+    const heatI0 = M.indexOf('2001-01'), heatJ0 = M.indexOf('2001-02');
+    let heat = null;
+    function renderHeat() {
+      const m = MEAS[S.h] ? S.h : 'jobs', me = MEAS[m];
+      for (const b of $('heat-m').querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.m === m));
+      const rows = heatRows(m);
+      // sort by the latest month every row has, so the right edge reads as a ranking
+      let L = last; while (L > 0 && rows.some((r) => r.values[L] == null)) L--;
+      const i0 = m === 'jobs' ? heatI0 : heatJ0;
+      if (!rows.length || L <= i0) { $('heat').closest('.hero').hidden = true; return; }
+      $('heat').closest('.hero').hidden = false;
+      rows.sort((a, b) => (b.values[L] ?? -1e9) - (a.values[L] ?? -1e9));
+      if (me.good === 'down') rows.reverse();
+      const good = hexRgb(css('--slate')), bad = hexRgb(css('--brick'));
+      const color = (v) => {
+        const isGood = me.good === 'up' ? v >= 0 : v <= 0, f = Math.min(1, Math.abs(v) / me.cap) ** 0.75, c = isGood ? good : bad;
+        return `rgba(${c[0]},${c[1]},${c[2]},${(0.06 + 0.94 * f).toFixed(3)})`;
+      };
+      const sel = m === 'jobs' ? (byCode.get(S.i)?.sector ? S.i : sectorOf(S.i)) : (rows.find((r) => r.jg === byCode.get(S.i)?.jolts) || {}).id;
+      if (!heat) heat = heatmap($('heat'), { color, fmt: (v) => me.fmt(v), onPick: (id) => { S.i = id; render(); $('title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+      heat.setOpts?.({ color, fmt: (v) => me.fmt(v) });
+      // fade months outside the period only once the visitor has picked one, so the first view shows all 25 years
+      const picked = S.from !== DEF.from || S.to !== DEF.to;
+      heat.update({ rows, months: M, i0, i1: L, selected: sel, eras: bands, win: picked ? [S.from, S.to] : null });
+      const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
+      // key[0] is always the bad side (brick), key[1] the good side (slate)
+      $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${me.ends} or more. Rows sorted by ${monthName(M[L])}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
+      // one sentence from the data for the latest month
+      const vals = rows.map((r) => r.values[L]);
+      // JOLTS rates are noisy: within 0.05 points of normal counts as about normal, not above or below
+      const eps = m === 'jobs' ? 0 : 0.05;
+      const up = vals.filter((v) => (me.good === 'up' ? v > eps : v < -eps)).length;
+      const top = rows[0], bot = rows[rows.length - 1];
+      $('heat-say').textContent = m === 'jobs'
+        ? `In ${monthName(M[L])}, ${up} of ${rows.length} sectors had more jobs than a year earlier. ${top.label} ${top.values[L] > 0 ? 'grew fastest' : 'shrank least'} (${fmtPct(top.values[L])}) and ${bot.label} ${bot.values[L] < 0 ? 'shrank most' : 'grew slowest'} (${fmtPct(bot.values[L])}).`
+        : `In the three months to ${monthName(M[L])}, ${up} of ${rows.length} industry groups had ${m === 'lay' ? 'fewer layoffs' : 'more hiring'} than in 2017 to 2019. ${bot.label} ${m === 'lay' ? (bot.values[L] > 0 ? 'had layoffs furthest above normal' : 'came closest to its normal layoff rate') : (bot.values[L] < 0 ? 'had hiring furthest below normal' : 'came closest to its normal hiring rate')} (${bot.values[L] > 0 ? '+' : ''}${bot.values[L].toFixed(2)} points).`;
+      $('heat-src').textContent = m === 'jobs'
+        ? 'BLS Current Employment Statistics, seasonally adjusted payroll jobs. Each cell is the change from the same month a year earlier.'
+        : 'BLS JOLTS, seasonally adjusted. Each cell is the three-month average rate minus the group\'s own 2017 to 2019 average, in percentage points of jobs, so groups with high turnover (restaurants, arts) colour more strongly than low-turnover ones (government). JOLTS covers broad groups, so each row opens the closest industry below.';
+    }
+    $('heat-m').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; S.h = b.dataset.m; render(); });
+
     function render() {
       charts.forEach((c) => c.destroy()); charts = [];
       if (M.indexOf(S.from) < 0) S.from = DEF.from;
       if (M.indexOf(S.to) < 0 || M.indexOf(S.to) <= M.indexOf(S.from)) S.to = DEF.to;
       writeState(S, DEF);
+      renderHeat();
       const x = byCode.get(S.i), y = S.c && S.c !== S.i ? byCode.get(S.c) : null;
       $('pick').value = x.name; $('cmp').value = y ? y.code : ''; $('from').value = S.from; $('to').value = S.to; $('lvl').value = S.lvl;
       for (const b of $('eras').querySelectorAll('.chip')) { const e = eras.find((z) => z.id === b.dataset.era); b.setAttribute('aria-pressed', String(e.start === S.from && (e.end || DEF.to) === S.to)); }

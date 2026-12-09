@@ -126,3 +126,6 @@ footer p { max-width: none; }
   .chips.scroll > * { flex: 0 0 auto; }
   .hero .lede, .lede.short-m { font-size: 16px; }
 }
+.heat { position: relative; user-select: none; }
+.heat canvas { display: block; }
+.heat .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); font-size: 13px; line-height: 1.4; padding: 7px 9px; border-radius: 5px; max-width: 280px; display: none; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
