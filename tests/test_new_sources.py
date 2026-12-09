@@ -117,3 +117,52 @@ def test_vectorized_rule_matches_judge():
     f = anomaly.flags_vectorized(g, 0.02)
     assert list(f.index[f["flag"]]) == [80]
     assert anomaly.judge(g, 80, 0.02, set()) is not None
+
+
+def test_flat_rate_series_is_still_checked():
+    # a rate published to 0.1 that almost never moves: median move 0, so the scale floors at 0.1
+    vals = [1.4] * 70 + [1.5, 1.4] * 3 + [10.9]
+    g = _prep(_series(vals, start="2010-01-01"), mode="diff")
+    assert anomaly.judge(g, len(g) - 1, 0.3, set(), min_scale=0.1) is not None
+    g2 = _prep(_series(vals[:-1] + [1.6], start="2010-01-01"), mode="diff")
+    assert anomaly.judge(g2, len(g2) - 1, 0.3, set(), min_scale=0.1) is None
+
+
+def _bfs(tmp_path, monkeypatch, vals):
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path / "data"))
+    from lmm.core import raw_dir, write_parquet
+    months = pd.date_range("2016-01-01", periods=len(vals), freq="MS")
+    df = pd.DataFrame({"series": "BA_BA", "geo": "US", "month": months.date, "value": vals})
+    write_parquet(df, raw_dir("bfs") / "bfs.parquet")
+
+
+def test_revised_old_hold_is_judged_again_and_reviewed_only_at_its_value(tmp_path, monkeypatch):
+    base = [200000 + 500 * i + 300 * math.sin(i) for i in range(100)]
+    _bfs(tmp_path, monkeypatch, base[:99] + [base[98] * 1.8])
+    held = anomaly.scan(state={"holds": []}, reviewed={})["holds"]
+    # six months later the publisher revises the old spike to another bad value: still judged
+    later = base[:99] + [base[98] * 1.7] + [base[98] * (1 + 0.002 * i) for i in range(1, 7)]
+    _bfs(tmp_path, monkeypatch, later)
+    r = anomaly.scan(state={"holds": held}, reviewed={})
+    assert r["released"][0]["released"].startswith("revised")
+    assert len(r["holds"]) == 1 and r["holds"][0]["value"] == base[98] * 1.7
+    # an accept at the old value doesn't cover a different value
+    _bfs(tmp_path, monkeypatch, base[:99] + [base[98] * 1.7])
+    r3 = anomaly.scan(state={"holds": []}, reviewed={held[0]["id"]: held[0]["value"]})
+    assert len(r3["holds"]) == 1
+
+
+def test_claims_combined_waits_for_complete_state_weeks():
+    weeks = pd.date_range("2025-01-04", periods=40, freq="W-SAT")
+    nat = pd.DataFrame({"week_ending": weeks.date, "ic_nsa": [200000.0] * 38 + [None, None],
+                        "ic_sf": 100.0, "ic_sa": [200000.0] * 38 + [None, None],
+                        "cc_nsa": [1.5e6] * 37 + [None] * 3, "cc_sf": 100.0, "cc_sa": [1.5e6] * 37 + [None] * 3})
+    rows = []
+    for w in weeks:
+        n = 40 if w == weeks[-1] else 53   # the newest week: only 40 of 53 areas so far
+        for k in range(53):
+            rows.append({"state": f"S{k}", "week_ending": w.date(), "reflect_week": (w - pd.Timedelta(weeks=1)).date(),
+                         "initial_claims": 200000 / 53 if k < n else None, "continued_claims": 1.5e6 / 53})
+    out = anomaly.claims_combined(nat, pd.DataFrame(rows)).set_index("week_ending")
+    assert out.loc[weeks[-2], "basis"] == "state_sum" and out.loc[weeks[-2], "ic_sa"] == 200000
+    assert weeks[-1] not in out.index

@@ -17,4 +17,5 @@ sources:
       - name: qcew_titles
       - name: bfs
       - name: wage_tracker
+      - name: anomaly_holds
       - name: pipeline_state

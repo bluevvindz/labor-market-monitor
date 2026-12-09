@@ -1,5 +1,5 @@
 -- National weekly claims within the range history allows. Before 2020 the record was 695,000 new
--- claims (Oct 1982) and 6.6 million continued claims (1982); the pandemic (Mar 2020 to Jun 2021)
+-- claims (Oct 1982) and 6.6 million continued claims (May 2009); the pandemic (Mar 2020 to Jun 2021)
 -- reached 6.1 million and 23 million. Outside that window a value beyond the pre-pandemic record is a
 -- parsing or unit error; inside it, only beyond the pandemic peak.
 select week_ending, ic_sa, cc_sa, basis from {{ ref('fct_claims_weekly') }}

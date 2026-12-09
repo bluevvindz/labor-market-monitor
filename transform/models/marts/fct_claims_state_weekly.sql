@@ -7,7 +7,8 @@ with s as (
     select c.state, st.fips, st.name, c.week_ending, c.initial_claims, c.continued_claims, c.covered_emp,
            100 * {{ safe_div('c.continued_claims', 'c.covered_emp') }} as iur,
            100000 * {{ safe_div('c.initial_claims', 'c.covered_emp') }} as ic_per_100k,
-           cast(extract(week from c.week_ending) as integer) as woy
+           -- ISO week; week 53 (2020, 2026) uses week 52's baseline, which 2017-19 have
+           least(cast(extract(week from c.week_ending) as integer), 52) as woy
     from {{ ref('stg_claims_state') }} c
     left join {{ ref('states') }} st on st.abbr = c.state
     where c.week_ending >= date '2016-01-01'
@@ -20,7 +21,7 @@ with s as (
     window w as (partition by state order by week_ending rows between 12 preceding and current row)
 ), base as (
     select state, woy, avg(iur_13wk) as iur_13wk_2017_19, avg(ic_per_100k_13wk) as ic_per_100k_13wk_2017_19
-    from r where week_ending between date '2017-03-01' and date '2019-12-31' and n_13wk = 13
+    from r where week_ending between date '2017-01-01' and date '2019-12-31' and n_13wk = 13
     group by 1, 2
 )
 select r.state, r.fips, r.name, r.week_ending, r.initial_claims, r.continued_claims, r.covered_emp,

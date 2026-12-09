@@ -147,6 +147,7 @@ def claims() -> None:
         d += dt.timedelta(days=7)
     fmt = lambda v: f"{v:,.0f}"  # noqa: E731
     xml, state_rows = ['<r539cyNational rundate="12/9/2026">'], []
+    prev_cparts: dict = {}
     for i, w in enumerate(weeks):
         sf_ic = 100 + 25 * math.cos(2 * math.pi * (w.timetuple().tm_yday - 10) / 365)
         sf_cc = 100 + 20 * math.cos(2 * math.pi * (w.timetuple().tm_yday - 40) / 365)
@@ -170,11 +171,13 @@ def claims() -> None:
                        fmt(nsa_cc) if has_nat else blank, sf_cc, fmt(round(nsa_cc / sf_cc * 100, -3)) if has_nat else blank, blank,
                        f"{nsa_cc / ce * 100:.1f}" if has_nat else blank, f"{sa_cc / ce * 100:.1f}" if has_nat else blank,
                        fmt(ce) if has_nat else blank))
-        if dt.date(2016, 6, 1) <= w <= last_state:
+        if dt.date(2016, 6, 1) <= w <= last_state and prev_cparts:
             prev = w - dt.timedelta(days=7)
+            # a report week's continued claims (c8) reflect the week before (c2), as in the real file
             for st in states:
-                state_rows.append(f"{st},{w},{i % 52 + 1},{prev},{parts[st]},0,0,0,0,{cparts[st]},0,0,0,0,0,0,0,0,0,"
+                state_rows.append(f"{st},{w},{i % 52 + 1},{prev},{parts[st]},0,0,0,0,{prev_cparts[st]},0,0,0,0,0,0,0,0,0,"
                                   f"{round(ce * weight[st] / wsum)},1.0,1.0,100,E,2020-01-01")
+        prev_cparts = cparts
     xml.append("</r539cyNational>")
     (FIX / "claims").mkdir(exist_ok=True)
     (FIX / "claims" / "national.xml.gz").write_bytes(gzip.compress("\n".join(xml).encode(), mtime=0))

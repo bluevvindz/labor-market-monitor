@@ -39,6 +39,7 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "qcew_titles": {"area_fips": T, "area_title": T, "fetched_at": TS},
     "bfs": {"series": T, "geo": T, "month": DATE, "value": D, "fetched_at": TS},
     "wage_tracker": {"series": T, "smoothing": T, "month": DATE, "value": D, "fetched_at": TS},
+    "anomaly_holds": {"hold_id": T, "source_table": T, "kind": T, "column_name": T, "period": DATE, "value": D},
     "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},
@@ -82,6 +83,9 @@ def read_raw(table: str, holds: dict | None = None) -> pd.DataFrame:
     cols = RAW_SCHEMAS[table]
     if table == "pipeline_state":
         return coerce(read_state_table(), cols)
+    if table == "anomaly_holds":
+        from lmm.anomaly import holds_table
+        return coerce(holds_table(), cols)
     files = sorted(table_root(table).glob("*.parquet"))
     frames = [pd.read_parquet(f) for f in files]
     frames = [f for f in frames if not f.empty]

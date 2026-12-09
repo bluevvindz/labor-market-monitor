@@ -27,7 +27,7 @@ TABLE_SOURCE = {
     "claims_national": "claims", "claims_state": "claims",
     "qcew_areas": "qcew", "qcew_titles": "qcew",
 }
-SKIP = {"pipeline_state"}  # written by the run itself
+SKIP = {"pipeline_state", "anomaly_holds"}  # written by the run itself
 
 
 def last_good_counts() -> dict[str, int]:
