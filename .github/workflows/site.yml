@@ -61,7 +61,7 @@ jobs:
           LMM_DATA_DIR: ${{ github.workspace }}/data
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
-        run: npm ci && npm run build
+        run: npm ci && npm run build && node scripts/check-fetch-targets.mjs
 
       # Wording that reads as machine-written (site/scripts/copy-lint-rules.json) fails the build,
       # including text generated from data, so the last good site stays live and the alert opens.
