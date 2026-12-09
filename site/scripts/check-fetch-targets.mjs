@@ -4,12 +4,12 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const pages = 'src/pages', dist = process.argv[2] || 'dist';
+const dirs = ['src/pages', 'src/components'], dist = process.argv[2] || 'dist';
 const missing = [];
 let n = 0;
-for (const f of readdirSync(pages, { recursive: true })) {
+for (const dir of dirs) for (const f of readdirSync(dir, { recursive: true })) {
   if (!String(f).endsWith('.astro')) continue;
-  const src = readFileSync(join(pages, f), 'utf8');
+  const src = readFileSync(join(dir, f), 'utf8');
   for (const m of src.matchAll(/fetch\(`\$\{base\}(\/[^`$]+)`\)/g)) {
     n++;
     if (!existsSync(join(dist, m[1]))) missing.push(`${f} fetches ${m[1]}, which is not in ${dist}`);
