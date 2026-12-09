@@ -10,7 +10,7 @@
 import { rows } from './data.js';
 
 export function context() {
-  return { national: rows('national_monthly'), dates: rows('data_dates') };
+  return { national: rows('national_monthly'), dates: rows('data_dates'), states: rows('state_monthly') };
 }
 
 export const CLAIMS = [
@@ -28,6 +28,17 @@ export const CLAIMS = [
     id: 'about.no-october-2025-cps', page: 'about.astro',
     quote: 'the 2025 shutdown left no October 2025 household survey',
     check: (ctx) => CLAIMS[0].check(ctx),
+  },
+  {
+    // state JOLTS went annual in 2026 (BLS notice), so the monthly state series stops at Dec 2025.
+    // If a non-December month shows up, monthly releases are back and this sentence must change.
+    id: 'places.state-jolts-annual', page: 'places.astro',
+    quote: 'BLS now publishes state JOLTS once a year',
+    check: (ctx) => {
+      const last = ctx.states.filter((r) => r.layoffs_rate != null).map((r) => String(r.month).slice(0, 7)).sort().at(-1);
+      // annual releases add a whole calendar year at a time, so the latest month is always a December
+      return { ok: !!last && last.endsWith('-12'), detail: `latest state layoffs month ${last} (needs a December)` };
+    },
   },
   {
     // same fact, in the Young workers source line
