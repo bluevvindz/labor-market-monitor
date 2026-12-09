@@ -41,7 +41,7 @@ const the = abbr === 'DC' ? 'the ' : '';
 
   <section class="band" id="s-metro" hidden>
     <h2>Metro areas</h2>
-    <p class="how">Unemployment in each metro area, against its own normal for the same month of the year (the 2017 to 2019 average). These rates are not seasonally adjusted, so only same-month comparisons are fair.</p>
+    <p class="how">Unemployment in each metro area, against its own normal for the same month of the year (the 2017 to 2019 average). These rates are not seasonally adjusted, so only same-month comparisons are fair. The newest month is preliminary.</p>
     <div class="panel scroll"><table id="metros"></table></div>
   </section>
 
@@ -156,13 +156,13 @@ const the = abbr === 'DC' ? 'the ' : '';
     if (countyMap && countyMap.size > 1) {
       const cs = [...countyMap.values()].filter((c) => c.ur_latest != null && c.ur_normal != null).map((c) => ({ ...c, g: c.ur_latest - c.ur_normal })).sort((a, b) => b.g - a.g);
       const row = (c) => `<tr><td>${esc(c.name)}</td><td class="n">${c.ur_latest.toFixed(1)}%</td><td class="n">${sg(c.g)} pts</td></tr>`;
-      const k = Math.min(8, Math.floor(cs.length / 2));
+      const k = 8, r1 = (x) => Math.round(x * 10) / 10;
       $('county-how').textContent = `${cs.length} counties, ${monthName(cs[0]?.month || P.months.at(-1))}. Each county's rate against its own normal for the same month of the year.`;
-      const hi = cs.filter((c) => c.g > 0.1).slice(0, k), lo = cs.filter((c) => c.g < -0.1).slice(-k).reverse();
-      const none = '<tbody><tr><td>None this month</td></tr></tbody>';
-      $('c-hi').innerHTML = hi.length ? `<tbody>${hi.map(row).join('')}</tbody>` : none;
-      $('c-lo').innerHTML = lo.length ? `<tbody>${lo.map(row).join('')}</tbody>` : none;
-      $('s-county').hidden = k < 1;
+      const hi = cs.filter((c) => r1(c.g) > 0.1).slice(0, k), lo = cs.filter((c) => r1(c.g) < -0.1).slice(-k).reverse();
+      const none = (w) => `<tbody><tr><td>No county is more than 0.1 points ${w} its normal this month.</td></tr></tbody>`;
+      $('c-hi').innerHTML = hi.length ? `<tbody>${hi.map(row).join('')}</tbody>` : none('above');
+      $('c-lo').innerHTML = lo.length ? `<tbody>${lo.map(row).join('')}</tbody>` : none('below');
+      $('s-county').hidden = cs.length < 1;
     }
   </script>
 </Base>
