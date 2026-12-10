@@ -12,23 +12,18 @@ jobs:
         env:
           UA: ${{ secrets.LMM_USER_AGENT }}
         run: |
+          pip -q install pandas openpyxl
           cat > p.py <<'PY'
-          import os, re, requests
+          import io, os, requests, pandas as pd
           h = {"User-Agent": os.environ["UA"]}
-          def text(html):
-              body = re.sub(r"<(script|style).*?</\1>", "", html, flags=re.S)
-              t = re.sub(r"<[^>]+>", "|", body); t = re.sub(r"[ \t]+", " ", t); t = re.sub(r"(\| ?)+", "|", t)
-              return [l.strip() for l in t.splitlines() if l.strip(" |")]
-          for url in ["https://www.bls.gov/lau/stalt.htm", "https://www.bls.gov/lau/stalt-archived.htm"]:
-              r = requests.get(url, headers=h, timeout=60)
-              print("==", url, r.status_code, len(r.text))
-              links = sorted(set(re.findall(r'href="([^"]*(?:stalt|\.xlsx|\.txt|\.csv)[^"]*)"', r.text)))
-              print("links", links[:80])
-              lines = text(r.text)
-              i = next((k for k, l in enumerate(lines) if "Alabama" in l), 0)
-              for l in lines[max(0, i - 40):i + 70]:
-                  print(l[:220])
-          r = requests.get("https://download.bls.gov/pub/time.series/la/la.measure", headers=h, timeout=60)
-          print("la.measure", r.status_code, r.text[:600])
+          r = requests.get("https://www.bls.gov/lau/stalt-moave.xlsx", headers=h, timeout=120)
+          print("xlsx", r.status_code, len(r.content), r.headers.get("content-type"), r.headers.get("last-modified"))
+          xl = pd.ExcelFile(io.BytesIO(r.content))
+          print("sheets", xl.sheet_names[:20], len(xl.sheet_names))
+          for sh in xl.sheet_names[:2] + xl.sheet_names[-2:]:
+              d = pd.read_excel(xl, sh, header=None, dtype=str)
+              print("== sheet", sh, d.shape)
+              print(d.head(14).to_string()[:3500])
+              print(d.tail(4).to_string()[:1500])
           PY
           python p.py
