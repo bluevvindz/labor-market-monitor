@@ -232,3 +232,7 @@ A Reddit commenter said the map ignores people who gave up looking. Source `stal
   - The U.S. U-6 is 8.1% against a 7.8% average for 2017-19. U-3 is 4.3% against 4.0%.
   - These are 11 months against full years. The gap between U-6 and U-3 (3.8 points) is the same as in 2017-19. So adding marginally attached workers (discouraged workers among them) and involuntary part-timers doesn't change the picture: those groups haven't grown faster than unemployment.
   - On the published one-decimal figures, 28 states are above their 2017-19 U-6, 3 are level and 20 are below (U-3: 31 above, 4 level, 16 below). Minnesota +2.7 points, Colorado +1.8. Alaska -3.5, Mississippi -2.9.
+
+## Dec 10: map view against the US rate
+
+- Reddit critique (Kevin asked): the map shows only each state's change vs its own 2017-19 average, so a state that started very low looks bad. The map switch now has "Unemployment vs US rate" next to the default "Unemployment vs 2017-19": each state's rate minus the US rate for the same month (LAUS states are controlled to national CPS totals, both seasonally adjusted), rounded to 0.1, within 0.1 counts as the same. Oct 2026: 17 states above the US rate of 4.1%, 29 below. Counties stay shaded only in the 2017-19 view (county rates are not seasonally adjusted). Colorado is +1.6 vs its 2017-19 average of 2.8% and also above the US (4.4% vs 4.1%).
