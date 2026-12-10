@@ -227,7 +227,7 @@ def stalt_xlsx() -> bytes:
         ws = [w for w in windows if (w >= (2025, 4)) == eleven]
         body = [row(i, f, n, y, q, eleven) for i, (f, n, (y, q)) in
                 enumerate(((f, n, w) for f, n in areas for w in ws), 1)]
-        top = [["State Alternative Measures of Labor Underutilization, 4-Quarter Moving-Average Series"]]
+        top = [["State Alternative Measures of Labor Underutilization, 4-Quarter Moving-Average Series"] + [None] * (len(cols) - 1)]
         sheets[name] = pd.DataFrame(top + [cols] + body)
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as xw:

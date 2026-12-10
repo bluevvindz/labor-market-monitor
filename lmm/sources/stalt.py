@@ -68,7 +68,7 @@ def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
 def run(cfg: dict, http: Http) -> SourceResult:
     r = http.get(URL, timeout=120)
     if r.content[:2] != b"PK":
-        raise SourceError(f"stalt: not an xlsx ({getattr(r, "headers", {}).get('content-type')}, {len(r.content)} bytes)")
+        raise SourceError(f"stalt: not an xlsx ({getattr(r, 'headers', {}).get('content-type')}, {len(r.content)} bytes)")
     df = pd.concat([parse_sheet(r.content, s) for s in SHEETS], ignore_index=True)
     # a window published on both sheets would be a BLS layout change: keep the 4-quarter one, but say so
     dup = df.duplicated(["fips", "end_year", "end_qtr"], keep=False)
@@ -85,5 +85,5 @@ def run(cfg: dict, http: Http) -> SourceResult:
     end_month = f"{int(last['end_year'])}-{3 * int(last['end_qtr']):02d}-01"
     return SourceResult(rows=len(df), detail={"rows": len(df), "states": int(states),
                                               "latest": str(last["period_label"]),
-                                              "last_modified": getattr(r, "headers", {}).get("last-modified")},
+                                              "last_modified": getattr(r, 'headers', {}).get("last-modified")},
                         last_data_date=end_month)
