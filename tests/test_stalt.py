@@ -42,3 +42,28 @@ def test_renamed_column_raises():
         x.to_excel(xw, sheet_name="stalt-moave", header=False, index=False)
     with pytest.raises(SourceError, match="U-6"):
         stalt.parse_sheet(buf.getvalue(), "stalt-moave")
+
+
+def test_flag_comes_from_the_window_and_must_match_the_sheet():
+    import io
+    x = stalt_xlsx()
+    eleven = pd.read_excel(io.BytesIO(x), "11-month averages", header=None)
+    four = pd.read_excel(io.BytesIO(x), "stalt-moave", header=None)
+    # a 2026 annual window (2026 Q1-Q4) put on the 11-month sheet must be refused, not flagged
+    bad = eleven.copy()
+    bad.iloc[2, 3], bad.iloc[2, 4], bad.iloc[2, 5], bad.iloc[2, 6] = 2026, "01", 2026, "04"
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        four.to_excel(xw, sheet_name="stalt-moave", header=False, index=False)
+        bad.to_excel(xw, sheet_name="11-month averages", header=False, index=False)
+    with pytest.raises(SourceError, match="don't span October 2025"):
+        stalt.parse_sheet(buf.getvalue(), "11-month averages")
+
+
+def test_missing_11_month_sheet_is_allowed():
+    import io
+    four = pd.read_excel(io.BytesIO(stalt_xlsx()), "stalt-moave", header=None)
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        four.to_excel(xw, sheet_name="stalt-moave", header=False, index=False)
+    assert stalt.parse_sheet(buf.getvalue(), "11-month averages").empty

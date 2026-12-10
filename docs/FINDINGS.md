@@ -230,5 +230,5 @@ A Reddit commenter said the map ignores people who gave up looking. Source `stal
   - Anomaly check on U-3 and U-6: 0 flags in the 2005-19 and 2021-26 backtests.
 - **Finding (year to September 2026, 11 months).**
   - The U.S. U-6 is 8.1% against a 7.8% average for 2017-19. U-3 is 4.3% against 4.0%.
-  - The gap between U-6 and U-3 (3.8 points) is the same as in 2017-19. So counting people who gave up looking, plus involuntary part-timers, doesn't change the picture: those groups haven't grown faster than unemployment.
+  - These are 11 months against full years. The gap between U-6 and U-3 (3.8 points) is the same as in 2017-19. So adding marginally attached workers (discouraged workers among them) and involuntary part-timers doesn't change the picture: those groups haven't grown faster than unemployment.
   - 29 states are above their 2017-19 U-6 (32 on U-3). Minnesota +2.7 points, Colorado +1.8. Alaska -3.5, Mississippi -2.9.

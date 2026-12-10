@@ -181,7 +181,7 @@ DATASETS: list[dict[str, Any]] = [
      "source": {"name": "U.S. Bureau of Labor Statistics, Alternative Measures of Labor Underutilization for States",
                 "url": "https://www.bls.gov/lau/stalt.htm"}, "date_col": "period_end",
      "description": "Six measures of labor underutilization (U-1 to U-6) for every state, DC and the U.S., as 4-quarter averages ending in period_end, since 2003, with each area's 2017-19 average.",
-     "notes": ["U-3 is the official unemployment rate. U-6 also counts people who want a job but have stopped looking, and part-timers who want full-time work.",
+     "notes": ["U-3 is the official unemployment rate. U-6 also counts people who want a job and looked in the past year but not the past 4 weeks (including those who gave up because they think no jobs are available), and part-timers who want full-time work.",
                "Each value averages the 4 quarters ending in period_end: state survey samples are too small for single months.",
                "Windows that include October 2025 average 11 months (excludes_oct_2025 = 1): no survey was taken that month (federal shutdown).",
                "U.S. rows sum the states' counts, as BLS builds its 'Total, all states' row. These come straight from the survey, so U-3 here differs a little from the modeled state unemployment rates elsewhere on the site."]},

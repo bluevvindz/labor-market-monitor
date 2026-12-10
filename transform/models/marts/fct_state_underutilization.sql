@@ -17,13 +17,13 @@ us as (
     select 'US' as fips, 'United States' as area, min(start_year) as start_year, min(start_qtr) as start_qtr,
            end_year, end_qtr, month as period_end,
            max(period_label) as period_label, max(excludes_oct_2025) as excludes_oct_2025,
-           round(cast(100.0 * sum(unemployed_15w) / sum(labor_force) as numeric), 1) as u1,
-           round(cast(100.0 * sum(job_losers) / sum(labor_force) as numeric), 1) as u2,
-           round(cast(100.0 * sum(unemployed) / sum(labor_force) as numeric), 1) as u3,
-           round(cast(100.0 * (sum(unemployed) + sum(discouraged)) / (sum(labor_force) + sum(discouraged)) as numeric), 1) as u4,
-           round(cast(100.0 * (sum(unemployed) + sum(marginally_attached)) / (sum(labor_force) + sum(marginally_attached)) as numeric), 1) as u5,
+           round(cast(100.0 * sum(unemployed_15w) / sum(labor_force) as numeric(20, 8)), 1) as u1,
+           round(cast(100.0 * sum(job_losers) / sum(labor_force) as numeric(20, 8)), 1) as u2,
+           round(cast(100.0 * sum(unemployed) / sum(labor_force) as numeric(20, 8)), 1) as u3,
+           round(cast(100.0 * (sum(unemployed) + sum(discouraged)) / (sum(labor_force) + sum(discouraged)) as numeric(20, 8)), 1) as u4,
+           round(cast(100.0 * (sum(unemployed) + sum(marginally_attached)) / (sum(labor_force) + sum(marginally_attached)) as numeric(20, 8)), 1) as u5,
            round(cast(100.0 * (sum(unemployed) + sum(marginally_attached) + sum(part_time_economic))
-                      / (sum(labor_force) + sum(marginally_attached)) as numeric), 1) as u6
+                      / (sum(labor_force) + sum(marginally_attached)) as numeric(20, 8)), 1) as u6
     from {{ ref('stg_stalt') }}
     group by end_year, end_qtr, month
     having count(*) = 51

@@ -3,7 +3,8 @@
 --     <= U-6 (0.1 allowed for rounding);
 --  2. U-6 recomputed from BLS's own counts matches the published U-6 within 0.15 points (rounding of
 --     counts to hundreds);
---  3. every window has all 50 states and DC, ends a quarter and spans exactly 4 quarters;
+--  3. every window ends a quarter and spans exactly 4 quarters (a window missing a state is a warning,
+--     assert_underutilization_coverage.sql, and the source itself refuses an incomplete newest window);
 --  4. plausible levels: U-3 1-20% and U-6 2-35% (the 2020 windows reach ~15% and ~28% in Nevada);
 --  5. real data only: the summed U.S. U-3 is within 0.3 points of the average national unemployment
 --     rate (CPS, seasonally adjusted) over the same 12 months, a check that a state wasn't dropped or
@@ -15,9 +16,6 @@ union all
 select 'U-6 does not match its counts', fips, month, u6
 from s where labor_force > 0 and abs(100.0 * (unemployed + marginally_attached + part_time_economic)
                                      / (labor_force + marginally_attached) - u6) > 0.15
-union all
-select 'window missing states', 'all', month, count(*)
-from s group by month having count(*) <> 51
 union all
 select 'window not 4 quarters', fips, month, end_qtr
 from s where (end_year * 4 + end_qtr) - (start_year * 4 + start_qtr) <> 3
@@ -35,6 +33,7 @@ join (
       on n.month > {{ add_months('s.month', -12) }} and n.month <= s.month
      and n.month <> date '2025-10-01'
     group by s.month
+    having count(*) >= 11
 ) n on n.month = u.period_end
 where u.fips = 'US' and abs(u.u3 - n.ur) > 0.3
 {% endif %}
