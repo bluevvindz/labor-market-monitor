@@ -74,7 +74,7 @@ const reads = [read1, read2, read3].filter(Boolean);
   <section class="hero">
     <h1>How is the job market doing in each state?</h1>
     <StateMapHero />
-    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each figure is compared with its own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market.</p></section>}
+    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each figure is compared with its own pre-pandemic average (2017 to 2019). Those were unusually strong years, so being a little worse than them does not by itself mean things are bad.</p></section>}
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>

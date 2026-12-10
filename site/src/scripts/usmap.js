@@ -174,7 +174,7 @@ const QM = ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'];
 export function countyLines(c, monthName) {
   if (!c) return [];
   const out = [];
-  if (c.ur_latest != null) out.push(`<b>${c.ur_latest.toFixed(1)}%</b> unemployed in ${monthName(c.month)}${c.ur_normal != null ? `, ${sgn(c.ur_latest - c.ur_normal)} pts vs its normal for that month (${c.ur_normal.toFixed(1)}%)` : ''}`);
+  if (c.ur_latest != null) out.push(`<b>${c.ur_latest.toFixed(1)}%</b> unemployed in ${monthName(c.month)}${c.ur_normal != null ? `, ${sgn(c.ur_latest - c.ur_normal)} pts vs its 2017-19 average for that month (${c.ur_normal.toFixed(1)}%)` : ''}`);
   if (c.jobs != null) out.push(`<b>${Math.round(c.jobs).toLocaleString('en-US')}</b> jobs, ${QM[c.qtr - 1]} ${c.year}${c.jobs_pct_1y != null ? `, ${sgn(c.jobs_pct_1y)}% vs a year earlier` : ''}`);
   if (c.wage_wk != null) out.push(`<b>$${Math.round(c.wage_wk).toLocaleString('en-US')}</b> average weekly pay${c.wage_pct_1y != null ? `, ${sgn(c.wage_pct_1y)}% vs a year earlier` : ''}`);
   return out;

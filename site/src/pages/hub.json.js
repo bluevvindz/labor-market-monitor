@@ -27,7 +27,7 @@ export function GET({ site }) {
   const stat = ok
     ? {
       value: `${f1(h.v)}%`,
-      label: `of US jobs went to new hires each month (six months to ${monthLabel(h.through)}), ${word(h.v, hn)} the 2017-19 normal of ${f1(hn)}%. Layoffs, at ${f1(l.v)}%, are ${word(l.v, ln)} their ${f1(ln)}% normal.`,
+      label: `of US jobs went to new hires each month (six months to ${monthLabel(h.through)}), ${word(h.v, hn)} the 2017-19 average of ${f1(hn)}%. Layoffs, at ${f1(l.v)}%, are ${word(l.v, ln)} their 2017-19 average of ${f1(ln)}%.`,
       as_of: ym(h.through),
     }
     : null;

@@ -204,3 +204,8 @@ Kevin asked whether industry data goes down to counties. It does now: `qcew_indu
   - Biggest gains: Los Angeles education and health +46,000 (+4.7%), Brooklyn education and health +16,100, San Francisco business services +12,600 (+7.3%).
   - Biggest losses: Fairfax County VA business services -9,400 (-4.2%, federal contracting), Santa Clara information -8,300 (-8.8%), Hillsborough FL finance -7,300 (-8.4%).
   - U.S. information is -1.2% on the year and -1.3% vs Q2 2019, while education and health is +15.8% vs 2019.
+
+## Dec 10: stop calling 2017-19 "normal"
+
+- A reader on r/dataisbeautiful pointed out that 2017-19 was not a normal job market: unemployment was the lowest since the 1960s. Fair. Every visitor-facing label now calls it the "pre-pandemic average (2017 to 2019)" or "2017-19 average", never "normal". About (How it works) says plainly that it was an unusually tight market, so being a little worse than it does not by itself mean things are bad, and the homepage source line says the same.
+- The comparison itself is unchanged: same years, same numbers. Code field names (`normal`, `ur_normal`) stay as they are.

@@ -27,8 +27,8 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
     <li><strong>Postings index</strong>: Indeed job ads compared with 1 February 2020. 100 means the same number as then; 80 means 20% fewer.</li>
   </ul>
 
-  <h2 class="band">The normal we compare against</h2>
-  <p>Rates such as layoffs and hires are compared with their 2017 to 2019 average. Those were steady years before the pandemic, so they make a fair yardstick. They were also a strong job market, so "below normal" hiring means below a strong period, not below a weak one.</p>
+  <h2 class="band">What we compare against: 2017 to 2019</h2>
+  <p>Rates such as layoffs and hires are compared with their 2017 to 2019 average. They are the last full years before the pandemic, with no recession, so they make a useful yardstick. But they were not a typical time. By 2019, unemployment was the lowest in 50 years, so it was an unusually tight job market. Being a little worse than 2017 to 2019 does not by itself mean things are bad, and "less hiring than in 2017-19" means less than a strong period, not a weak one.</p>
 
   <h2 class="band">Eras</h2>
   <p>The job market works differently in a recession, a lockdown or a boom, so the site never averages across those periods as if they were one. Charts shade these eras, and you can jump to any of them. Official recession dates come from NBER, the group that dates US recessions; the other eras are our own grouping.</p>
@@ -40,7 +40,7 @@ const span = (e) => `${monthLabel(e.start_month)} to ${e.end_month ? monthLabel(
   <h2 class="band">How the numbers are checked</h2>
   <ul>
     <li>Every run tests the data before publishing: values in plausible ranges, and no source that suddenly loads nothing or shrinks by more than a quarter.</li>
-    <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for normal revisions.</li>
+    <li>A set of figures copied by hand from the BLS news release tables must be reproduced, allowing only for routine revisions.</li>
     <li>Sentences with numbers in them are written from the data on every run. Fixed sentences about the data, such as a missing month, have a test, and if the data stops supporting one, nothing publishes.</li>
     <li>If a check fails, the whole site keeps its last good version and we get an alert.</li>
     {held.length > 0 && <li>A source value that sits far outside its usual range can be held back after a person reviews it. Held values are listed on the <a href={u('/data')}>Data page</a>.</li>}
