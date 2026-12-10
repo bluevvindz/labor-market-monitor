@@ -13,6 +13,17 @@ export function context() {
   return { national: rows('national_monthly'), dates: rows('data_dates'), states: rows('state_monthly') };
 }
 
+// state U-6 panel (places/[st].astro): BLS alternative measures for states
+const stalt = () => rows('state_underutilization');
+const ymOf = (v) => String(v).slice(0, 7);
+// months covered by the window ending in `end` (YYYY-MM): the 12 months up to and including it
+const windowMonths = (end) => {
+  let [y, m] = end.split('-').map(Number);
+  const out = [];
+  for (let i = 0; i < 12; i++) { out.push(`${y}-${String(m).padStart(2, '0')}`); m === 1 ? (y--, m = 12) : m--; }
+  return out;
+};
+
 export const CLAIMS = [
   {
     id: 'data.no-october-2025-cps', page: 'data.astro',
@@ -51,6 +62,35 @@ export const CLAIMS = [
     id: 'signals.no-october-2025-cps', page: 'signals.astro',
     quote: 'No October 2025 household survey was published',
     check: (ctx) => CLAIMS[0].check(ctx),
+  },
+  {
+    // (a) "October 2025 is missing (federal shutdown), so this averages 11 months": exactly the
+    // windows whose 12 months include 2025-10 are flagged partial, and every flagged one does.
+    id: 'places.u6-october-2025-partial', page: 'places/[st].astro',
+    quote: 'October 2025 is missing (federal shutdown), so this averages 11 months',
+    check: () => {
+      const r = stalt();
+      const bad = r.filter((x) => windowMonths(ymOf(x.period_end)).includes('2025-10') !== (Number(x.excludes_oct_2025) === 1));
+      if (!r.length) return { ok: true, detail: 'no state_underutilization data: panel hidden' };
+      return { ok: bad.length === 0,
+        detail: `${r.length} windows, ${bad.length} where the 11-month flag disagrees with whether the window spans Oct 2025${bad.length ? ` (e.g. ${bad[0].fips} ${ymOf(bad[0].period_end)})` : ''}` };
+    },
+  },
+  {
+    // (b) "State surveys are small, so BLS averages four quarters": every window ends a quarter
+    // (Mar/Jun/Sep/Dec) and spans 4 quarters (label start is 3 quarters before the end).
+    id: 'places.u6-four-quarter-average', page: 'places/[st].astro',
+    quote: 'State surveys are small, so BLS averages four quarters',
+    check: () => {
+      const r = stalt();
+      const bad = r.filter((x) => {
+        const m = Number(ymOf(x.period_end).slice(5));
+        const span = (Number(x.end_year) * 4 + Number(x.end_qtr)) - (Number(x.start_year) * 4 + Number(x.start_qtr));
+        return !([3, 6, 9, 12].includes(m) && Number(x.end_qtr) === m / 3 && span === 3);
+      });
+      if (!r.length) return { ok: true, detail: 'no state_underutilization data: panel hidden' };
+      return { ok: bad.length === 0, detail: `${r.length} windows, ${bad.length} not ending a quarter or not spanning 4 quarters` };
+    },
   },
 ];
 

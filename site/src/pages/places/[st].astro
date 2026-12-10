@@ -41,7 +41,7 @@ const the = abbr === 'DC' ? 'the ' : '';
 
   <section class="band" id="s-u6" hidden>
     <h2>Broader measure (U-6, 4-quarter average)</h2>
-    <p class="how">U-6 also counts people who want a job but have stopped looking, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters: each step is the four quarters ending that quarter, so it moves slowly. Dashed line: {name}'s 2017-19 average.</p>
+    <p class="how">U-6 also counts people who want a job but have stopped looking, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters: each step covers the four quarters up to that point, so the line moves slowly. Dashed line: {name}'s 2017-19 average.</p>
     <p class="lede short-m" id="u6-say"></p>
     <div class="panel"><div class="fig short" id="f-u6"></div></div>
     <div class="panel scroll" style="margin-top:12px"><table id="u6-tbl"></table></div>
@@ -166,7 +166,7 @@ const the = abbr === 'DC' ? 'the ' : '';
       const X = P.underutilization, Q = X.periods, n = X.normal_2017_19 || {};
       const k = (() => { for (let i = Q.length - 1; i >= 0; i--) if (X.u6[i] != null) return i; return -1; })();
       if (k >= 0) {
-        const yearTo = `the year to ${monthName(Q[k])}`;
+        const yearTo = `the four quarters to ${monthName(Q[k])}`;
         // each month takes the window ending at its quarter's end, so a value never shows before its quarter
         const qOf = (m) => { const [y, mo] = m.split('-').map(Number); return `${y}-${String(Math.ceil(mo / 3) * 3).padStart(2, '0')}`; };
         const qi = new Map(Q.map((p, i) => [p, i]));
@@ -178,7 +178,7 @@ const the = abbr === 'DC' ? 'the ' : '';
         lineChart($('f-u6'), { months: M, from: firstM, to: lastM, eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of the labor force (U-6)', direct: 'refs', label: `U-6, ${S.name}, 4-quarter averages`,
           series: [{ name: S.name, color: css('--brick'), values: u6m }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: n.u6 }] });
         const row = (lab, key) => (X[key]?.[k] == null ? '' : `<tr><td>${lab}</td><td class="n">${pp(X[key][k])}</td><td class="n">${n[key] == null ? 'n/a' : pp(n[key])}</td><td class="n">${n[key] == null ? 'n/a' : `${sg(X[key][k] - n[key])} pts`}</td></tr>`);
-        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Year to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n">2017-19 avg</th><th class="n">Change</th></tr></thead><tbody>`
+        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n">2017-19 avg</th><th class="n">Change</th></tr></thead><tbody>`
           + row('<b>U-3</b><br><small class="mute">Unemployed (survey-based)</small>', 'u3') + row('<b>U-5</b><br><small class="mute">Plus people who want a job but have stopped looking</small>', 'u5') + row('<b>U-6</b><br><small class="mute">Plus part-timers who want full-time hours</small>', 'u6') + '</tbody>';
         $('s-u6').hidden = false;
       }
