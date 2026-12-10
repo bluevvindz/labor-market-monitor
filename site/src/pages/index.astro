@@ -14,8 +14,8 @@ const ur = lastWith('unemployment_rate');
 const urYear = ur ? ago(ur, 'unemployment_rate', 12) : null;
 const lf = lastWith('participation_rate');
 const lfYear = lf ? ago(lf, 'participation_rate', 12) : null;
-// BLS's January 2026 population update lowered participation by itself; flag it while a year-ago comparison spans it
-const popNote = lf && lfYear != null && lf.participation_rate < lfYear && ym(lf.month) >= '2026-01' && ym(lf.month) <= '2026-12';
+// a year-ago comparison of this share always spans a January, when BLS updates its population estimates
+const popNote = lf && lfYear != null;
 const jolts = rows('jolts_monthly').filter((r) => r.industry_code === '000000');
 const lastJ = (m) => [...jolts].reverse().find((r) => r.measure === m);
 // mean of the latest six months, only when those six months are consecutive
@@ -90,7 +90,7 @@ const reads = [read1, read2, read3].filter(Boolean);
     <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
     <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
   </section>
-  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.{popNote && <> *Part of the drop in the share working or looking for work comes from BLS's January 2026 update to its population estimates, not from people leaving work (<a href="https://www.stlouisfed.org/on-the-economy/2026/aug/what-is-behind-sharp-drop-labor-force-participation">St. Louis Fed</a>).</>}</p>
+  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.{popNote && <> *BLS updates its population estimates each January, which can move this share by itself, so changes over a year are not fully comparable (<a href="https://www.stlouisfed.org/on-the-economy/2026/aug/what-is-behind-sharp-drop-labor-force-participation">St. Louis Fed on the January 2026 update</a>).</>}</p>
 
   <section class="band grid2">
     <div class="panel">

@@ -52,18 +52,6 @@ export const CLAIMS = [
     quote: 'No October 2025 household survey was published',
     check: (ctx) => CLAIMS[0].check(ctx),
   },
-  {
-    // homepage tile footnote: BLS's January 2026 population update lowered participation (St. Louis Fed
-    // put it at about 0.35 of the 0.9 point drop from Dec 2025 to Jun 2026). The page shows it only while
-    // the year-ago comparison spans Jan 2026; the data must still show the Dec 2025 to Jan 2026 step down.
-    id: 'home.jan-2026-population-update', page: 'index.astro',
-    quote: "update to its population estimates, not from people leaving work",
-    check: (ctx) => {
-      const p = (m) => ctx.national.find((r) => String(r.month).startsWith(m))?.participation_rate ?? null;
-      const d = p('2025-12'), j = p('2026-01');
-      return { ok: d != null && j != null && j < d, detail: `participation Dec 2025 ${d}, Jan 2026 ${j} (needs a drop)` };
-    },
-  },
 ];
 
 export function evaluate(ctx = context()) {
