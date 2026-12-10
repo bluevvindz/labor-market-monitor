@@ -40,12 +40,12 @@ const the = abbr === 'DC' ? 'the ' : '';
   <p class="source">3-month averages. Dashed line: {name}'s 2017 to 2019 average. BLS state JOLTS, which BLS now publishes once a year, so these end in <span id="jolts-end">the latest year BLS has published</span>.<span id="jolts-held"></span></p>
 
   <section class="band" id="s-u6" hidden>
-    <h2>Broader measure (U-6, 4-quarter average)</h2>
-    <p class="how">U-6 also counts people who want a job but have stopped looking, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters: each step covers the four quarters up to that point, so the line moves slowly. Dashed line: {name}'s 2017-19 average.</p>
+    <h2>Broader measure (U&#8209;6, 4-quarter average)</h2>
+    <p class="how">U-6 also counts people who want a job and looked in the past year but not the past month, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters: each step starts when its four quarters end, so the line moves slowly. Dashed line: {the}{name}'s 2017-19 average.</p>
     <p class="lede short-m" id="u6-say"></p>
     <div class="panel"><div class="fig short" id="f-u6"></div></div>
     <div class="panel scroll" style="margin-top:12px"><table id="u6-tbl"></table></div>
-    <p class="source">BLS Alternative Measures of Labor Underutilization for States, from the household survey (Current Population Survey), not seasonally adjusted. U-3 here comes straight from the survey, so it differs a little from the headline unemployment rate above.</p>
+    <p class="source">BLS Alternative Measures of Labor Underutilization for States, from the household survey (Current Population Survey), not seasonally adjusted. U-3 here is a four-quarter survey average, so it can differ from the monthly headline rate above.</p>
   </section>
 
   <section class="band" id="s-metro" hidden>
@@ -168,18 +168,18 @@ const the = abbr === 'DC' ? 'the ' : '';
       if (k >= 0) {
         const yearTo = `the four quarters to ${monthName(Q[k])}`;
         // each month takes the window ending at its quarter's end, so a value never shows before its quarter
-        const qOf = (m) => { const [y, mo] = m.split('-').map(Number); return `${y}-${String(Math.ceil(mo / 3) * 3).padStart(2, '0')}`; };
+        const qOf = (m) => { const [y, mo] = m.split('-').map(Number); return mo < 3 ? `${y - 1}-12` : `${y}-${String(Math.floor(mo / 3) * 3).padStart(2, '0')}`; };
         const qi = new Map(Q.map((p, i) => [p, i]));
         const u6m = M.map((m) => { const i = qi.get(qOf(m)); return i == null || i > k ? null : X.u6[i]; });
-        const firstM = M.find((m, i) => u6m[i] != null), lastM = M[M.indexOf(Q[k])] ? Q[k] : M[lastOf(u6m)];
+        const firstM = M.find((m, i) => u6m[i] != null), lastM = M.includes(Q[k]) ? Q[k] : M[lastOf(u6m)];
         const pp = (v) => `${v.toFixed(1)}%`;
         const us = UU?.us;
-        $('u6-say').textContent = `In ${yearTo}, U-6 in ${S.name} was ${pp(X.u6[k])}${n.u6 == null ? '' : `, ${sg(X.u6[k] - n.u6)} points vs its 2017-19 average of ${pp(n.u6)}`}.${us?.u6 != null && us?.u6_normal != null ? ` For the whole US it was ${pp(us.u6)} (${pp(us.u6_normal)} in 2017-19).` : ''}${X.partial?.[k] ? ' October 2025 is missing (federal shutdown), so this averages 11 months.' : ''}`;
+        $('u6-say').textContent = `In ${yearTo}, U-6 in ${THE}${S.name} was ${pp(X.u6[k])}${n.u6 == null ? '' : `, ${sg(X.u6[k] - n.u6)} points vs its 2017-19 average of ${pp(n.u6)}`}.${us?.u6 != null && us?.u6_normal != null && String(UU.period).slice(0, 7) === Q[k] ? ` For the whole US it was ${pp(us.u6)} (${pp(us.u6_normal)} in 2017-19).` : ''}${X.partial?.[k] ? ' October 2025 is missing (federal shutdown), so this averages 11 months.' : ''}`;
         lineChart($('f-u6'), { months: M, from: firstM, to: lastM, eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of the labor force (U-6)', direct: 'refs', label: `U-6, ${S.name}, 4-quarter averages`,
           series: [{ name: S.name, color: css('--brick'), values: u6m }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: n.u6 }] });
         const row = (lab, key) => (X[key]?.[k] == null ? '' : `<tr><td>${lab}</td><td class="n">${pp(X[key][k])}</td><td class="n">${n[key] == null ? 'n/a' : pp(n[key])}</td><td class="n">${n[key] == null ? 'n/a' : `${sg(X[key][k] - n[key])} pts`}</td></tr>`);
-        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n">2017-19 avg</th><th class="n">Change</th></tr></thead><tbody>`
-          + row('<b>U-3</b><br><small class="mute">Unemployed (survey-based)</small>', 'u3') + row('<b>U-5</b><br><small class="mute">Plus people who want a job but have stopped looking</small>', 'u5') + row('<b>U-6</b><br><small class="mute">Plus part-timers who want full-time hours</small>', 'u6') + '</tbody>';
+        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n">2017-19 avg</th><th class="n">vs 2017-19</th></tr></thead><tbody>`
+          + row('<b>U-3</b><br><small class="mute">Unemployed (survey-based)</small>', 'u3') + row('<b>U-5</b><br><small class="mute">Plus people who want a job and looked in the past year, but not the past 4 weeks</small>', 'u5') + row('<b>U-6</b><br><small class="mute">Plus part-timers who want full-time hours</small>', 'u6') + '</tbody>';
         $('s-u6').hidden = false;
       }
     }
