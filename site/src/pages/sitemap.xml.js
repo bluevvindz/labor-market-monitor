@@ -5,7 +5,7 @@ const pages = Object.keys(import.meta.glob('./*.astro'))
   .map((f) => f.replace(/^\.\//, '').replace(/\.astro$/, ''))
   .filter((p) => !SKIP.has(p))
   .map((p) => (p === 'index' ? '/' : `/${p}/`))
-  .concat(['/places/'], geo().states.map((s) => `/places/${s.abbr.toLowerCase()}/`))
+  .concat(geo().states.map((s) => `/places/${s.abbr.toLowerCase()}/`))
   .sort();
 
 export function GET({ site }) {

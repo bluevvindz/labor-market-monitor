@@ -12,7 +12,7 @@ const { abbr, fips, name } = Astro.props;
 const the = abbr === 'DC' ? 'the ' : '';
 ---
 <Base title={name} description={`How ${the}${name}'s job market compares with its own normal: unemployment, layoffs, hiring and job postings, by month since 2000.`}>
-  <p class="crumb"><a href={u('/places')}>← All states</a></p>
+  <p class="crumb"><a href={u('/')}>← All states</a></p>
   <h1>{name}</h1>
   <p class="lede short-m" id="say"></p>
   <div class="mapwrap">
