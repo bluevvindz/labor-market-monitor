@@ -77,3 +77,11 @@ qcew_industry:
   stale_after_hours: 2400   # about 100 days between quarterly releases
   critical: false
   max_data_age_days: 400   # quarterly, as qcew
+
+stalt:
+  enabled: true
+  cadence_hours: 20         # one workbook, rewritten each quarter (late Jan, Apr, Jul, Oct)
+  stale_after_hours: 2400
+  critical: false
+  requires_env: LMM_USER_AGENT   # www.bls.gov refuses requests without a contact User-Agent
+  max_data_age_days: 200   # window ending Sep is out in late Oct; the next (Dec) in late Jan, ~150 days on

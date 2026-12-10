@@ -108,6 +108,9 @@ class FixtureHttp:
             return FakeResponse(bfs_csv())
         if "atlantafed.org" in url and url.endswith(".xlsx"):
             return FakeResponse((FIX / "wage_tracker.xlsx").read_bytes())
+        if url.endswith("bls.gov/lau/stalt-moave.xlsx"):
+            from lmm.testing_local import stalt_xlsx
+            return FakeResponse(stalt_xlsx())
         if "download.bls.gov/pub/time.series/" in url:
             from lmm.testing_local import route
             return FakeResponse(route(url))

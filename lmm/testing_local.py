@@ -189,3 +189,48 @@ def qcew_industry_csv(y: int, q: int, code: str) -> bytes:
                    f"{0 if disc else 1.0}")
         out.append(f"{f},3,{code},{lvl},0,{y},{q},,1,5,5,5,500,800,,1.0")   # local government rows are dropped
     return ("\n".join(out) + "\n").encode()
+
+
+# --- BLS state alternative measures workbook (lmm/sources/stalt.py) -----------------------------
+# Both sheets as BLS lays them out: a title row, a header row, then one row per state and window
+# (4-quarter windows ending 2003 Q4 to 2025 Q3, then the 11-month windows that skip October 2025).
+# Rates are computed from the counts, as BLS does, so the reconcile test holds. Los Angeles County and
+# New York City rows are there to be dropped.
+def stalt_xlsx() -> bytes:
+    import io
+
+    import pandas as pd
+    cols = ["Record", "FIPS", "State", "Start year", "Start quarter", "End year", "End quarter", "Unique period",
+            "Unemployed 15+ weeks", "Job losers", "Discouraged workers", "All marginally attached",
+            "Involuntary part time employed", "Civilian labor force", "Employed", "Unemployed",
+            "U-1", "U-2", "U-3", "U-4", "U-5", "U-6"]
+    areas = [(s["fips"], s["name"]) for s in read_csv_config("states.csv")] + [("037", "Los Angeles County"),
+                                                                               ("51000", "New York City")]
+    windows = [(y, q) for y in range(2003, 2027) for q in range(1, 5) if (2003, 4) <= (y, q) <= (2026, 3)]
+
+    def row(i, fips, name, y, q, eleven):
+        lf = 2_000_000 + 37_000 * int(fips[-2:])
+        r = base_rate(y, 3 * q, True) / 100
+        une = round(lf * r, -2)
+        marg, disc, pter = round(lf * 0.009, -2), round(lf * 0.002, -2), round(lf * r * 0.55, -2)
+        lt, losers = round(une * 0.35, -2), round(une * 0.45, -2)
+        sy, sq = (y, q + 1) if q < 4 else (y + 1, 1)
+        sy -= 1
+        pct = lambda n, d: round(100 * n / d, 1)  # noqa: E731
+        label = f"{sy}:{sq} - {y}:{q}" + (" (excluding Oct.)" if eleven else "")
+        return [i, fips, name, sy, f"{sq:02d}", y, f"{q:02d}", label, lt, losers, disc, marg, pter, lf, lf - une, une,
+                pct(lt, lf), pct(losers, lf), pct(une, lf), pct(une + disc, lf + disc), pct(une + marg, lf + marg),
+                pct(une + marg + pter, lf + marg)]
+
+    sheets = {}
+    for name, eleven in (("stalt-moave", False), ("11-month averages", True)):
+        ws = [w for w in windows if (w >= (2025, 4)) == eleven]
+        body = [row(i, f, n, y, q, eleven) for i, (f, n, (y, q)) in
+                enumerate(((f, n, w) for f, n in areas for w in ws), 1)]
+        top = [["State Alternative Measures of Labor Underutilization, 4-Quarter Moving-Average Series"] + [None] * (len(cols) - 1)]
+        sheets[name] = pd.DataFrame(top + [cols] + body)
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        for name, d in sheets.items():
+            d.to_excel(xw, sheet_name=name, header=False, index=False)
+    return buf.getvalue()

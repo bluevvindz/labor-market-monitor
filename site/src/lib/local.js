@@ -188,3 +188,42 @@ export function stateCountyIndustries(fips) {
   const counties = [...areas.values()].filter((a) => a.type === 'county' && a.fips.startsWith(fips)).map(area);
   return { quarter, industries, fields: CELL_FIELDS, us: area(areas.get('US000')), state: area(areas.get(`${fips}000`)), counties };
 }
+
+// BLS alternative measures of labor underutilization (U-1 to U-6) by state, 4-quarter averages.
+// Each window is filed under its last month. Windows that include October 2025 average 11 months.
+const U = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'];
+let ucache;
+export function underutilization() {
+  if (ucache) return ucache;
+  const by = new Map();
+  for (const r of rows('state_underutilization')) {
+    if (!by.has(r.fips)) {
+      by.set(r.fips, { fips: r.fips, name: r.area, periods: [], labels: [], partial: [], ...Object.fromEntries(U.map((k) => [k, []])),
+        normal_2017_19: Object.fromEntries(U.map((k) => [k, r1(r[`${k}_2017_19`])])) });
+    }
+    const a = by.get(r.fips);
+    a.periods.push(ym(r.period_end)); a.labels.push(r.period_label); a.partial.push(Number(r.excludes_oct_2025) === 1);
+    for (const k of U) a[k].push(r1(r[k]));
+  }
+  for (const a of by.values()) {
+    const order = a.periods.map((p, i) => [p, i]).sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([, i]) => i);
+    for (const k of ['periods', 'labels', 'partial', ...U]) a[k] = order.map((i) => a[k][i]);
+  }
+  ucache = by;
+  return ucache;
+}
+
+// Newest window for every state and the U.S., for the national map's "broader measure" view.
+export function underutilizationLatest() {
+  const out = { period: null, label: null, partial: null, us: null, states: {} };
+  for (const a of underutilization().values()) {
+    const i = a.periods.length - 1;
+    if (i < 0) continue;
+    const v = { name: a.name, ...Object.fromEntries(U.map((k) => [k, a[k][i]])),
+      u3_normal: a.normal_2017_19.u3, u6_normal: a.normal_2017_19.u6 };
+    if (a.fips === 'US') {
+      out.us = v; out.period = a.periods[i]; out.label = a.labels[i]; out.partial = a.partial[i];
+    } else out.states[a.fips] = v;
+  }
+  return out;
+}
