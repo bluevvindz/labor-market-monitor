@@ -243,3 +243,8 @@ models:
     data_tests:
       - unique_combination: {columns: [fips, industry_code]}
       - min_rows: {min_count: 30000, config: {severity: warn}}
+  - name: fct_state_underutilization
+    description: BLS alternative measures of labor underutilization (U-1 to U-6) by state and the U.S., 4-quarter moving averages, with each area's 2017-19 average.
+    data_tests:
+      - unique_combination: {columns: [fips, period_end]}
+      - min_rows: {min_count: 4000, config: {severity: warn}}

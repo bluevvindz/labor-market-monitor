@@ -1,0 +1,51 @@
+name: probe-stalt-dry
+# Branch-only dry run on real data (deleted before merge). Pushes nothing.
+on:
+  push:
+    branches: [claude/project-thread-j4jbeh]
+    paths: [.github/workflows/probe-stalt-dry.yml]
+permissions: {contents: read}
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    env:
+      LMM_DATA_DIR: ${{ github.workspace }}/data
+      LMM_WAREHOUSE: ${{ github.workspace }}/warehouse/lmm.duckdb
+      LMM_USER_AGENT: ${{ secrets.LMM_USER_AGENT }}
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth 1 origin data && git worktree add data FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: dry run
+        run: |
+          python -m lmm run --only stalt > run.log 2>&1 || true
+          grep -E "stalt|gate|status|HELD" run.log | cut -c1-400 | head -20
+          python - <<'PY'
+          import json
+          r = json.load(open("data/run_report.json"))
+          print("STATUS", r["status"], r["gate"])
+          for e in r["dbt"].get("errors", []) + r["dbt"].get("warnings", []):
+              print("ERR/WARN", e.get("node"), e.get("message"))
+              for row in (e.get("rows") or [])[:20]:
+                  print("   ", row)
+          PY
+      - name: backtest and facts
+        run: |
+          python - <<'PY'
+          import os, duckdb, pandas as pd
+          pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 200)
+          from lmm import anomaly
+          b = anomaly.backtest("2005-01-01", "2019-12-31"); print(b[b.table == "stalt"].to_string())
+          b = anomaly.backtest("2021-07-01", "2026-12-31"); print(b[b.table == "stalt"].to_string())
+          c = duckdb.connect(os.environ["LMM_WAREHOUSE"], read_only=True)
+          def q(s):
+              for r in c.sql(s).fetchall(): print("  ", r)
+          print("latest US"); q("select period_end, period_label, u3, u6, u3_2017_19, u6_2017_19 from marts.fct_state_underutilization where fips='US' order by period_end desc limit 3")
+          print("U-6 vs normal, top/bottom"); q("select fips, area, u6, round(u6_2017_19,1), round(u6-u6_2017_19,1) from marts.fct_state_underutilization where period_end=(select max(period_end) from marts.fct_state_underutilization) and fips<>'US' order by u6-u6_2017_19 desc limit 6")
+          q("select fips, area, u6, round(u6_2017_19,1), round(u6-u6_2017_19,1) from marts.fct_state_underutilization where period_end=(select max(period_end) from marts.fct_state_underutilization) and fips<>'US' order by u6-u6_2017_19 asc limit 4")
+          print("states above normal on U-6 vs U-3"); q("select sum(case when u6>u6_2017_19 then 1 else 0 end), sum(case when u3>u3_2017_19 then 1 else 0 end), count(*) from marts.fct_state_underutilization where period_end=(select max(period_end) from marts.fct_state_underutilization) and fips<>'US'")
+          print("gap u6-u3 latest vs normal US"); q("select u6-u3, u6_2017_19-u3_2017_19 from marts.fct_state_underutilization where fips='US' order by period_end desc limit 1")
+          PY

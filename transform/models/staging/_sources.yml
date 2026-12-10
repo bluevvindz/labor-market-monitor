@@ -25,4 +25,5 @@ sources:
       - name: sae
       - name: sae_areas
       - name: qcew_industry
+      - name: stalt
       - name: pipeline_state

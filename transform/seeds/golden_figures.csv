@@ -63,3 +63,19 @@ qcew_ind,06037:1022,avg_wkly_wage,2026-04-01,3239,0.005,https://www.bls.gov/news
 qcew_ind,06037:1025,employment,2026-04-01,1019300,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County education and health),2026-12-09
 qcew_ind,06037:1026,employment,2026-04-01,540100,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County leisure and hospitality),2026-12-09
 qcew_ind,06037:1013,avg_wkly_wage,2026-04-01,2139,0.005,https://www.bls.gov/news.release/cewqtr.t02.htm (Los Angeles County manufacturing),2026-12-09
+stalt,US,u6,2019-12-01,7.2,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) Total all states,2026-12-10
+stalt,US,u3,2019-12-01,3.7,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) Total all states,2026-12-10
+stalt,06,u6,2019-12-01,8.3,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) California,2026-12-10
+stalt,48,u6,2019-12-01,6.8,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) Texas,2026-12-10
+stalt,11,u6,2019-12-01,8.6,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) District of Columbia,2026-12-10
+stalt,01,u3,2019-12-01,3.0,0.15,https://www.bls.gov/lau/stalt19q4.htm (2019 annual averages) Alabama,2026-12-10
+stalt,US,u6,2026-09-01,8.1,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) Total all states,2026-12-10
+stalt,US,u3,2026-09-01,4.3,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) Total all states,2026-12-10
+stalt,06,u6,2026-09-01,10.3,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) California,2026-12-10
+stalt,06,u3,2026-09-01,5.1,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) California,2026-12-10
+stalt,48,u6,2026-09-01,8.3,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) Texas,2026-12-10
+stalt,54,u6,2026-09-01,7.4,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) West Virginia,2026-12-10
+stalt,11,u6,2026-09-01,9.4,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) District of Columbia,2026-12-10
+stalt,01,u6,2026-09-01,5.8,0.15,https://www.bls.gov/lau/stalt.htm (Oct 2025-Sep 2026; 11-month averages) Alabama,2026-12-10
+stalt,US,u6,2026-06-01,8.2,0.15,https://www.bls.gov/lau/stalt26q2.htm (Jul 2025-Jun 2026; 11-month averages) Total all states,2026-12-10
+stalt,11,u6,2026-06-01,9.9,0.15,https://www.bls.gov/lau/stalt26q2.htm (Jul 2025-Jun 2026; 11-month averages) District of Columbia,2026-12-10

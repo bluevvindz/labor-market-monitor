@@ -92,6 +92,10 @@ SPECS = [
          where=lambda d: d["measure"] == "labor_force"),
     Spec("laus_county", ["area_code", "measure"], "month", "value", transform="diff", floor=1.5, k=10.0,
          where=lambda d: d["measure"] == "unemployment_rate"),
+    # state U-6 and U-3, 4-quarter moving averages (CPS-based, small samples): quarterly windows, so a
+    # usual move is a few tenths
+    Spec("stalt", ["fips"], "month", "u6", transform="diff", floor=1.0),
+    Spec("stalt", ["fips"], "month", "u3", transform="diff", floor=0.8),
     # state supersectors: backtest 2010-19 held 1.2 per 1,000 at K=8 (the 2010 census hiring), so K=10
     Spec("sae", ["state_fips", "area_code", "industry_code", "seasonal"], "month", "value", floor=0.03, k=10.0,
          where=lambda d: (d["area_code"] == "00000") & (d["seasonal"] == "S")),
@@ -391,7 +395,7 @@ def active_holds() -> dict[str, list[dict]]:
 
 
 # which golden-figure kind (transform/seeds/golden_figures.csv) each watched table feeds
-GOLDEN_KIND = {"bls_series": None, "claims_combined": "claims", "bfs": "bfs", "wage_tracker": "wgt", "qcew_areas": "qcew"}
+GOLDEN_KIND = {"bls_series": None, "claims_combined": "claims", "bfs": "bfs", "wage_tracker": "wgt", "qcew_areas": "qcew", "stalt": "stalt"}
 
 
 def holds_table() -> pd.DataFrame:

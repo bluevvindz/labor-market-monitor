@@ -1,5 +1,5 @@
-"""BLS "Alternative Measures of Labor Underutilization for States": U-1 to U-6 for every state, DC and
-the total of all states, as 4-quarter moving averages. Public domain (BLS, LAUS program, from the CPS).
+"""BLS "Alternative Measures of Labor Underutilization for States": U-1 to U-6 for every state and DC,
+as 4-quarter moving averages, with the counts behind them. Public domain (BLS, LAUS program, from the CPS).
 
 One workbook, www.bls.gov/lau/stalt-moave.xlsx, rewritten each quarter:
   - sheet "stalt-moave": 4-quarter averages from 2003 (window 2003 Q1-Q4) to the last window that
@@ -7,7 +7,8 @@ One workbook, www.bls.gov/lau/stalt-moave.xlsx, rewritten each quarter:
   - sheet "11-month averages": the windows that include October 2025, for which the CPS collected no
     data (federal shutdown). BLS averages the other 11 months and says they are "not strictly
     comparable with averages for other time periods"; those rows carry excludes_oct_2025 = 1.
-The CPS sample in a single state is small, which is why BLS publishes only 4-quarter averages.
+The workbook has no all-states total; the mart sums the states' counts (BLS's "Total, all states" row
+in the release table, built the same way, is a golden figure). The CPS sample in a single state is small, which is why BLS publishes only 4-quarter averages.
 www.bls.gov refuses requests without a contact User-Agent (LMM_USER_AGENT).
 
 U-3 is the official unemployment rate definition. U-6 adds people who want a job but have stopped
@@ -29,7 +30,6 @@ COUNTS = {"Unemployed 15+ weeks": "unemployed_15w", "Job losers": "job_losers",
           "Involuntary part time employed": "part_time_economic", "Civilian labor force": "labor_force",
           "Employed": "employed", "Unemployed": "unemployed"}
 TABLE = "stalt"
-TOTAL_NAMES = ("Total, all states", "United States", "U.S. total")
 
 
 def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
@@ -48,19 +48,18 @@ def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
         raise SourceError(f"stalt {sheet}: columns changed, missing {missing}")
     d = d.dropna(subset=["FIPS", "End year"])
     d["FIPS"] = d["FIPS"].str.strip()
-    name = d["State"].str.strip()
-    total = name.isin(TOTAL_NAMES)
-    # states and DC carry 2-digit FIPS; BLS also lists a few big cities and counties (5 digits): left out
-    keep = total | (d["FIPS"].str.fullmatch(r"\d{2}") & (d["FIPS"] != "00"))
-    d = d[keep].copy()
-    d.loc[name[keep].isin(TOTAL_NAMES).values, "FIPS"] = "US"
+    # states and DC carry 2-digit FIPS; BLS also lists Los Angeles County ('037') and New York City
+    # ('51000'), left out
+    d = d[d["FIPS"].str.fullmatch(r"\d{2}") & (d["FIPS"] != "00")].copy()
     out = pd.DataFrame({
-        "fips": d["FIPS"].values, "area": name[keep].values,
+        "fips": d["FIPS"].values, "area": d["State"].str.strip().values,
         "end_year": pd.to_numeric(d["End year"]).astype(int).values,
         "end_qtr": pd.to_numeric(d["End quarter"]).astype(int).values,
         "period_label": d["Unique period"].str.strip().values,
         "excludes_oct_2025": SHEETS[sheet],
     })
+    # the window's last month: the date the window is filed under (and the anomaly check's period)
+    out["month"] = pd.to_datetime(dict(year=out["end_year"], month=3 * out["end_qtr"], day=1)).dt.date
     for src, col in {**RATES, **COUNTS}.items():
         out[col] = pd.to_numeric(d[src].astype(str).str.replace(",", "").str.strip(), errors="coerce").values
     return out
@@ -69,22 +68,22 @@ def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
 def run(cfg: dict, http: Http) -> SourceResult:
     r = http.get(URL, timeout=120)
     if r.content[:2] != b"PK":
-        raise SourceError(f"stalt: not an xlsx ({r.headers.get('content-type')}, {len(r.content)} bytes)")
+        raise SourceError(f"stalt: not an xlsx ({getattr(r, "headers", {}).get('content-type')}, {len(r.content)} bytes)")
     df = pd.concat([parse_sheet(r.content, s) for s in SHEETS], ignore_index=True)
     # a window published on both sheets would be a BLS layout change: keep the 4-quarter one, but say so
     dup = df.duplicated(["fips", "end_year", "end_qtr"], keep=False)
     if dup.any():
         raise SourceError(f"stalt: {int(dup.sum())} windows appear on both sheets")
-    states = df.loc[df["fips"] != "US", "fips"].nunique()
-    if states < 51 or "US" not in set(df["fips"]):
-        raise SourceError(f"stalt: expected 50 states + DC and the all-states total, found {states} states")
+    states = df["fips"].nunique()
+    if states != 51:
+        raise SourceError(f"stalt: expected 50 states + DC, found {states}")
     if df[list(RATES.values())].isna().mean().max() > 0.01:
         raise SourceError("stalt: more than 1% of rates are empty")
     df["fetched_at"] = utcnow().isoformat()
     write_parquet(df, raw_dir(TABLE) / f"{TABLE}.parquet")
-    last = df.loc[df["fips"] == "US"].sort_values(["end_year", "end_qtr"]).iloc[-1]
+    last = df.sort_values(["end_year", "end_qtr"]).iloc[-1]
     end_month = f"{int(last['end_year'])}-{3 * int(last['end_qtr']):02d}-01"
     return SourceResult(rows=len(df), detail={"rows": len(df), "states": int(states),
                                               "latest": str(last["period_label"]),
-                                              "last_modified": r.headers.get("last-modified")},
+                                              "last_modified": getattr(r, "headers", {}).get("last-modified")},
                         last_data_date=end_month)
