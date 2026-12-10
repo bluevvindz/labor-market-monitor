@@ -14,25 +14,18 @@ jobs:
         run: |
           pip -q install pandas openpyxl
           cat > p.py <<'PY'
-          import io, os, re, requests, pandas as pd
+          import os, re, requests
           h = {"User-Agent": os.environ["UA"]}
-          r = requests.get("https://www.bls.gov/lau/stalt-moave.xlsx", headers=h, timeout=120)
-          for sh in ["stalt-moave", "11-month averages"]:
-              d = pd.read_excel(io.BytesIO(r.content), sh, header=None, dtype=str)
-              hdr = d.index[d[1].astype(str).str.strip() == "FIPS"][0]
-              d.columns = [str(c).strip() for c in d.iloc[hdr]]; d = d.iloc[hdr + 1:]
-              print(sh, d.groupby(["FIPS", "State"]).size().reset_index().values.tolist())
-              print(d[d.State.str.contains("Total|United", na=False)].tail(3).values.tolist())
           def text(html):
               body = re.sub(r"<(script|style).*?</\1>", "", html, flags=re.S)
               t = re.sub(r"<[^>]+>", "|", body); t = re.sub(r"[ \t]+", " ", t); t = re.sub(r"(\| ?)+", "|", t)
-              return [l.strip(" |") for l in t.splitlines() if l.strip(" |")]
-          for page in ["stalt19q4", "stalt25q3"]:
+              t = t.replace("|", "\n")
+              return [l.strip() for l in t.splitlines() if l.strip()]
+          for page in ["stalt19q4", "stalt", "stalt26q2"]:
               lines = text(requests.get(f"https://www.bls.gov/lau/{page}.htm", headers=h, timeout=60).text)
-              k = next(i for i, l in enumerate(lines) if l.startswith("Alternative measures of labor underutilization by state"))
-              print(page, lines[k])
-              for name in ["Total, all states", "United States", "California", "Texas", "West Virginia", "District of Columbia"]:
-                  if name in lines[k:]:
-                      j = lines.index(name, k); print("  ", name, lines[j + 1:j + 7])
+              print(page, [l[:160] for l in lines if "verage" in l and "underutilization" in l.lower()][:3])
+              for name in ["Total, all states", "United States", "California", "Texas", "West Virginia", "District of Columbia", "Alabama"]:
+                  if name in lines:
+                      j = lines.index(name); print("  ", name, lines[j + 1:j + 7])
           PY
           python p.py
