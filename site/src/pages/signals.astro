@@ -23,7 +23,7 @@ const newest = S.map((s) => s.last).filter(Boolean).sort().at(-1);
       <div class="legend-row" id="key" style="margin-top:10px"></div>
     </div>
     <p class="lede short-m" id="say" style="margin-top:12px"></p>
-    <p class="hint">How to read: a red bar grows to the right as a signal gets worse than in 2017-19; reaching the dashed mark means as bad as the worst month of 2008 to 2010. A blue bar to the left of the solid line means better than in 2017-19. It starts in 2008. Job openings and quits ran at lower levels before about 2010 for structural reasons, so 2017 to 2019 is a harsh yardstick for those two in 2008 to 2010, and earlier years are left out. In the 2020 pandemic several signals went far past their 2008-10 worst; the bars stop just past the mark and the text gives the size. This compares levels; it does not predict a recession.</p>
+    <p class="hint">How to read: a red bar grows to the right as a signal points to a looser job market than in 2017-19 (more people losing jobs, or finding work is harder); reaching the dashed mark means as far from 2017-19 as the worst month of 2008 to 2010. A blue bar to the left of the solid line means a tighter market than in 2017-19. It starts in 2008. Job openings and quits ran at lower levels before about 2010 for structural reasons, so 2017 to 2019 is a harsh yardstick for those two in 2008 to 2010, and earlier years are left out. In the 2020 pandemic several signals went far past their 2008-10 worst; the bars stop just past the mark and the text gives the size. This compares levels; it does not predict a recession.</p>
   </section>
 
   <section class="band" id="detail">
@@ -56,7 +56,7 @@ const newest = S.map((s) => s.last).filter(Boolean).sort().at(-1);
     const M = D.months, $ = (id) => document.getElementById(id);
     // where a value sits: 0 = its 2017-19 normal, 1 = its worst month of 2008-10 (negative = better than normal)
     const pos = (s, i) => (s.values[i] == null ? null : (s.values[i] - s.normal) / (s.worst - s.normal));
-    const fmtV = (s, v) => `${s.id === 'temp' && v > 0 ? '+' : ''}${v.toFixed(s.d)}${s.unit.startsWith('%') ? '%' : ''}`;
+    const fmtV = (s, v) => `${s.id === 'temp' && v > 0 ? '+' : ''}${v.toFixed(s.d).replace('-', '−')}${s.unit.startsWith('%') ? '%' : s.su || ''}`;
     const howFar = (p) => (p > 1.05 ? `past its 2008-10 worst (${p.toFixed(1)} times as far from 2017-19)` : `${Math.round(p * 100)}% of the way to its 2008-10 worst`);
     const EPS = 0.05; // within 5% of the way to 2008-10 counts as about normal
     // the months to play: from the first month most signals have, to the newest month any has
@@ -84,7 +84,7 @@ const newest = S.map((s) => s.last).filter(Boolean).sort().at(-1);
         const a = Math.min(X(0), X(p)), b = Math.max(X(0), X(p));
         g += `<rect x="${a}%" y="5" width="${Math.max(0.6, b - a)}%" height="12" rx="3" fill="${col(p, stale ? 0.45 : 0.9)}"/>`;
       }
-      const txt = p == null ? 'no data for this month' : `${fmtV(s, s.values[k])}${Math.abs(p) <= EPS ? ', about the same as 2017-19' : p > 0 ? `, ${howFar(p).replace('its 2008-10', '2008-10')}` : ', better than in 2017-19'}${stale ? ` (${monthName(M[k])})` : ''}${s.note && p != null ? `; ${s.note}` : ''}`;
+      const txt = p == null ? 'no data for this month' : `${fmtV(s, s.values[k])}${Math.abs(p) <= EPS ? ', about the same as 2017-19' : p > 0 ? `, ${howFar(p).replace('its 2008-10', '2008-10')}` : ', tighter than in 2017-19'}${stale ? ` (${monthName(M[k])})` : ''}${s.note && p != null ? `; ${s.note}` : ''}`;
       return `<div class="sig" role="button" tabindex="0" data-s="${s.id}" aria-pressed="${S.s === s.id}"><div><b>${esc(s.name)}</b><small>${esc(txt)}</small></div><div class="gauge"><svg role="img" aria-label="${esc(s.name)}: ${esc(txt)}">${g}</svg></div></div>`;
     }
     let chart = null;
@@ -106,13 +106,13 @@ const newest = S.map((s) => s.last).filter(Boolean).sort().at(-1);
       $('when').textContent = monthName(M[t]);
       $('g-fire').innerHTML = D.signals.filter((s) => s.group === 'fire').map(row).join('');
       $('g-hire').innerHTML = D.signals.filter((s) => s.group === 'hire').map(row).join('');
-      $('key').innerHTML = `<span><i style="background:${col(1, 0.9)};border-radius:2px"></i>Worse than in 2017-19</span><span><i style="background:${col(-1, 0.9)};border-radius:2px"></i>Better than in 2017-19</span><span><i style="background:none;border-left:2px solid ${css('--slate')};height:12px;border-radius:0"></i>2017-19 average</span><span><i style="background:none;border-left:2px dashed ${css('--brick')};height:12px;border-radius:0"></i>Worst of 2008-10</span>`;
+      $('key').innerHTML = `<span><i style="background:${col(1, 0.9)};border-radius:2px"></i>Looser than in 2017-19</span><span><i style="background:${col(-1, 0.9)};border-radius:2px"></i>Tighter than in 2017-19</span><span><i style="background:none;border-left:2px solid ${css('--slate')};height:12px;border-radius:0"></i>2017-19 average</span><span><i style="background:none;border-left:2px dashed ${css('--brick')};height:12px;border-radius:0"></i>Worst of 2008-10</span>`;
       // a sentence from the data on screen
       const say = (g) => { const xs = D.signals.filter((s) => s.group === g).map((s) => [s, latestOf(s, t)]).filter(([, k]) => k >= 0).map(([s, k]) => [s, pos(s, k), k]); return { n: xs.length, worse: xs.filter(([, p]) => p > EPS), xs }; };
       const f = say('fire'), h = say('hire');
       const top = [...f.xs, ...h.xs].sort((p, q) => q[1] - p[1])[0];
       const carried = [...f.xs, ...h.xs].filter(([, , k]) => k < t).length;
-      $('say').textContent = `In ${monthName(M[t])}, ${f.worse.length} of ${f.n} job-loss signals and ${h.worse.length} of ${h.n} job-finding signals were worse than in 2017-19.${carried ? ` ${carried} of the ${f.n + h.n} readings are from an earlier month, because those surveys come out later.` : ''}${top && top[1] > EPS ? ` Furthest from 2017-19: ${top[0].name.toLowerCase()}, ${howFar(top[1])}${top[2] < t ? ` (${monthName(M[top[2]])})` : ''}.` : ''}`;
+      $('say').textContent = `In ${monthName(M[t])}, ${f.worse.length} of ${f.n} job-loss signals and ${h.worse.length} of ${h.n} job-finding signals pointed to a looser market than in 2017-19.${carried ? ` ${carried} of the ${f.n + h.n} readings are from an earlier month, because those surveys come out later.` : ''}${top && top[1] > EPS ? ` Furthest from 2017-19: ${top[0].name.toLowerCase()}, ${howFar(top[1])}${top[2] < t ? ` (${monthName(M[top[2]])})` : ''}.` : ''}`;
       if (!skipState) { S.t = t === b0 ? '' : M[t]; writeState(S, DEF); }
     }
     const pick = (ev) => { const b = ev.target.closest('.sig'); if (!b) return; S.s = b.dataset.s; render(); drawDetail(); document.querySelector(`.sig[data-s="${S.s}"]`)?.focus(); };
