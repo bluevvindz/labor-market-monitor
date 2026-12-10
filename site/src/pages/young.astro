@@ -40,10 +40,10 @@ const loNames = rs.length ? andJoin(near(lo)) : '', hiNames = rs.length ? andJoi
 const latest = monthLabel(metaOf('national_monthly').latest_period);
 const client = { months, S, stats, last };
 ---
-<Base title="Young workers" description="Are young people being shut out of work? Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.">
+<Base title="Young workers" description="Is the gap between young and older workers growing? Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.">
   <section class="hero">
-    <h1>Are young people being shut out of work?</h1>
-    <p class="lede">If AI were taking entry-level jobs, young people's unemployment would climb faster than older workers'. Each row compares the two, era by era since 1990. Click a row to see its months below.</p>
+    <h1>Is the gap between young and older workers growing?</h1>
+    <p class="lede">Young people's unemployment always runs higher than older workers', and it swings more. Each row compares the two, era by era since 1990. If AI were taking entry-level jobs, the young rate would rise faster than the older one. Click a row to see its months below.</p>
     <div class="chips" id="age" role="group" aria-label="Which young age group" style="margin:12px 0 6px">
       <button class="chip" type="button" data-k="y2024" aria-pressed="true">Aged 20 to 24</button>
       <button class="chip" type="button" data-k="y2534" aria-pressed="false">Aged 25 to 34</button>
@@ -55,7 +55,7 @@ const client = { months, S, stats, last };
     </div>
     <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
     {where && <p class="lede short-m" style="margin-top:12px">From {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}, people aged 20 to 24 were unemployed at {r.toFixed(2)} times the rate of people aged 25 to 54. That is {where}{where.includes('inside') ? ', so this measure shows no clear break from the past' : ''}. It was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
-    <p class="hint">This counts all young people, not just those in jobs AI can do, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, have reported an AI effect on young workers. This survey can't zoom in that far.</p>
+    <p class="hint">This counts all young people, not just those in jobs AI can do, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as one from <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, found that employment for workers aged 22 to 25 in the jobs most exposed to AI fell behind young workers in less exposed jobs, mostly through less hiring, using ADP payroll data. This survey can't zoom in that far.</p>
     <p class="source">Source: BLS household survey (Current Population Survey), seasonally adjusted, averaged over each era. Rows named by years fill the gaps between eras. No October 2025 survey was published. Latest: {latest}.</p>
   </section>
 
@@ -126,17 +126,17 @@ const client = { months, S, stats, last };
         s += `<rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="${sel ? css('--band') : 'transparent'}"/>`;
         s += `<text x="0" y="${y + 4}" font-size="${narrow ? 11.5 : 13}" font-weight="${e.ai || sel ? 700 : 400}" fill="${e.ai || sel ? ink : mute}">${esc(e.label)}</text>`;
         if (ratio) {
-          s += `<line x1="${x(lo)}" x2="${x(val(e))}" y1="${y}" y2="${y}" stroke="${rule}" stroke-width="2"/><circle cx="${x(val(e))}" cy="${y}" r="7" fill="${e.ai ? brick : slate}"/>`;
+          s += `<line x1="${x(lo)}" x2="${x(val(e))}" y1="${y}" y2="${y}" stroke="${rule}" stroke-width="2"/><circle cx="${x(val(e))}" cy="${y}" r="7" fill="${e.ai ? ink : slate}"/>`;
           s += `<text x="${W - 2}" y="${y + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${ink}">${val(e).toFixed(2)}×</text>`;
         } else {
-          s += `<line x1="${x(e.prime)}" x2="${x(e[k])}" y1="${y}" y2="${y}" stroke="${e.ai ? brick : mute}" stroke-width="${e.ai ? 4 : 3}" stroke-linecap="round" opacity=".55"/>`;
+          s += `<line x1="${x(e.prime)}" x2="${x(e[k])}" y1="${y}" y2="${y}" stroke="${e.ai ? ink : mute}" stroke-width="${e.ai ? 4 : 3}" stroke-linecap="round" opacity=".55"/>`;
           s += `<circle cx="${x(e.prime)}" cy="${y}" r="6.5" fill="${ink}"/><circle cx="${x(e[k])}" cy="${y}" r="7.5" fill="${brick}"/>`;
           s += `<text x="${W - 2}" y="${y + 4}" text-anchor="end" font-size="12.5" fill="${mute}">+${(e[k] - e.prime).toFixed(1)}</text>`;
         }
         s += '</g>';
       });
       if (!ratio) s += `<text x="${W - 2}" y="${T - 10}" text-anchor="end" font-size="11" fill="${mute}">${narrow ? 'gap' : 'gap (points)'}</text>`;
-      $('dumb-cap').textContent = ratio ? `How many times higher young people's unemployment was than for ages 25 to 54. Grey band: the range of every earlier era. Red dot: August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in points: 9% against 5% is a 4-point gap.`;
+      $('dumb-cap').textContent = ratio ? `How many times higher young people's unemployment was than for ages 25 to 54. Grey band: the range of every earlier era. Dark dot: August 2023 onward.` : `Dark dot: aged 25 to 54. Red dot: ${NAME[k].toLowerCase()}. The number on the right is the gap in points: 9% against 5% is a 4-point gap.`;
       svg.innerHTML = s;
     }
     const showTip = (ev, i) => {

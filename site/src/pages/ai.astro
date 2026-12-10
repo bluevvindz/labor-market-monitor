@@ -101,7 +101,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 
   <section class="band">
     <h2>What the score means</h2>
-    <p>The score is the share of a job's tasks that AI could help someone do at least twice as fast and just as well. It is a 2023 estimate, and it does not say whether employers will cut jobs.</p>
+    <p>The score is the share of a job's tasks that AI could help someone do at least twice as fast and just as well. Tasks that would also need extra software count half. It is a 2023 estimate, and it does not say whether employers will cut jobs.</p>
     <details class="more"><summary>How the score was made</summary><p>The score is the share of an occupation's listed tasks that a worker using a language model could do at least twice as fast at the same quality, counting tasks that would also need software built on top of the model at half weight. It counts tasks, not time spent on them. Annotators familiar with language models, several linked to OpenAI, rated each work activity in early 2023 using the authors' rubric; the paper discusses that bias. GPT-4's own rating is shown alongside. The score says nothing about whether employers will cut jobs, and it does not update as models improve. Where the exposure file has no score for an occupation, it is the plain average of related occupations, and the page says so.</p></details>
     <p><a href={u('/data')}>Download the occupation data</a>.</p>
   </section>
@@ -138,7 +138,7 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
       const fmtK = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
       const chart = bubbleChart($('occmap'), {
         label: 'Bubble chart of every occupation: AI exposure score against median pay, sized by jobs',
-        xLabel: 'Share of tasks AI could speed up', yLabel: 'Typical pay a year', logY: true, noZero: true,
+        xLabel: 'AI exposure score (share of tasks AI could speed up)', yLabel: 'Typical pay a year', logY: true, noZero: true,
         xFmt: (v) => `${Math.round(v)}%`, yFmt: (v) => `$${Math.round(v / 1000)}k`, yTicks: [25000, 35000, 50000, 75000, 100000, 150000, 200000, 300000, 500000],
         rMax: 30, rMin: 2.2, maxV: Math.max(...O.map((o) => o.e)), dimOthers: false, ease: 0.25,
         onSelect: (id) => { S.o = id; render(); },
@@ -176,9 +176,9 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
         $('o-title').textContent = o.t;
         if (document.activeElement !== $('pick')) $('pick').value = o.t;
         $('o-tiles').innerHTML = [
-          ['Tasks AI could speed up', pct(o.h), o.g == null ? '' : `GPT-4's own rating (2023): ${pct(o.g)}`],
+          ['AI exposure score', pct(o.h), o.g == null ? '' : `GPT-4's own rating (2023): ${pct(o.g)}`],
           ['Compared with other jobs', `${o.b}%`, `of US payroll jobs score lower. This job is in the ${group[o.q - 1]} group.`],
-          ['People in this job', o.e.toLocaleString('en-US'), 'people on a payroll, May survey'],
+          ['Jobs on payrolls', o.e.toLocaleString('en-US'), 'employer payrolls, May survey; self-employed not counted'],
           ['Median pay', o.w == null ? 'Not published' : usd(o.w), o.w == null ? 'BLS publishes only an hourly wage for this job, or no median at all' : 'a year'],
         ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d mute">${esc(d)}</div></div>`).join('');
         $('o-note').textContent = notes[o.m] ?? '';

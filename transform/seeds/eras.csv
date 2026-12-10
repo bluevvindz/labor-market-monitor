@@ -6,5 +6,5 @@ covid_recession,2020 recession,recession,2020-02-01,2020-04-01,NBER business-cyc
 pre_pandemic,Pre-pandemic,regime,2017-01-01,2019-12-01,Baseline years we compare against (an unusually tight job market)
 pandemic,Pandemic,regime,2020-03-01,2021-03-01,Lockdowns and reopening
 hot_market,Hot market,regime,2021-04-01,2022-07-01,Record openings and quits; openings stayed near their March 2022 peak through July 2022
-rate_hikes,Rate hikes,regime,2022-08-01,2023-07-01,Cooling under Fed hikes (which began March 2022) until the last hike in July 2023; tech layoffs
+rate_hikes,Rate hikes,regime,2022-08-01,2023-07-01,"Job openings fell from their 2022 peak while the Fed kept raising rates; the hikes ran from March 2022 to July 2023, so they also cover the end of the hot market"
 ai_era,Since Aug 2023,regime,2023-08-01,,From the last Fed hike onward; a date range and not a claim about what AI did (ChatGPT launched Nov 2022)

@@ -12,6 +12,10 @@ const pay = lastWith('payrolls_k');
 const payChange = pay && ago(pay, 'payrolls_k', 12) != null ? pay.payrolls_k - ago(pay, 'payrolls_k', 12) : null;
 const ur = lastWith('unemployment_rate');
 const urYear = ur ? ago(ur, 'unemployment_rate', 12) : null;
+const lf = lastWith('participation_rate');
+const lfYear = lf ? ago(lf, 'participation_rate', 12) : null;
+// BLS's January 2026 population update lowered participation by itself; flag it while a year-ago comparison spans it
+const popNote = lf && lfYear != null && lf.participation_rate < lfYear && ym(lf.month) >= '2026-01' && ym(lf.month) <= '2026-12';
 const jolts = rows('jolts_monthly').filter((r) => r.industry_code === '000000');
 const lastJ = (m) => [...jolts].reverse().find((r) => r.measure === m);
 // mean of the latest six months, only when those six months are consecutive
@@ -32,7 +36,9 @@ const sectors = allJobs.filter((r) => sectorSet.has(r.industry_code));
 const latestM = sectors.reduce((a, r) => (r.month > a ? r.month : a), '');
 const cur = sectors.filter((r) => r.month === latestM && r.pct_1y != null).sort((a, b) => b.pct_1y - a.pct_1y);
 // growers and shrinkers never overlap: a sector only appears under the heading its sign supports
-const up = cur.filter((r) => r.pct_1y > 0).slice(0, 5), down = cur.filter((r) => r.pct_1y < 0).reverse().slice(0, 5);
+// changes of 0.1% or less are within survey noise, so they are left out (the heat map uses the same rule)
+const r1 = (v) => Math.round(v * 10) / 10;
+const up = cur.filter((r) => r1(r.pct_1y) > 0.1).slice(0, 5), down = cur.filter((r) => r1(r.pct_1y) < -0.1).reverse().slice(0, 5);
 const word = (v, normal) => (v == null || normal == null ? '' : v < normal - 0.1 ? 'below' : v > normal + 0.1 ? 'above' : 'close to');
 const f1 = (v) => (v == null ? 'n/a' : v.toFixed(1));
 const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(d)}`);
@@ -74,29 +80,29 @@ const reads = [read1, read2, read3].filter(Boolean);
   <section class="hero">
     <h1>How is the job market doing in each state?</h1>
     <StateMapHero />
-    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each figure is compared with its own pre-pandemic average (2017 to 2019). Those were unusually strong years, so being a little worse than them does not by itself mean things are bad.</p></section>}
+    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each figure is compared with its own pre-pandemic average (2017 to 2019). Those were unusually strong years, so falling a little short of them does not by itself mean things are bad.</p></section>}
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>
   <section class="band grid4" aria-label="Latest readings">
-    <div class="tile"><div class="k">Change in jobs over the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}</div></div>
-    <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div></div>
+    <div class="tile"><div class="k">Change in jobs over the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}. The last two months are early estimates and will be revised.</div></div>
+    <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div>{lf && <div class="d mute">Share of adults working or looking for work: {f1(lf.participation_rate)}%{lfYear != null ? `, ${f1(lfYear)}% a year earlier` : ''}{popNote ? '*' : ''}</div>}</div>
     <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
     <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
   </section>
-  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.</p>
+  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.{popNote && <> *Part of the drop in the share working or looking for work comes from BLS's January 2026 update to its population estimates, not from people leaving work (<a href="https://www.stlouisfed.org/on-the-economy/2026/aug/what-is-behind-sharp-drop-labor-force-participation">St. Louis Fed</a>).</>}</p>
 
   <section class="band grid2">
     <div class="panel">
       <h2>Adding jobs fastest</h2>
-      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>}
-      {up.length === 0 && <p>No sector added jobs over the year.</p>}
+      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}. Changes of 0.1% or less are left out.</p>}
+      {up.length === 0 && <p>No sector added more than 0.1% over the year.</p>}
       <table><tbody>{up.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
     <div class="panel">
       <h2>Losing jobs fastest</h2>
-      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}.</p>}
-      {down.length === 0 && <p>No sector lost jobs over the year.</p>}
+      {latestM && <p class="hint">Sectors, change over the year to {monthLabel(latestM)}. Changes of 0.1% or less are left out.</p>}
+      {down.length === 0 && <p>No sector lost more than 0.1% over the year.</p>}
       <table><tbody>{down.map((r) => <tr><td><a href={u(`/industries?i=${r.industry_code}`)}>{r.name}</a></td><td class="n">{signed(r.pct_1y)}%</td></tr>)}</tbody></table>
     </div>
   </section>

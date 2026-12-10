@@ -11,7 +11,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
   <section class="hero">
     <h1>Every industry, every month since 2001</h1>
     <p class="lede">See which industries are gaining jobs and which are losing them, month by month. Recessions show up as red streaks down the page. Click a row to open that industry below.</p>
-    <div class="chips" id="heat-m" role="group" aria-label="What the colours show" style="margin:12px 0 10px">
+    <div class="chips" id="heat-m" role="group" aria-label="What the colors show" style="margin:12px 0 10px">
       <button class="chip" type="button" data-m="jobs" aria-pressed="false">Jobs vs a year earlier</button>
       <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs vs 2017-19</button>
       <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring vs 2017-19</button>
@@ -72,7 +72,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         <select id="lvl"><option value="s">Sectors</option><option value="3">Detailed industries</option><option value="1">Broad groups</option></select>
       </label>
     </div>
-    <p class="hint">Click a bar to open that industry. Tags mark tech industries and the ones building AI's power and data centers (our own grouping).</p>
+    <p class="hint">Click a bar to open that industry. Tags mark tech industries and industries tied to building power and data centers (our own grouping; the data can't show how much of that work is for AI).</p>
     <div class="panel"><div class="bars" id="rank" role="group" aria-label="Industries ranked by change in jobs"></div></div>
     <p class="source">BLS Current Employment Statistics. <a href={u('/data')}>Download the data</a>.</p>
   </section>
@@ -93,7 +93,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const lastWith = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
     // open on the latest era, so the first sentence never pools recessions, the pandemic and the hot market
     const latestEra = [...D.eras].filter((e) => e.kind === 'regime' && M.includes(e.start)).sort((a, b) => (a.start < b.start ? 1 : -1))[0];
-    const DEF = { i: '60541500', c: '', from: latestEra ? latestEra.start : M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs', z: '' };
+    const DEF = { i: '00000000', c: '', from: latestEra ? latestEra.start : M[Math.max(0, last - 95)], to: M[lastWith(byCode.get('00000000')?.emp || [])] || M[last], lvl: 's', h: 'jobs', z: '' };
     const S = readState(DEF);
     if (!byCode.has(S.i)) S.i = DEF.i;
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
@@ -187,7 +187,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         : `Click an era's name to zoom in, or ${zoomBtn('2017', 'show only 2017 onward')}.`;
       const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
       // key[0] is always the bad side (brick), key[1] the good side (slate)
-      $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full colour at ${me.ends} or more. Rows sorted by ${monthName(M[L])}${zEra ? ', the latest month' : ''}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
+      $('heat-key').innerHTML = `${sw(me.good === 'up' ? -me.cap : me.cap)}${esc(me.key[0])}</span>${sw(me.good === 'up' ? me.cap : -me.cap)}${esc(me.key[1])}</span><span>Full color at ${me.ends} or more. Rows sorted by ${monthName(M[L])}${zEra ? ', the latest month' : ''}.${picked ? ' Months outside the period you picked below are faded.' : ''}</span>`;
       // one sentence from the data for the latest month
       const vals = rows.map((r) => r.values[L]);
       // JOLTS rates are noisy: within 0.05 points of normal counts as about normal, not above or below
@@ -269,7 +269,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       const maxAbs = Math.max(5, ...ranked.map((r) => Math.abs(r.v)));
       $('rank-title').textContent = `Change in jobs, ${monthName(S.from)} to ${monthName(S.to)}`;
       $('rank').innerHTML = ranked.map(({ z, v }) => `<button class="bar" type="button" data-code="${z.code}" aria-pressed="${z.code === S.i}">
-        <span>${esc(z.name)}${z.group ? `<span class="tag ${z.group}">${z.group === 'tech_core' ? 'AI and tech' : 'AI buildout'}</span>` : ''}</span>
+        <span>${esc(z.name)}${z.group && z.level > 1 ? `<span class="tag ${z.group}">${z.group === 'tech_core' ? 'Tech' : 'Buildout'}</span>` : ''}</span>
         <span class="track"><b style="${v >= 0 ? `left:50%;width:${(v / maxAbs) * 50}%;background:${css('--slate')}` : `right:50%;width:${(-v / maxAbs) * 50}%;background:${css('--brick')}`}"></b></span>
         <span class="v">${fmtPct(v)}</span></button>`).join('');
     }

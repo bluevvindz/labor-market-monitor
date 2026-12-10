@@ -6,11 +6,15 @@ const dates = rows('data_dates');
 const LABEL = { ces: 'Payroll jobs by industry (CES)', jolts: 'Openings, hires, quits, layoffs (JOLTS, national)', jolts_state: 'JOLTS state estimates',
   laus_state: 'State unemployment rates (LAUS)', cps: 'National unemployment and participation (CPS)', productivity: 'Output, hours and productivity',
   postings_national: 'Indeed job postings, national', postings_sector: 'Indeed job postings by type of work', postings_state: 'Indeed job postings by state',
-  postings_metro: 'Indeed job postings by metro', ai_tracker: 'Indeed AI tracker' };
-const monthly = (d) => d.source === 'bls';
+  postings_metro: 'Indeed job postings by metro', ai_tracker: 'Indeed AI tracker',
+  wage_tracker: 'Atlanta Fed wage growth tracker', ces_real: 'Pay after inflation (CES)', cpi: 'Consumer prices (CPI)',
+  business_applications: 'New business applications (Census)', claims_national: 'Jobless claims, national (Labor Department)',
+  claims_state: 'Jobless claims by state (Labor Department)', areas: 'Jobs and pay by metro area (QCEW)', counties: 'Jobs and pay by county (QCEW)' };
+const monthly = (d) => ['bls', 'atlanta_fed', 'census'].includes(d.source);
+const quarterly = (d) => d.dataset === 'productivity' || d.source === 'qcew';
 // productivity is quarterly; its period is the first month of the quarter
 const quarter = (v) => { const [y, m] = String(v).slice(0, 7).split('-').map(Number); return `Q${Math.floor((m - 1) / 3) + 1} ${y}`; };
-const period = (d) => (d.latest_period == null ? 'n/a' : d.dataset === 'productivity' ? quarter(d.latest_period) : monthly(d) ? monthLabel(d.latest_period) : dayLabel(d.latest_period));
+const period = (d) => (d.latest_period == null ? 'n/a' : quarterly(d) ? quarter(d.latest_period) : monthly(d) ? monthLabel(d.latest_period) : dayLabel(d.latest_period));
 const files = man.datasets.filter((d) => d.name !== 'data_dates');
 const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
 const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
