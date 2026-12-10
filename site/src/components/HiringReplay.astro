@@ -98,7 +98,7 @@ import { u } from '../lib/url.js';
         const lay = jo.rates.layoffs_rate[j], hire = jo.rates.hires_rate?.[j];
         txt += ` In ${monthName(M[j])}, ${lay.toFixed(1)}% of ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'its workers' : `workers in ${jo.name}`} were laid off (2017-19 average ${jo.normal.layoffs_rate.toFixed(1)}%)${hire != null ? ` and ${hire.toFixed(1)}% were newly hired (2017-19 average ${jo.normal.hires_rate.toFixed(1)}%)` : ''}.`;
         const ss = [{ name: 'Layoffs', color: css('--brick'), values: jo.rates.layoffs_rate }, { name: 'Hiring', color: css('--slate'), values: jo.rates.hires_rate }].filter((q) => q.values);
-        side.push(lineChart($('hr-d-rates'), { months: M, from, to, series: ss, direct: true, unit: '% of workers per month', refs: [{ name: 'Layoffs, 2017-19 average', label: 'Normal layoffs', value: jo.normal.layoffs_rate, color: css('--brick') }, { name: 'Hiring, 2017-19 average', label: 'Normal hiring', value: jo.normal.hires_rate, color: css('--slate') }], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `Hiring and layoff rates, ${jo.name}` }));
+        side.push(lineChart($('hr-d-rates'), { months: M, from, to, series: ss, direct: true, unit: '% of workers per month', refs: [{ name: 'Layoffs, 2017-19 average', label: 'Layoffs, 2017-19 avg', value: jo.normal.layoffs_rate, color: css('--brick') }, { name: 'Hiring, 2017-19 average', label: 'Hiring, 2017-19 avg', value: jo.normal.hires_rate, color: css('--slate') }], eras: bands, fmt: (v) => `${v.toFixed(1)}%`, label: `Hiring and layoff rates, ${jo.name}` }));
         $('hr-d-rtitle').textContent = jo.name.toLowerCase() === x.name.toLowerCase() ? 'Hiring and layoffs' : `Hiring and layoffs: ${jo.name}`;
       } else { $('hr-d-rates').innerHTML = '<p class="mute">BLS does not publish hiring and layoffs for this sector.</p>'; }
       $('hr-d-stats').textContent = txt;
@@ -116,9 +116,9 @@ import { u } from '../lib/url.js';
       chart?.destroy();
       const w = S.by === 'lay' ? 'Layoffs' : 'Hiring';
       chart = bubbleChart($('hr-map'), {
-        label: 'Bubble chart of US sectors: job growth against layoffs or hiring versus normal',
+        label: 'Bubble chart of US sectors: job growth against layoffs or hiring versus the 2017-19 average',
         xLabel: 'Change in jobs over the past 12 months', xEnds: ['← Losing jobs', 'Adding jobs →'], xZero: '0%',
-        yLabel: `${w} vs 2017-19, in points (+0.5 = half a point above)`, yLabelShort: `↑ More ${S.by === 'lay' ? 'layoffs' : 'hiring'} than normal (points)`, yZero: 'Normal',
+        yLabel: `${w} vs 2017-19, in points (+0.5 = half a point above)`, yLabelShort: `↑ More ${S.by === 'lay' ? 'layoffs' : 'hiring'} than in 2017-19 (points)`, yZero: '2017-19 avg',
         xFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}%`, yFmt: (v) => `${v > 0 ? '+' : ''}${+v.toFixed(1)}`,
         quadrants: QUAD[S.by], minX: 2.5, minY: 0.4, rMax: 46, rMin: 5,
         maxV: Math.max(...SECT.map((x) => Math.max(...x.emp.filter((v) => v != null)))),
@@ -127,7 +127,7 @@ import { u } from '../lib/url.js';
     }
     for (const b of document.querySelectorAll('[data-hy]')) b.addEventListener('click', () => { S.by = b.dataset.hy; setHow(); for (const z of document.querySelectorAll('[data-hy]')) z.setAttribute('aria-pressed', String(z.dataset.hy === S.by)); makeChart(); drawBubbles(true); save(); });
     for (const z of document.querySelectorAll('[data-hy]')) z.setAttribute('aria-pressed', String(z.dataset.hy === S.by));
-    function setHow() { $('hr-map-how').innerHTML = `Each bubble is an industry, sized by its jobs. <b>Further right</b>: jobs growing faster. <b>Higher up</b>: more ${S.by === 'lay' ? 'layoffs' : 'hiring'} than in 2017 to 2019, the steady years before the pandemic. Press play to watch since 2001, or click a bubble.`; }
+    function setHow() { $('hr-map-how').innerHTML = `Each bubble is an industry, sized by its jobs. <b>Further right</b>: jobs growing faster. <b>Higher up</b>: more ${S.by === 'lay' ? 'layoffs' : 'hiring'} than the pre-pandemic average (2017 to 2019). Press play to watch since 2001, or click a bubble.`; }
     setHow();
     slider.addEventListener('input', () => { stop(); t = +slider.value; drawBubbles(); });
     $('hr-legend').innerHTML = `<span><i style="background:${css('--brick')}"></i>Losing jobs</span><span><i style="background:${css('--slate')}"></i>Adding jobs</span><span>Bigger bubble: more jobs</span><span id="hr-trail-key"></span>`;
@@ -153,7 +153,7 @@ import { u } from '../lib/url.js';
       const pts = SECT.map((x) => {
         const k = RATE[S.by], gx = yoy(x, t), r = rate3(x.jolts, k, t), y = vsNormal(x.jolts, k, t);
         return { id: x.code, x: gx, y, v: x.emp[t], color: growColor(gx), label: x.name, short: innerWidth < 600 && x.code === '50000000' ? 'Information' : short(x), showLabel: true,
-          tip: `<b>${esc(x.name)}</b><br>${x.emp[t] == null ? '' : Math.round(x.emp[t]).toLocaleString('en-US') + 'k jobs, '}${sgn(gx, 1, '%')} in 12 months<br>${S.by === 'lay' ? 'Layoffs' : 'Hiring'} ${r == null ? 'n/a' : r.toFixed(1) + '% a month'} (3-month average), ${y == null ? 'n/a' : Math.abs(y) < 0.05 ? 'about normal' : `${sgn(y, 1)} points vs 2017-19`}${groupNote(x)}` };
+          tip: `<b>${esc(x.name)}</b><br>${x.emp[t] == null ? '' : Math.round(x.emp[t]).toLocaleString('en-US') + 'k jobs, '}${sgn(gx, 1, '%')} in 12 months<br>${S.by === 'lay' ? 'Layoffs' : 'Hiring'} ${r == null ? 'n/a' : r.toFixed(1) + '% a month'} (3-month average), ${y == null ? 'n/a' : Math.abs(y) < 0.05 ? 'about the same as 2017-19' : `${sgn(y, 1)} points vs 2017-19`}${groupNote(x)}` };
       });
       const x = byCode.get(S.bs), t0 = Math.max(12, t - 24);
       const trail = x ? Array.from({ length: t - t0 + 1 }, (_, i) => t0 + i).map((i) => [yoy(x, i), vsNormal(x.jolts, RATE[S.by], i)]) : [];

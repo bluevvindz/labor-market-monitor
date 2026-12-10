@@ -11,7 +11,7 @@ export function getStaticPaths() {
 const { abbr, fips, name } = Astro.props;
 const the = abbr === 'DC' ? 'the ' : '';
 ---
-<Base title={name} description={`How ${the}${name}'s job market compares with its own normal: unemployment, layoffs, hiring and job postings, by month since 2000.`}>
+<Base title={name} description={`How ${the}${name}'s job market compares with its own 2017-19 average: unemployment, layoffs, hiring and job postings, by month since 2000.`}>
   <p class="crumb"><a href={u('/')}>← All states</a></p>
   <h1>{name}</h1>
   <p class="lede short-m" id="say"></p>
@@ -41,7 +41,7 @@ const the = abbr === 'DC' ? 'the ' : '';
 
   <section class="band" id="s-metro" hidden>
     <h2>Metro areas</h2>
-    <p class="how">Unemployment in each metro area, against its own normal for the same month of the year (the 2017 to 2019 average). These rates are not seasonally adjusted, so only same-month comparisons are fair. The newest month is preliminary.</p>
+    <p class="how">Unemployment in each metro area, against its own 2017 to 2019 average for the same month of the year. These rates are not seasonally adjusted, so only same-month comparisons are fair. The newest month is preliminary.</p>
     <div class="panel scroll"><table id="metros"></table></div>
   </section>
 
@@ -49,10 +49,10 @@ const the = abbr === 'DC' ? 'the ' : '';
     <h2>Counties</h2>
     <p class="how" id="county-how"></p>
     <div class="grid2">
-      <div class="panel"><h3>Furthest above their normal</h3><table id="c-hi"></table></div>
-      <div class="panel"><h3>Furthest below their normal</h3><table id="c-lo"></table></div>
+      <div class="panel"><h3>Furthest above their 2017-19 average</h3><table id="c-hi"></table></div>
+      <div class="panel"><h3>Furthest below their 2017-19 average</h3><table id="c-lo"></table></div>
     </div>
-    <p class="source">BLS Local Area Unemployment Statistics, not seasonally adjusted; the newest month is preliminary. Normal: the same calendar month's 2017 to 2019 average.</p>
+    <p class="source">BLS Local Area Unemployment Statistics, not seasonally adjusted; the newest month is preliminary. Compared with: the same calendar month's 2017 to 2019 average.</p>
   </section>
 
   <p class="source">Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted. Job postings: Indeed Hiring Lab (CC BY 4.0), 1 February 2020 = 100. <a href={u('/data')}>Data and downloads</a>.</p>
@@ -91,7 +91,7 @@ const the = abbr === 'DC' ? 'the ' : '';
     const pos = rank.findIndex(([a]) => a === A) + 1;
     const ya = t >= 12 ? S.ur[t - 12] : null;
     $('say').textContent = S.ur[t] == null ? `No unemployment figure for ${S.name} yet.`
-      : `In ${monthName(M[t])}, ${S.ur[t].toFixed(1)}% of ${THE}${S.name}'s workforce was unemployed, ${Math.abs(v) <= 0.1 ? 'about the same as' : `${Math.abs(v).toFixed(1)} points ${v > 0 ? 'above' : 'below'}`} its own 2017 to 2019 normal of ${S.n.ur.toFixed(1)}%.${ya != null ? ` A year earlier it was ${ya.toFixed(1)}%.` : M[t - 12] === '2025-10' ? ' There is no figure for a year earlier: the 2025 federal shutdown stopped the October 2025 survey.' : ''}`;
+      : `In ${monthName(M[t])}, ${S.ur[t].toFixed(1)}% of ${THE}${S.name}'s workforce was unemployed, ${Math.abs(v) <= 0.1 ? 'about the same as' : `${Math.abs(v).toFixed(1)} points ${v > 0 ? 'above' : 'below'}`} its own 2017 to 2019 average of ${S.n.ur.toFixed(1)}%.${ya != null ? ` A year earlier it was ${ya.toFixed(1)}%.` : M[t - 12] === '2025-10' ? ' There is no figure for a year earlier: the 2025 federal shutdown stopped the October 2025 survey.' : ''}`;
 
     // ---- map: opens zoomed in on this state; another state goes to its page, "all states" goes home ----
     let countyMap = null;
@@ -105,7 +105,7 @@ const the = abbr === 'DC' ? 'the ' : '';
       countyTip: (f, nm, cv) => `<b>${esc(nm)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
       countyLabel: (c) => (c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
       onCounty: (f, nm) => showCounty(f, nm),
-      tip: (a) => { const s = by.get(a); const g = gap(s); return `<b>${esc(s.name)}</b><br>${s.ur[t] == null ? 'no figure' : `${s.ur[t].toFixed(1)}% unemployed, ${sg(g)} pts vs normal`}`; },
+      tip: (a) => { const s = by.get(a); const g = gap(s); return `<b>${esc(s.name)}</b><br>${s.ur[t] == null ? 'no figure' : `${s.ur[t].toFixed(1)}% unemployed, ${sg(g)} pts vs 2017-19`}`; },
       onSelect: (a) => { if (a === A) return; location.href = a ? `${base}/places/${a.toLowerCase()}/` : `${base}/`; },
     });
     map.update(new Map(D.states.map((s) => [s.abbr, gap(s)])));
@@ -121,15 +121,15 @@ const the = abbr === 'DC' ? 'the ' : '';
       $('cpick').innerHTML += [...cnames].sort((a, b) => a[1].localeCompare(b[1])).map(([f, n]) => `<option value="${f}">${esc(n)}</option>`).join('');
       $('cpick').addEventListener('change', () => { const f = $('cpick').value; showCounty(f, cnames.find((c) => c[0] === f)?.[1] || ''); });
     }
-    $('key').innerHTML = `<span><i style="background:${divColor(CAP, CAP)};border-radius:2px"></i>Higher unemployment than normal</span><span><i style="background:${divColor(-CAP, CAP)};border-radius:2px"></i>Lower</span>`;
+    $('key').innerHTML = `<span><i style="background:${divColor(CAP, CAP)};border-radius:2px"></i>Higher unemployment than in 2017-19</span><span><i style="background:${divColor(-CAP, CAP)};border-radius:2px"></i>Lower</span>`;
     $('county-note').textContent = countyMap ? 'Hover or tap a county for its numbers. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
 
     // ---- side panel ----
     const p = lastOf(S.post);
     $('side').innerHTML = `<div class="k">Unemployment, ${monthName(M[t])}</div><div class="v"><span id="sv"></span></div>
       <ul class="facts">
-        <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 normal (${S.n.ur?.toFixed(1)}%)</li>
-        ${pos ? `<li>Ranks <b>${pos} of ${rank.length}</b>, where 1 is furthest above its own normal</li>` : ''}
+        <li><b>${v == null ? 'n/a' : `${sg(v)} pts`}</b> vs its 2017-19 average (${S.n.ur?.toFixed(1)}%)</li>
+        ${pos ? `<li>Ranks <b>${pos} of ${rank.length}</b>, where 1 is furthest above its own 2017-19 average</li>` : ''}
         ${p >= 0 ? `<li>Job postings on Indeed: <b>${Math.round(S.post[p])}</b> in ${monthName(M[p])}, where 100 = the level on 1 Feb 2020</li>` : ''}
       </ul>`;
     countUp($('sv'), S.ur[t], (x) => `${x.toFixed(1)}%`, 800);
@@ -170,16 +170,16 @@ const the = abbr === 'DC' ? 'the ' : '';
     if (P?.metros?.length) {
       const pm = P.months;
       const mrows = P.metros.map((m) => { const i = lastOf(m.ur); return { name: m.name, ur: m.ur[i], n: m.ur_normal_latest, month: pm[i] }; }).filter((r) => r.ur != null).sort((a, b) => (b.n == null ? -9 : b.ur - b.n) - (a.n == null ? -9 : a.ur - a.n));
-      $('metros').innerHTML = `<thead><tr><th>Metro area, ${monthName(mrows[0]?.month || pm.at(-1))}</th><th class="n">Unemployed</th><th class="n">Normal for the month</th><th class="n">Difference</th></tr></thead><tbody>${mrows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.ur.toFixed(1)}%</td><td class="n">${r.n == null ? 'n/a' : `${r.n.toFixed(1)}%`}</td><td class="n">${r.n == null ? '' : `${sg(r.ur - r.n)} pts`}</td></tr>`).join('')}</tbody>`;
+      $('metros').innerHTML = `<thead><tr><th>Metro area, ${monthName(mrows[0]?.month || pm.at(-1))}</th><th class="n">Unemployed</th><th class="n">Same month, 2017-19</th><th class="n">Difference</th></tr></thead><tbody>${mrows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.ur.toFixed(1)}%</td><td class="n">${r.n == null ? 'n/a' : `${r.n.toFixed(1)}%`}</td><td class="n">${r.n == null ? '' : `${sg(r.ur - r.n)} pts`}</td></tr>`).join('')}</tbody>`;
       $('s-metro').hidden = false;
     }
     if (countyMap && countyMap.size > 1) {
       const cs = [...countyMap.values()].filter((c) => c.ur_latest != null && c.ur_normal != null).map((c) => ({ ...c, g: c.ur_latest - c.ur_normal })).sort((a, b) => b.g - a.g);
       const row = (c) => `<tr><td>${esc(c.name)}</td><td class="n">${c.ur_latest.toFixed(1)}%</td><td class="n">${sg(c.g)} pts</td></tr>`;
       const k = 8, r1 = (x) => Math.round(x * 10) / 10;
-      $('county-how').textContent = `${cs.length} counties, ${monthName(cs[0]?.month || P.months.at(-1))}. Each county's rate against its own normal for the same month of the year.`;
+      $('county-how').textContent = `${cs.length} counties, ${monthName(cs[0]?.month || P.months.at(-1))}. Each county's rate against its own 2017 to 2019 average for the same month of the year.`;
       const hi = cs.filter((c) => r1(c.g) > 0.1).slice(0, k), lo = cs.filter((c) => r1(c.g) < -0.1).slice(-k).reverse();
-      const none = (w) => `<tbody><tr><td>No county is more than 0.1 points ${w} its normal this month.</td></tr></tbody>`;
+      const none = (w) => `<tbody><tr><td>No county is more than 0.1 points ${w} its 2017-19 average this month.</td></tr></tbody>`;
       $('c-hi').innerHTML = hi.length ? `<tbody>${hi.map(row).join('')}</tbody>` : none('above');
       $('c-lo').innerHTML = lo.length ? `<tbody>${lo.map(row).join('')}</tbody>` : none('below');
       $('s-county').hidden = cs.length < 1;

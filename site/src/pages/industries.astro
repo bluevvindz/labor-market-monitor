@@ -7,14 +7,14 @@ const jobsLatest = monthLabel(metaOf('industry_jobs_monthly').latest_period);
 const joltsLatest = monthLabel(metaOf('jolts_monthly').latest_period);
 const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code)).size;
 ---
-<Base title="Industries" description="Pick any industry: jobs, openings, hires, quits and layoffs against its own normal, compared with any other industry, over any period.">
+<Base title="Industries" description="Pick any industry: jobs, openings, hires, quits and layoffs against its own 2017-19 average, compared with any other industry, over any period.">
   <section class="hero">
     <h1>Every industry, every month since 2001</h1>
     <p class="lede">See which industries are gaining jobs and which are losing them, month by month. Recessions show up as red streaks down the page. Click a row to open that industry below.</p>
     <div class="chips" id="heat-m" role="group" aria-label="What the colours show" style="margin:12px 0 10px">
       <button class="chip" type="button" data-m="jobs" aria-pressed="false">Jobs vs a year earlier</button>
-      <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs vs normal</button>
-      <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring vs normal</button>
+      <button class="chip" type="button" data-m="lay" aria-pressed="false">Layoffs vs 2017-19</button>
+      <button class="chip" type="button" data-m="hire" aria-pressed="false">Hiring vs 2017-19</button>
     </div>
     <p class="how" id="heat-how"></p>
     <p class="hint" id="heat-zoom" style="margin:0 0 6px"></p>
@@ -62,7 +62,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     <p class="hint" id="jolts-note"></p>
     <div class="grid2" id="jolts"></div>
     <p class="source">Dashed lines: the 2017 to 2019 average. Source: BLS job openings and turnover survey (JOLTS). Latest: {joltsLatest}.</p>
-    <details class="more"><summary>More about these charts</summary><p>Hires, quits and layoffs count each hire, quit or layoff during the month (one person can count more than once), as a share of all jobs. Openings count unfilled jobs on the last working day of the month, as a share of all jobs, filled or open. All figures are seasonally adjusted: smoothed for the normal swings of the year, like holiday hiring.</p></details>
+    <details class="more"><summary>More about these charts</summary><p>Hires, quits and layoffs count each hire, quit or layoff during the month (one person can count more than once), as a share of all jobs. Openings count unfilled jobs on the last working day of the month, as a share of all jobs, filled or open. All figures are seasonally adjusted: smoothed for the usual swings of the year, like holiday hiring.</p></details>
   </section>
 
   <section class="band">
@@ -124,8 +124,8 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     const avg3 = (arr, i) => { if (i < 2) return null; const w = [arr[i - 2], arr[i - 1], arr[i]]; return w.some((v) => v == null) ? null : (w[0] + w[1] + w[2]) / 3; };
     const MEAS = {
       jobs: { how: '<b>Blue</b>: more jobs than a year before. <b>Red</b>: fewer. Darker means a bigger change.', cap: 6, good: 'up', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}% vs a year earlier`, key: ['Fewer jobs than a year earlier', 'More jobs'], ends: '6%' },
-      lay: { how: '<b>Red</b>: more layoffs than in 2017 to 2019, the steady years before the pandemic. <b>Blue</b>: fewer. Pale: about the same.', cap: 0.8, good: 'down', rate: 'layoffs_rate', fmt: (v) => `layoffs ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 normal (3-month average)`, key: ['More layoffs than normal', 'Fewer layoffs than normal'], ends: '0.8 pts' },
-      hire: { how: '<b>Blue</b>: more hiring than in 2017 to 2019, the steady years before the pandemic. <b>Red</b>: less. Pale: about the same.', cap: 1.5, good: 'up', rate: 'hires_rate', fmt: (v) => `hires ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 normal (3-month average)`, key: ['Less hiring than normal', 'More hiring than normal'], ends: '1.5 pts' },
+      lay: { how: '<b>Red</b>: more layoffs than the pre-pandemic average (2017 to 2019). <b>Blue</b>: fewer. Pale: about the same.', cap: 0.8, good: 'down', rate: 'layoffs_rate', fmt: (v) => `layoffs ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 (3-month average)`, key: ['More layoffs than in 2017-19', 'Fewer layoffs than in 2017-19'], ends: '0.8 pts' },
+      hire: { how: '<b>Blue</b>: more hiring than the pre-pandemic average (2017 to 2019). <b>Red</b>: less. Pale: about the same.', cap: 1.5, good: 'up', rate: 'hires_rate', fmt: (v) => `hires ${v > 0 ? '+' : ''}${v.toFixed(2)} pts vs 2017-19 (3-month average)`, key: ['Less hiring than in 2017-19', 'More hiring than in 2017-19'], ends: '1.5 pts' },
     };
     // JOLTS groups that are not just a sum of other rows: the 17 finest groups BLS publishes
     const JG = ['110099', '230000', '300000', '420000', '440000', '480099', '510000', '520000', '530000', '540099', '610000', '620000', '710000', '720000', '810000', '910000', '920000'];
@@ -183,7 +183,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       const zoomBtn = (z, t) => `<button class="linkbtn" type="button" data-z="${z}">${t}</button>`;
       $('heat-zoom').innerHTML = zEra
         ? `Zoomed in: <b>${esc(zEra.label)}</b> (${monthName(zEra.start)} to ${zEra.end ? monthName(zEra.end) : 'now'}). Showing ${monthName(M[i0])} to ${monthName(M[zEnd])}. ${zoomBtn('', 'Show all years')}`
-        : S.z === '2017' ? `From 2017, the first of the steady 2017 to 2019 years we compare against. Click an era's name to zoom in, or ${zoomBtn('', 'show all years')}.`
+        : S.z === '2017' ? `From 2017, the first of the 2017 to 2019 years we compare against. Click an era's name to zoom in, or ${zoomBtn('', 'show all years')}.`
         : `Click an era's name to zoom in, or ${zoomBtn('2017', 'show only 2017 onward')}.`;
       const sw = (v) => `<span><i style="background:${color(v)};border-radius:2px"></i>`;
       // key[0] is always the bad side (brick), key[1] the good side (slate)
@@ -196,7 +196,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
       const top = rows[0], bot = rows[rows.length - 1];
       $('heat-say').textContent = m === 'jobs'
         ? `In ${monthName(M[L])}, ${up} of ${rows.length} sectors had more jobs than a year earlier (counting only changes above 0.1%). ${top.label} ${top.values[L] > 0 ? 'grew fastest' : 'shrank least'} (${fmtPct(top.values[L])}) and ${bot.label} ${bot.values[L] < 0 ? 'shrank most' : 'grew slowest'} (${fmtPct(bot.values[L])}).`
-        : `In the three months to ${monthName(M[L])}, ${up} of ${rows.length} industry groups had ${m === 'lay' ? 'fewer layoffs' : 'more hiring'} than in 2017 to 2019. ${bot.label} ${m === 'lay' ? (bot.values[L] > 0 ? 'had layoffs furthest above normal' : 'came closest to its normal layoff rate') : (bot.values[L] < 0 ? 'had hiring furthest below normal' : 'came closest to its normal hiring rate')} (${bot.values[L] > 0 ? '+' : ''}${bot.values[L].toFixed(2)} points).`;
+        : `In the three months to ${monthName(M[L])}, ${up} of ${rows.length} industry groups had ${m === 'lay' ? 'fewer layoffs' : 'more hiring'} than in 2017 to 2019. ${bot.label} ${m === 'lay' ? (bot.values[L] > 0 ? 'had layoffs furthest above its 2017-19 average' : 'came closest to its 2017-19 layoff rate') : (bot.values[L] < 0 ? 'had hiring furthest below its 2017-19 average' : 'came closest to its 2017-19 hiring rate')} (${bot.values[L] > 0 ? '+' : ''}${bot.values[L].toFixed(2)} points).`;
       $('heat-src').textContent = m === 'jobs'
         ? 'Each square: change in jobs from the same month a year before. Source: BLS survey of employers.'
         : 'Each square: the share of workers laid off (or hired) that month, minus the 2017 to 2019 share, in points (4% against 3% is 1 point). Averaged over three months. Source: BLS job openings and turnover survey (JOLTS), which covers broad groups only.';
@@ -257,7 +257,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         if (!jo.rates[k]) continue;
         const ss = [{ name: jo.name, color: css('--brick'), values: jo.rates[k] }];
         if (jy && jy !== jo && jy.rates[k]) ss.push({ name: jy.name, color: css('--slate'), values: jy.rates[k] });
-        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 normal', label: '2017-19 normal', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 normal', label: '2017-19 normal', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of workers each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
+        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 average', label: '2017-19 average', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 average', label: '2017-19 average', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of workers each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
       }
 
       // ranking: every industry at the chosen level, change over the window
