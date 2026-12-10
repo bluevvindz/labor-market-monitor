@@ -78,17 +78,38 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
     return results
 
 
+def data_age_days(state, name: str) -> float | None:
+    """Days from the source's newest data date to now (None if it has none)."""
+    import datetime as dt
+    d = state.source(name).get("last_data_date")
+    if not d:
+        return None
+    try:
+        day = dt.date.fromisoformat(str(d)[:10])
+    except ValueError:
+        return None
+    return (utcnow().date() - day).days
+
+
 def stale_sources() -> list[dict]:
+    """Sources not fetched successfully for stale_after_hours, or whose newest data date is older than
+    max_data_age_days: fetches can keep succeeding while the publisher has stopped updating."""
     cfg, state = load_sources_config(), State()
     out = []
     for name, c in cfg.items():
-        limit = float(c.get("stale_after_hours") or 0)
-        if not c.get("enabled") or limit <= 0 or missing_secret(c):
+        if not c.get("enabled") or missing_secret(c):
             continue
+        limit = float(c.get("stale_after_hours") or 0)
         h = state.hours_since_success(name)
-        if h is None or h > limit:
+        age, max_age = data_age_days(state, name), float(c.get("max_data_age_days") or 0)
+        fetch_stale = limit > 0 and (h is None or h > limit)
+        data_stale = max_age > 0 and age is not None and age > max_age
+        if fetch_stale or data_stale:
             out.append({"source": name, "hours_since_success": None if h is None else round(h, 1),
-                        "stale_after_hours": limit, "last_error": state.source(name).get("last_error")})
+                        "stale_after_hours": limit, "last_error": state.source(name).get("last_error"),
+                        "reason": "fetch" if fetch_stale else "data_age",
+                        "last_data_date": state.source(name).get("last_data_date"), "data_age_days": age,
+                        "max_data_age_days": max_age})
     return out
 
 

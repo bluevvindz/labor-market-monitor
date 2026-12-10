@@ -49,8 +49,13 @@ def describe(report: dict) -> tuple[str, str, str]:
         if r.get("status") == "failed":
             problems.append(f"- Source **{name}** failed{' (critical)' if r.get('critical') else ''}: {r.get('error')}")
     for s in report.get("stale", []):
-        problems.append(f"- Source **{s['source']}** is stale: last success "
-                        f"{s['hours_since_success']}h ago (limit {s['stale_after_hours']}h). Last error: {s.get('last_error')}")
+        if s.get("reason") == "data_age":
+            problems.append(f"- Source **{s['source']}** has no new data: newest date {s.get('last_data_date')}, "
+                            f"{s.get('data_age_days')} days old (limit {s.get('max_data_age_days'):g}), although fetches "
+                            "succeed. The publisher has likely stopped updating; the site shows the real data date.")
+        else:
+            problems.append(f"- Source **{s['source']}** is stale: last success "
+                            f"{s['hours_since_success']}h ago (limit {s['stale_after_hours']}h). Last error: {s.get('last_error')}")
     ver = report.get("verification") or {}
     if ver.get("held"):
         problems.append(f"- **Held for verification:** {', '.join(ver['held'])}. These sections keep their last "

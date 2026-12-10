@@ -69,13 +69,14 @@ def warehouse_path() -> Path:
 
 
 def read_state_table() -> pd.DataFrame:
+    from lmm.cli import stale_sources
     from lmm.core import State, load_sources_config
 
     st, cfg = State(), load_sources_config()
+    stale_names = {x["source"] for x in stale_sources()}
     rows = []
     for name, c in cfg.items():
         s = st.source(name)
-        h = st.hours_since_success(name)
         stale_after = float(c.get("stale_after_hours") or 0)
         rows.append({"source": name, "enabled": str(bool(c.get("enabled"))).lower(),
                      "critical": str(bool(c.get("critical"))).lower(), "status": s.get("status", "never_run"),
@@ -83,7 +84,7 @@ def read_state_table() -> pd.DataFrame:
                      "last_data_date": s.get("last_data_date"), "rows": s.get("rows"),
                      "consecutive_failures": s.get("consecutive_failures", 0),
                      "stale_after_hours": stale_after,
-                     "is_stale": str(bool(c.get("enabled")) and stale_after > 0 and (h is None or h > stale_after)).lower(),
+                     "is_stale": str(name in stale_names).lower(),
                      "last_error": s.get("last_error")})
     return pd.DataFrame(rows, columns=list(RAW_SCHEMAS["pipeline_state"]))
 
