@@ -42,7 +42,7 @@ def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
         raise SourceError(f"stalt {sheet}: no header row with FIPS")
     d.columns = [str(c).strip() for c in d.loc[hdr[0]]]
     d = d.loc[hdr[0] + 1:]
-    need = ["FIPS", "State", "End year", "End quarter", "Unique period", *RATES, *COUNTS]
+    need = ["FIPS", "State", "Start year", "Start quarter", "End year", "End quarter", "Unique period", *RATES, *COUNTS]
     missing = [c for c in need if c not in d.columns]
     if missing:
         raise SourceError(f"stalt {sheet}: columns changed, missing {missing}")
@@ -53,6 +53,8 @@ def parse_sheet(content: bytes, sheet: str) -> pd.DataFrame:
     d = d[d["FIPS"].str.fullmatch(r"\d{2}") & (d["FIPS"] != "00")].copy()
     out = pd.DataFrame({
         "fips": d["FIPS"].values, "area": d["State"].str.strip().values,
+        "start_year": pd.to_numeric(d["Start year"]).astype(int).values,
+        "start_qtr": pd.to_numeric(d["Start quarter"]).astype(int).values,
         "end_year": pd.to_numeric(d["End year"]).astype(int).values,
         "end_qtr": pd.to_numeric(d["End quarter"]).astype(int).values,
         "period_label": d["Unique period"].str.strip().values,

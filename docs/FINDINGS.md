@@ -214,3 +214,21 @@ Kevin asked whether industry data goes down to counties. It does now: `qcew_indu
 
 - A hostile review of every visitor-facing word found 18 items of the same kind as "normal". Fixed: the map counts states "above/below 2017-19" (not "worse"), "people on benefits" is a share of covered workers, claims are per covered job, Signals values carry units and read "tighter/looser than in 2017-19" per each signal's direction, "Time on benefits" is "Continued claims per new claim", the Rate hikes era note no longer implies cause, Industries opens on all jobs with "Tech"/"Buildout" tags (none on the Information supersector), Young workers is framed as a question about the gap with no red highlight, payroll and postings partial/early months are marked, and the homepage shows participation with a footnote that BLS updates population estimates each January, so year-over-year changes in that share are not fully comparable (St. Louis Fed on the Jan 2026 update: about 0.35 of the ~0.9 point drop to Jun 2026).
 - Indeed sources (postings national/state/metro/sector) have not moved past Nov 13 2026 as of Dec 10: watch whether the feed stalled.
+
+## State U-6 and the other broader measures, Dec 10 2026
+
+A Reddit commenter said the map ignores people who gave up looking. Source `stalt` reads BLS's "Alternative Measures of Labor Underutilization for States" workbook (https://www.bls.gov/lau/stalt.htm): U-1 to U-6 for 50 states and DC, 4-quarter moving averages since 2003. Single states' survey samples are too small for monthly figures.
+
+- **Shutdown.** The windows that include October 2025 (no survey taken) average 11 months, and BLS keeps them on a separate sheet. They carry `excludes_oct_2025`.
+- **U.S. figure.** The workbook has no U.S. row, so the mart sums the states' counts. It matches BLS's "Total, all states" row (golden figures for 2019 and 2026).
+- **Checks.**
+  - 16 golden figures from the 2019 and 2026 release tables.
+  - Broader measures are never below narrower ones.
+  - U-6 recomputes from BLS's counts within 0.15.
+  - 51 areas per window, each window 4 quarters.
+  - The summed U.S. U-3 is within 0.3 of the national CPS rate.
+  - Anomaly check on U-3 and U-6: 0 flags in the 2005-19 and 2021-26 backtests.
+- **Finding (year to September 2026, 11 months).**
+  - The U.S. U-6 is 8.1% against a 7.8% average for 2017-19. U-3 is 4.3% against 4.0%.
+  - The gap between U-6 and U-3 (3.8 points) is the same as in 2017-19. So counting people who gave up looking, plus involuntary part-timers, doesn't change the picture: those groups haven't grown faster than unemployment.
+  - 29 states are above their 2017-19 U-6 (32 on U-3). Minnesota +2.7 points, Colorado +1.8. Alaska -3.5, Mississippi -2.9.

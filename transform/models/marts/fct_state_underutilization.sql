@@ -9,12 +9,13 @@
 --   U-5 adds all marginally attached (want a job, looked in the past year, not in the past 4 weeks)
 --   U-6 adds part-timers who want full-time work ("part time for economic reasons")
 with s as (
-    select fips, area, end_year, end_qtr, month as period_end, period_label, excludes_oct_2025,
+    select fips, area, start_year, start_qtr, end_year, end_qtr, month as period_end, period_label, excludes_oct_2025,
            u1, u2, u3, u4, u5, u6
     from {{ ref('stg_stalt') }}
 ),
 us as (
-    select 'US' as fips, 'United States' as area, end_year, end_qtr, month as period_end,
+    select 'US' as fips, 'United States' as area, min(start_year) as start_year, min(start_qtr) as start_qtr,
+           end_year, end_qtr, month as period_end,
            max(period_label) as period_label, max(excludes_oct_2025) as excludes_oct_2025,
            round(cast(100.0 * sum(unemployed_15w) / sum(labor_force) as numeric), 1) as u1,
            round(cast(100.0 * sum(job_losers) / sum(labor_force) as numeric), 1) as u2,
@@ -28,12 +29,12 @@ us as (
     having count(*) = 51
 ),
 a as (
-    select fips, area, end_year, end_qtr, period_end, period_label, excludes_oct_2025,
+    select fips, area, start_year, start_qtr, end_year, end_qtr, period_end, period_label, excludes_oct_2025,
            cast(u1 as double precision) as u1, cast(u2 as double precision) as u2, cast(u3 as double precision) as u3,
            cast(u4 as double precision) as u4, cast(u5 as double precision) as u5, cast(u6 as double precision) as u6
     from s
     union all
-    select fips, area, end_year, end_qtr, period_end, period_label, excludes_oct_2025,
+    select fips, area, start_year, start_qtr, end_year, end_qtr, period_end, period_label, excludes_oct_2025,
            cast(u1 as double precision), cast(u2 as double precision), cast(u3 as double precision),
            cast(u4 as double precision), cast(u5 as double precision), cast(u6 as double precision)
     from us

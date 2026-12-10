@@ -46,7 +46,7 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "sae": {"state_fips": T, "area_code": T, "industry_code": T, "seasonal": T, "month": DATE, "value": D,
             "preliminary": T, "fetched_at": TS},
     "sae_areas": {"kind": T, "code": T, "name": T, "fetched_at": TS},
-    "stalt": {"fips": T, "area": T, "end_year": INT, "end_qtr": INT, "period_label": T, "excludes_oct_2025": INT,
+    "stalt": {"fips": T, "area": T, "start_year": INT, "start_qtr": INT, "end_year": INT, "end_qtr": INT, "period_label": T, "excludes_oct_2025": INT,
               "month": DATE, **{c: D for c in ("u1", "u2", "u3", "u4", "u5", "u6", "unemployed_15w", "job_losers",
                                                 "discouraged", "marginally_attached", "part_time_economic",
                                                 "labor_force", "employed", "unemployed")}, "fetched_at": TS},

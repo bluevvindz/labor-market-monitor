@@ -3,7 +3,7 @@
 --     <= U-6 (0.1 allowed for rounding);
 --  2. U-6 recomputed from BLS's own counts matches the published U-6 within 0.15 points (rounding of
 --     counts to hundreds);
---  3. every window has all 50 states and DC;
+--  3. every window has all 50 states and DC, ends a quarter and spans exactly 4 quarters;
 --  4. plausible levels: U-3 1-20% and U-6 2-35% (the 2020 windows reach ~15% and ~28% in Nevada);
 --  5. real data only: the summed U.S. U-3 is within 0.3 points of the average national unemployment
 --     rate (CPS, seasonally adjusted) over the same 12 months, a check that a state wasn't dropped or
@@ -18,6 +18,9 @@ from s where labor_force > 0 and abs(100.0 * (unemployed + marginally_attached +
 union all
 select 'window missing states', 'all', month, count(*)
 from s group by month having count(*) <> 51
+union all
+select 'window not 4 quarters', fips, month, end_qtr
+from s where (end_year * 4 + end_qtr) - (start_year * 4 + start_qtr) <> 3
 union all
 select 'rate out of range', fips, month, u6
 from s where u3 < 1 or u3 > 20 or u6 < 2 or u6 > 35
