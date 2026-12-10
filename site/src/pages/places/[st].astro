@@ -41,7 +41,7 @@ const the = abbr === 'DC' ? 'the ' : '';
 
   <section class="band" id="s-u6" hidden>
     <h2>Broader measure (U&#8209;6, 4-quarter average)</h2>
-    <p class="how">U-6 also counts people who want a job and looked in the past year but not the past month, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters: each step starts when its four quarters end, so the line moves slowly. Dashed line: {the}{name}'s 2017-19 average.</p>
+    <p class="how">U-6 also counts people who want a job and looked in the past year but not the past 4 weeks, and part-timers who want full-time hours. State surveys are small, so BLS averages four quarters, and the line moves slowly. Dashed line: {the}{name}'s 2017-19 average.</p>
     <p class="lede short-m" id="u6-say"></p>
     <div class="panel"><div class="fig short" id="f-u6"></div></div>
     <div class="panel scroll" style="margin-top:12px"><table id="u6-tbl"></table></div>
@@ -177,8 +177,8 @@ const the = abbr === 'DC' ? 'the ' : '';
         $('u6-say').textContent = `In ${yearTo}, U-6 in ${THE}${S.name} was ${pp(X.u6[k])}${n.u6 == null ? '' : `, ${sg(X.u6[k] - n.u6)} points vs its 2017-19 average of ${pp(n.u6)}`}.${us?.u6 != null && us?.u6_normal != null && String(UU.period).slice(0, 7) === Q[k] ? ` For the whole US it was ${pp(us.u6)} (${pp(us.u6_normal)} in 2017-19).` : ''}${X.partial?.[k] ? ' October 2025 is missing (federal shutdown), so this averages 11 months.' : ''}`;
         lineChart($('f-u6'), { months: M, from: firstM, to: lastM, eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of the labor force (U-6)', direct: 'refs', label: `U-6, ${S.name}, 4-quarter averages`,
           series: [{ name: S.name, color: css('--brick'), values: u6m }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: n.u6 }] });
-        const row = (lab, key) => (X[key]?.[k] == null ? '' : `<tr><td>${lab}</td><td class="n">${pp(X[key][k])}</td><td class="n">${n[key] == null ? 'n/a' : pp(n[key])}</td><td class="n">${n[key] == null ? 'n/a' : `${sg(X[key][k] - n[key])} pts`}</td></tr>`);
-        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n">2017-19 avg</th><th class="n">vs 2017-19</th></tr></thead><tbody>`
+        const row = (lab, key) => (X[key]?.[k] == null ? '' : `<tr><td>${lab}</td><td class="n">${pp(X[key][k])}</td><td class="n">${n[key] == null ? 'n/a' : pp(n[key])}</td><td class="n">${n[key] == null ? 'n/a' : sg(X[key][k] - n[key])}</td></tr>`);
+        $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n" style="white-space:normal">2017-19 avg</th><th class="n" style="white-space:normal">vs 2017-19, pts</th></tr></thead><tbody>`
           + row('<b>U-3</b><br><small class="mute">Unemployed (survey-based)</small>', 'u3') + row('<b>U-5</b><br><small class="mute">Plus people who want a job and looked in the past year, but not the past 4 weeks</small>', 'u5') + row('<b>U-6</b><br><small class="mute">Plus part-timers who want full-time hours</small>', 'u6') + '</tbody>';
         $('s-u6').hidden = false;
       }
