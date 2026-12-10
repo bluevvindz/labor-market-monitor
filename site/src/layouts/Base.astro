@@ -6,7 +6,7 @@ import { u, stripBase } from '../lib/url.js';
 const { title, description = 'Who is hiring and who is cutting in the US, by industry and era. Built from BLS and Indeed data and updated on its own.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 // the AI page joins the nav only once the occupation data has loaded
-const nav = [['/', 'Overview'], ['/industries', 'Industries'], ...(rows('occupation_ai').length ? [['/ai', 'Your job and AI']] : []), ['/places', 'States'], ['/signals', 'Signals'], ['/young', 'Young workers'], ['/data', 'Data'], ['/about', 'How it works']];
+const nav = [['/', 'Overview'], ['/industries', 'Industries'], ...(rows('occupation_ai').length ? [['/ai', 'Your job and AI']] : []), ['/signals', 'Signals'], ['/young', 'Young workers'], ['/data', 'Data'], ['/about', 'How it works']];
 const updated = dayLabel(manifest().generated_at);
 const ogKey = { '/': 'home', '/industries': 'industries', '/data': 'data', '/about': 'home', '/ai': 'ai', '/young': 'young', '/places': 'places' }[path] || 'home';
 const ogImage = Astro.site ? new URL(u(`/og/${ogKey}.png`), Astro.site).href : null;
@@ -39,7 +39,7 @@ const fullTitle = title === 'Labor Market Monitor' ? 'Labor Market Monitor: who 
           <span>Labor Market Monitor</span>
         </a>
         <nav class="nav" aria-label="Main">
-          {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined}>{label}</a>)}
+          {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) || (href === '/' && path.startsWith('/places/')) ? 'page' : undefined}>{label}</a>)}
         </nav>
         <button class="theme" id="theme" type="button">Dark mode</button>
       </div>

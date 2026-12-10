@@ -1,14 +1,18 @@
 ---
-import Base from '../../layouts/Base.astro';
-import StateMapHero from '../../components/StateMapHero.astro';
-import { rows, monthLabel, ym } from '../../lib/data.js';
-const st = rows('state_monthly');
-const layLast = st.filter((r) => r.layoffs_rate != null).map((r) => ym(r.month)).sort().at(-1);
+// The States tab became the homepage map (Dec 10 2026: they showed the same thing). Old links, including
+// shared ones like ?m=icn&s=WY, land on the homepage with the same state and measure picked.
+import { u } from '../../lib/url.js';
+const home = u('/');
 ---
-<Base title="States" description="Every state's job market, month by month since 2000: unemployment, jobless claims, job postings, layoffs and hiring against each state's own normal.">
-  <section class="hero">
-    <h1>Every state, month by month since 2000</h1>
-    <StateMapHero history />
-  </section>
-  <p class="source">State layoffs and hiring end in {layLast ? monthLabel(layLast + '-01') : 'n/a'}: BLS now publishes state JOLTS once a year.</p>
-</Base>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={home} />
+    <meta http-equiv="refresh" content={`0; url=${home}`} />
+    <title>States: now on the homepage map</title>
+    <script is:inline define:vars={{ home }}>location.replace(home + location.search + location.hash);</script>
+  </head>
+  <body><p>The state map is now on the <a href={home}>homepage</a>.</p></body>
+</html>
