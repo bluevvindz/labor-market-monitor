@@ -40,14 +40,24 @@ const signed = (v, d = 1) => (v == null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixe
 // "What the data says now": three sentences written from the data at build time, so every word that
 // judges (fewer, slower, longer, above) is picked by the numbers and rolls forward on its own
 const cmp = (v, n, eps, lo, hi, near) => (v == null || n == null ? null : v < n - eps ? lo : v > n + eps ? hi : near);
-const layW = cmp(lay6, lay?.rate_2017_19, 0.05, 'fewer', 'more', 'about as many');
-const hireW = cmp(hires6, hires?.rate_2017_19, 0.05, 'slower', 'faster', 'about the same');
-const read1 = layW && hireW ? `${layW === 'fewer' ? 'Few layoffs' : layW === 'more' ? 'More layoffs' : 'Normal layoffs'}, ${hireW === 'slower' ? 'slow hiring' : hireW === 'faster' ? 'brisk hiring' : 'normal hiring'}. Over the six months to ${monthLabel(hires.month)}, ${f1(lay6)}% of workers were laid off each month (${f1(lay.rate_2017_19)}% in 2017 to 2019) and ${f1(hires6)}% were hired (${f1(hires.rate_2017_19)}%).` : null;
-const slack = rows('labor_slack_monthly');
-const ltu = [...slack].reverse().find((r) => r.long_term_share != null);
-const ltuBase = (() => { const xs = slack.filter((r) => String(r.month) >= '2017-01' && String(r.month) < '2020-01' && r.long_term_share != null); return xs.length === 36 ? xs.reduce((a, r) => a + r.long_term_share, 0) / 36 : null; })();
-const ltuW = cmp(ltu?.long_term_share, ltuBase, 1, 'shorter', 'longer', 'about as long');
-const read2 = ltuW ? `${ltuW === 'longer' ? 'People out of work are taking longer to find a job' : ltuW === 'shorter' ? 'People out of work are finding jobs faster' : 'Job searches last about as long as before the pandemic'}: in ${monthLabel(ltu.month)}, ${Math.round(ltu.long_term_share)}% of unemployed people had been looking for more than six months, against ${Math.round(ltuBase)}% in 2017 to 2019.` : null;
+// shown to one decimal, so anything within 0.1 point of normal is "about the same" (the tiles below use the same band)
+const layW = cmp(lay6, lay?.rate_2017_19, 0.1, 'fewer', 'more', 'same');
+const hireW = cmp(hires6, hires?.rate_2017_19, 0.1, 'slower', 'faster', 'same');
+// both six-month windows must end in the same month, so one month label is true for both
+const sameEnd = lay && hires && ym(lay.month) === ym(hires.month);
+const lead = layW === 'same' && hireW === 'same' ? 'Layoffs and hiring are about where they were in 2017 to 2019.'
+  : layW === 'same' ? `Layoffs are about where they were in 2017 to 2019, and hiring is ${hireW}.`
+  : hireW === 'same' ? `${layW === 'fewer' ? 'Fewer' : 'More'} layoffs than in 2017 to 2019, with hiring about the same.`
+  : `${layW === 'fewer' ? 'Fewer' : 'More'} layoffs and ${hireW} hiring than in 2017 to 2019.`;
+const read1 = layW && hireW && sameEnd ? `${lead} Over the six months to ${monthLabel(hires.month)}, layoffs averaged ${f1(lay6)}% of jobs a month (${f1(lay.rate_2017_19)}% in 2017 to 2019) and hires ${f1(hires6)}% (${f1(hires.rate_2017_19)}%).` : null;
+const slack = rows('labor_slack_monthly').filter((r) => r.long_term_share != null);
+// a three-month average: one monthly reading of this share is noisy
+const ltuEnd = slack.length >= 3 ? slack.length - 1 : -1;
+const n3 = (r) => { const [y, m] = ym(r.month).split('-').map(Number); return y * 12 + m; };
+const ltu3 = ltuEnd >= 2 && n3(slack[ltuEnd]) - n3(slack[ltuEnd - 2]) === 2 ? (slack[ltuEnd].long_term_share + slack[ltuEnd - 1].long_term_share + slack[ltuEnd - 2].long_term_share) / 3 : null;
+const ltuBase = (() => { const xs = slack.filter((r) => ym(r.month) >= '2017-01' && ym(r.month) <= '2019-12'); return xs.length === 36 ? xs.reduce((t, r) => t + r.long_term_share, 0) / 36 : null; })();
+const ltuW = cmp(ltu3, ltuBase, 1, 'fewer', 'more', 'same');
+const read2 = ltuW ? `${ltuW === 'more' ? 'More of the unemployed have been looking a long time' : ltuW === 'fewer' ? 'Fewer of the unemployed have been looking a long time' : 'About as many of the unemployed have been looking a long time as before the pandemic'}: in the three months to ${monthLabel(slack[ltuEnd].month)}, ${Math.round(ltu3)}% had been looking for more than six months, against ${Math.round(ltuBase)}% in 2017 to 2019.` : null;
 // states: the same figures as the map (each state's rate against its own 2017 to 2019 average)
 const stRows = rows('state_monthly').filter((r) => r.unemployment_rate != null);
 const stMonth = (() => { const c = new Map(); for (const r of stRows) c.set(ym(r.month), (c.get(ym(r.month)) || 0) + 1); return [...c].filter(([, n]) => n >= 48).map(([m]) => m).sort().at(-1); })();
@@ -57,14 +67,14 @@ const stGap = [...new Set(stRows.map((r) => r.abbr))].map((a) => {
   return now && base.length === 36 ? { name: now.state, gap: now.unemployment_rate - base.reduce((t, r) => t + r.unemployment_rate, 0) / 36 } : null;
 }).filter(Boolean).sort((a, b) => b.gap - a.gap);
 const top3 = stGap.slice(0, 3).filter((x) => x.gap > 0.1);
-const read3 = top3.length === 3 ? `By state, unemployment in ${monthLabel(stMonth + '-01')} was furthest above its own 2017 to 2019 level in ${top3.map((x, i) => `${x.name} (${signed(x.gap)}${i ? '' : ' points'})`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : null;
+const read3 = top3.length === 3 ? `Among the 50 states and DC, unemployment in ${monthLabel(stMonth + '-01')} was furthest above its own 2017 to 2019 level in ${top3.map((x, i) => `${x.name} (${signed(x.gap)}${i ? '' : ' points'})`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : null;
 const reads = [read1, read2, read3].filter(Boolean);
 ---
 <Base title="Labor Market Monitor">
   <section class="hero">
     <h1>How is the job market doing in each state?</h1>
     <StateMapHero />
-    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each state is compared with its own 2017 to 2019 average, the steady years before the pandemic.</p></section>}
+    {reads.length > 0 && <section class="panel read" aria-label="What the data says now"><h2>What the data says now</h2>{reads.map((t) => <p>{t}</p>)}<p class="source">Sources: BLS job openings and labor turnover survey, household survey and state unemployment rates. Each figure is compared with its own 2017 to 2019 average, the steady years before the pandemic, which were also a strong job market.</p></section>}
   </section>
 
   <h2 style="margin-top:28px">The latest readings</h2>
