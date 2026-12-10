@@ -1,5 +1,7 @@
 # Source registry. A source runs only when it is enabled AND due (hours since its last success
-# >= cadence_hours), unless --force is passed. stale_after_hours drives the freshness alert.
+# >= cadence_hours), unless --force is passed. stale_after_hours drives the freshness alert (time since a successful fetch);
+# max_data_age_days flags a source whose newest data date stops moving although fetches succeed
+# (the publisher stalled).
 # requires_env: a missing secret means "waiting for setup", not a failure.
 
 bls:
@@ -9,12 +11,14 @@ bls:
   critical: true
   requires_env: BLS_API_KEY
   start_year: 2000
+  max_data_age_days: 100   # monthly; the newest month is about 5 weeks old at release, 9-10 weeks just before the next; shutdowns add weeks
 
 indeed:
   enabled: true
   cadence_hours: 20         # Hiring Lab refreshes weekly
   stale_after_hours: 336
   critical: false
+  max_data_age_days: 21   # weekly; a feed whose newest date stops moving for 3 weeks has stalled upstream
 
 oews:
   enabled: true
@@ -28,24 +32,28 @@ claims:
   cadence_hours: 20         # DOL publishes every Thursday; state files update during the week
   stale_after_hours: 336    # two missed weeks
   critical: false
+  max_data_age_days: 21   # weekly; state reports run 1-2 weeks behind
 
 qcew:
   enabled: true
   cadence_hours: 72         # quarterly release; re-reads recent quarters for revisions
   stale_after_hours: 2400   # about 100 days between quarterly releases
   critical: false
+  max_data_age_days: 400   # quarterly, about 5-6 months after the quarter starts; next release ~3 months later
 
 bfs:
   enabled: true
   cadence_hours: 20         # monthly release, around the middle of the month
   stale_after_hours: 1200
   critical: false
+  max_data_age_days: 100   # monthly, about 6 weeks behind
 
 wage_tracker:
   enabled: true
   cadence_hours: 20         # monthly, a few days after the CPS microdata
   stale_after_hours: 1200
   critical: false
+  max_data_age_days: 130   # monthly, about 2 months behind the CPS month
 
 laus:
   enabled: true
@@ -53,6 +61,7 @@ laus:
   stale_after_hours: 1200   # monthly releases; shutdowns can delay them for weeks
   critical: false
   requires_env: LMM_USER_AGENT   # download.bls.gov refuses requests without a contact User-Agent
+  max_data_age_days: 110   # monthly, about 7 weeks behind
 
 sae:
   enabled: true
@@ -60,9 +69,11 @@ sae:
   stale_after_hours: 1200
   critical: false
   requires_env: LMM_USER_AGENT
+  max_data_age_days: 110   # monthly, about 7 weeks behind
 
 qcew_industry:
   enabled: true
   cadence_hours: 72         # quarterly release; re-reads recent quarters for revisions
   stale_after_hours: 2400   # about 100 days between quarterly releases
   critical: false
+  max_data_age_days: 400   # quarterly, as qcew
