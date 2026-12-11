@@ -181,6 +181,8 @@ footer p { max-width: none; }
 .usmap .um-small text { font-size: 11px; font-weight: 700; fill: var(--ink); }
 .usmap .um-call circle { fill: var(--ink); r: calc(3.5px * var(--s, 1)); }
 .mapwrap .map-foot .legend-row { flex: 1 1 420px; }
+.mapwrap .map-foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); align-items: flex-end; column-gap: 28px; row-gap: 14px; }
+.stepkey .sk-ends { margin-top: 8px; }
 .mapwrap .map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .mapwrap .map-foot select { max-width: 220px; }
 .usmap .um-call text { font-size: calc(14px * var(--s, 1) / var(--k, 1)); font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: calc(4px * var(--s, 1) / var(--k, 1)); stroke-linejoin: round; pointer-events: none; }
