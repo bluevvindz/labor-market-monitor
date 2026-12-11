@@ -36,7 +36,7 @@ jobs:
       EXPECT_BUILD: ${{ inputs.build }}
       REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      OUT: ${{ runner.temp }}/social
+      OUT: /tmp/social
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,7 +71,7 @@ jobs:
         if: steps.check.outputs.go == 'true'
         with:
           name: social-card
-          path: ${{ runner.temp }}/social/card.jpg
+          path: /tmp/social/card.jpg
           retention-days: 90
 
       - name: Post (or, in a dry run, write the issue)
