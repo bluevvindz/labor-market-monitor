@@ -15,11 +15,36 @@ const LP = { FL: [790, 545], MI: [690, 182], LA: [562, 486], ID: [200, 165] };
 export function hot() { return css('--hot') || '#d06a1f'; }
 export function cool() { return css('--cool') || '#1f8a88'; }
 const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-// v: signed, positive = worse. cap: value at full colour.
-export function divColor(v, cap) {
-  if (v == null || Number.isNaN(v)) return 'rgba(127,127,127,.14)';
-  const f = Math.min(1, Math.abs(v) / cap) ** 0.8, c = rgb(v > 0 ? hot() : cool());
-  return `rgba(${c[0]},${c[1]},${c[2]},${(0.1 + 0.9 * f).toFixed(3)})`;
+// Seven fixed steps rather than a smooth ramp, so a colour always means the same range and can be read off
+// the key. steps(cap, eps) = [eps, cap/5, 2*cap/5]: for unemployment (cap 2.5, eps 0.1) that is 0.1, 0.5, 1.0 points.
+export const steps = (cap, eps) => [eps ?? cap / 25, cap / 5, (2 * cap) / 5];
+// step index: -3..3, 0 = within eps. v: signed, positive = worse.
+export function stepOf(v, cap, eps) {
+  if (v == null || Number.isNaN(v)) return null;
+  const [a, b, c] = steps(cap, eps), x = Math.abs(v), k = x <= a ? 0 : x <= b ? 1 : x <= c ? 2 : 3;
+  return v > 0 ? k : -k;
+}
+const STEP_VAR = { '-3': '--d3', '-2': '--d2', '-1': '--d1', 0: '--d0', 1: '--u1', 2: '--u2', 3: '--u3' };
+const STEP_FALLBACK = { '-3': '#0d5c55', '-2': '#3f9a90', '-1': '#8cc9c1', 0: '#e4e2dc', 1: '#f4c58f', 2: '#dd8a3e', 3: '#a6501a' };
+export function divColor(v, cap, eps) {
+  const k = stepOf(v, cap, eps);
+  if (k == null) return 'rgba(127,127,127,.14)';
+  return css(STEP_VAR[k]) || STEP_FALLBACK[k];
+}
+// light label text wherever the fill is dark, in either theme (read from the fill's own luminance)
+export function onDark(v, cap, eps) {
+  let c = divColor(v, cap, eps);
+  if (!c.startsWith('#')) c = css('--page') || '#ffffff'; // no figure: the label sits on the page colour
+  const [r, g, b] = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
+}
+const fmtStep = (x, unit) => `${+x.toFixed(2)}${unit === '%' ? '%' : ''}`;
+// the key: seven swatches, lower on the left, higher on the right, each with its range
+export function stepKey(cap, eps, unit, words) {
+  const [a, b, c] = steps(cap, eps), f = (x) => fmtStep(x, unit);
+  const m = (x) => `−${f(x)}`, p = (x) => `+${f(x)}`;
+  const cells = [[-3, `below ${m(c)}`], [-2, `${m(b)} to ${m(c)}`], [-1, `${m(a)} to ${m(b)}`], [0, `within ${f(a)}`], [1, `${p(a)} to ${p(b)}`], [2, `${p(b)} to ${p(c)}`], [3, `above ${p(c)}`]];
+  return `<div class="stepkey"><div class="sk-bar">${cells.map(([k, t]) => `<span><i style="background:${css(STEP_VAR[k]) || STEP_FALLBACK[k]}"></i>${t}</span>`).join('')}</div><div class="sk-ends"><span>← ${esc(words[1])}</span><span>${esc(words[0])} →</span></div></div>`;
 }
 
 export function usMap(box, geo, opts) {

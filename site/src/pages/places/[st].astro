@@ -70,7 +70,7 @@ const the = abbr === 'DC' ? 'the ' : '';
     window.__ST = { abbr: ABBR, fips: FIPS, the: ABBR === 'DC' ? 'the ' : '' };
   </script>
   <script>
-    import { usMap, divColor, countUp, countyLines } from '../../scripts/usmap.js';
+    import { usMap, divColor, stepKey, countUp, countyLines } from '../../scripts/usmap.js';
     import { lineChart, monthName, esc } from '../../scripts/chart.js';
     const { abbr: A, fips: F, the: THE } = window.__ST;
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -91,7 +91,8 @@ const the = abbr === 'DC' ? 'the ' : '';
     const lastOf = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return i; return -1; };
     const t = lastOf(S.ur);
     const sg = (v, d = 1) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; };
-    const CAP = 2;
+    // same 7 steps as the homepage map: 0.1, 0.5 and 1.0 points either side of the 2017-19 average
+    const CAP = 2.5, EPS = 0.1;
     const gap = (s) => (s.ur[t] == null || s.n.ur == null ? null : s.ur[t] - s.n.ur);
     const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
 
@@ -109,8 +110,8 @@ const the = abbr === 'DC' ? 'the ' : '';
     if (J?.counties?.length) { countyMap ??= new Map(); for (const j of J.counties) countyMap.set(j.fips, { ...(countyMap.get(j.fips) || {}), ...j }); }
     const map = usMap($('usmap'), G, {
       base, label: `Map of ${S.name}'s counties`, noBack: true,
-      color: (x) => divColor(x, CAP),
-      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP * 1.5)),
+      color: (x) => divColor(x, CAP, EPS),
+      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP, EPS)),
       countyValues: async () => countyMap,
       countyTip: (f, nm, cv) => `<b>${esc(nm)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
       countyLabel: (c) => (c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
@@ -131,7 +132,7 @@ const the = abbr === 'DC' ? 'the ' : '';
       $('cpick').innerHTML += [...cnames].sort((a, b) => a[1].localeCompare(b[1])).map(([f, n]) => `<option value="${f}">${esc(n)}</option>`).join('');
       $('cpick').addEventListener('change', () => { const f = $('cpick').value; showCounty(f, cnames.find((c) => c[0] === f)?.[1] || ''); });
     }
-    $('key').innerHTML = `<span><i style="background:${divColor(CAP, CAP)};border-radius:2px"></i>Higher unemployment than in 2017-19</span><span><i style="background:${divColor(-CAP, CAP)};border-radius:2px"></i>Lower</span>`;
+    $('key').innerHTML = stepKey(CAP, EPS, 'pts', ['Higher unemployment than in 2017-19', 'Lower']);
     $('county-note').textContent = countyMap ? 'Hover or tap a county for its numbers. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
 
     // ---- side panel ----

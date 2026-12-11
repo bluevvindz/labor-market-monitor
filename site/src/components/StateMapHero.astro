@@ -14,7 +14,7 @@ const NOTE = history
   ? 'BLS stopped monthly state layoff and hiring data after 2025, so those two end in December 2025. Jobless claims and job postings carry on.'
   : 'BLS stopped monthly state layoff and hiring data after 2025, so the map uses jobless claims and job postings instead.';
 ---
-    <p class="lede short-m" id="say">Each state's unemployment rate, compared with its own pre-pandemic average (2017 to 2019).</p>
+    <p class="lede short-m headline" id="say">Each state's unemployment rate, compared with its own pre-pandemic average (2017 to 2019).</p>
     <div class="mapwrap" id="mapwrap" data-history={history ? "1" : ""}>
       <div class="panel map-panel">
         <div class="mchips" id="mchips" role="group" aria-label="What the map shows"></div><p class="mnote mnote-m">{NOTE}</p>
@@ -34,7 +34,7 @@ const NOTE = history
     <p class="source"><span id="msrc"></span> Job postings: Indeed Hiring Lab (CC BY 4.0). Map shapes: US Census Bureau via us-atlas.</p>
 
   <script>
-    import { usMap, divColor, countUp, countyLines } from '../scripts/usmap.js';
+    import { usMap, divColor, onDark, stepKey, countUp, countyLines } from '../scripts/usmap.js';
     import { lineChart, readState, writeState, monthName, esc } from '../scripts/chart.js';
     // the States page keeps the full history, including state layoffs and hiring, which BLS stopped publishing monthly after 2025
     const HIST = !!document.getElementById('mapwrap').dataset.history;
@@ -91,13 +91,13 @@ const NOTE = history
 
     const map = usMap($('usmap'), G, {
       base, label: 'Map of US states, shaded by the measure picked beside it',
-      color: (v) => divColor(v, CAP),
-      countyColor: (c) => (S.m !== 'ur' ? 'rgba(0,0,0,0)' : c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, MEAS.ur.cap * 1.5)),
+      color: (v) => divColor(v, CAP, me.eps),
+      countyColor: (c) => (S.m !== 'ur' ? 'rgba(0,0,0,0)' : c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, MEAS.ur.cap, MEAS.ur.eps)),
       tip: (a) => { const x = by.get(a); return `<b>${esc(x.name)}</b>, ${monthName(M[t])}<br>${me.tip(x, t)}`; },
       countyValues: countyData,
       countyTip: (f, name, cv) => `<b>${esc(name)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
       stateLabel: (a) => me.lab(by.get(a), t),
-      dark: (v) => v != null && Math.abs(v) / CAP > 0.62,
+      dark: (v) => v != null && onDark(v, CAP, me.eps),
       countyLabel: (c) => ((S.m !== 'ur' && S.m !== 'urn') || c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
       zoomLabel: (a) => { if (S.m === 'ur' || S.m === 'urn') return null; const l = me.lab(by.get(a), t); return l ? [l[0], `${me.zsub}, ${monthName(M[t])}`] : ['No figure', monthName(M[t])]; },
       onCounty: (f, name, cv) => { map.focusCounty(f); countyCard(name, cv?.get(f)); },
@@ -212,8 +212,7 @@ const NOTE = history
       $('say').textContent = headline();
       drawSide(animate);
     }
-    const sw = (v) => `<span><i style="background:${divColor(v, CAP)};border-radius:2px"></i>`;
-    function drawKey() { $('key').innerHTML = `${sw(CAP)}${esc(me.key[0])}</span>${sw(-CAP)}${esc(me.key[1])}</span><span>Full color at ${CAP}${me.unit === '%' ? '%' : CAP === 1 ? ' point' : ' points'} or more</span>${S.s && S.m === 'urn' ? '<span>Counties are colored only in the vs 2017-19 view; tap one for its numbers.</span>' : S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment vs 2017-19 to color counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; $('mhow').textContent = me.how || ''; }
+    function drawKey() { $('key').innerHTML = `${stepKey(CAP, me.eps, me.unit, me.key)}${S.s && S.m === 'urn' ? '<span>Counties are colored only in the vs 2017-19 view; tap one for its numbers.</span>' : S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment vs 2017-19 to color counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; $('mhow').textContent = me.how || ''; }
     drawKey();
 
     // first visit: a three-second sweep from the pandemic to today, then it stays put on today
