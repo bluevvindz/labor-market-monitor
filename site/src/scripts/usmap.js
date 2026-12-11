@@ -1,5 +1,5 @@
 // A real US map (Albers USA, shapes built at build time into /geo/*.json) that flies into a clicked state
-// and ripples its counties in. Colour is orange for worse than normal and teal for better: not the red and
+// and ripples its counties in. Colour is ochre for higher than the 2017-19 average and ink slate for lower: not the red and
 // blue of election maps, so a state's colour never reads as a party.
 import { esc } from './chart.js';
 
@@ -25,7 +25,7 @@ export function stepOf(v, cap, eps) {
   return v > 0 ? k : -k;
 }
 const STEP_VAR = { '-3': '--d3', '-2': '--d2', '-1': '--d1', 0: '--d0', 1: '--u1', 2: '--u2', 3: '--u3' };
-const STEP_FALLBACK = { '-3': '#0d5c55', '-2': '#3f9a90', '-1': '#8cc9c1', 0: '#e4e2dc', 1: '#f4c58f', 2: '#dd8a3e', 3: '#a6501a' };
+const STEP_FALLBACK = { '-3': '#1f2a3a', '-2': '#4f6075', '-1': '#a3afbd', 0: '#e6e3dc', 1: '#f0d27a', 2: '#d9a21b', 3: '#8a5a00' };
 export function divColor(v, cap, eps) {
   const k = stepOf(v, cap, eps);
   if (k == null) return 'rgba(127,127,127,.14)';

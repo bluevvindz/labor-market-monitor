@@ -50,7 +50,7 @@ const NOTE = history
     for (const s of D.states) s.nn = { ur: mean(s.ur, '2017-01', '2019-12'), lay: mean(s.lay, '2017-01', '2019-12'), hire: mean(s.hire, '2017-01', '2019-12') };
     for (const s of D.states) s.n = s.nn.ur;
     const p1 = (v) => `${v.toFixed(1)}%`;
-    // what the map can show. v: distance from normal with worse always positive, so orange always means worse
+    // what the map can show. v: distance from normal with worse always positive, so ochre always means higher
     const MEAS = {
       ur: { name: 'Unemployment vs 2017-19', row: 'Unemployment vs 2017-19', how: 'Color shows how far each state\'s unemployment rate is from its own 2017-19 average.', cap: 2.5, unit: 'pts', v: (s, i) => (s.ur[i] == null || s.nn.ur == null ? null : s.ur[i] - s.nn.ur), lab: (s, i) => (s.ur[i] == null ? null : [p1(s.ur[i]), sg(s.ur[i] - s.nn.ur)]),
         tip: (s, i) => (s.ur[i] == null ? 'No figure this month' : `${p1(s.ur[i])} unemployed<br>${sg(s.ur[i] - s.nn.ur)} points vs its 2017-19 average of ${p1(s.nn.ur)}`), cnt: 'above 2017-19', hi: 'Furthest above 2017-19', lo: 'Furthest below 2017-19', key: ['Higher unemployment than in 2017-19', 'Lower'], what: 'unemployment was higher than its own 2017 to 2019 average', other: 'lower', eps: 0.1, src: 'Unemployment: BLS Local Area Unemployment Statistics, seasonally adjusted; the newest month is preliminary. Each state is compared with its own pre-pandemic average (2017 to 2019). Those were unusually strong years, so a state a little above that mark is not necessarily doing badly. For a broader measure (U-6) that also counts people who want a job but stopped looking, and part-timers who want more hours, open any state.' },
