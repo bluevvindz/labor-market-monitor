@@ -61,6 +61,7 @@ jobs:
           LMM_DATA_DIR: ${{ github.workspace }}/data
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
+          LMM_BUILD_ID: ${{ github.run_id }}-${{ github.run_attempt }} # stamped into /social/post.json so social.yml can tell this deploy is live
         run: npm ci && npm run build && node scripts/check-fetch-targets.mjs
 
       # Wording that reads as machine-written (site/scripts/copy-lint-rules.json) fails the build,
@@ -85,6 +86,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Automatic social post (social.yml): it waits for this deploy to be live, then posts a new month
+  # of state unemployment once, or does nothing. Dispatched, not workflow_run: runs started by the
+  # GITHUB_TOKEN never emit workflow_run.
+  social:
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && vars.SOCIAL_POSTING != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/social.yml/dispatches" -f ref=main -f "inputs[build]=${{ github.run_id }}-${{ github.run_attempt }}"
 
   # A failed build (claim guard or anything else) leaves the last good site live. Say so in one
   # issue, closed again by the next successful build.
