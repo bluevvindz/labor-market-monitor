@@ -15,14 +15,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #151311; --panel: #1f1c19; --ink: #efebe5; --mute: #a69e94; --rule: #3a352f; --soft: #26221e;
+    --page: #151311; --panel: #151311; --ink: #efebe5; --mute: #a69e94; --rule: #3a352f; --soft: #26221e;
     --brick: #ff6f52; --slate: #7fb3dc; --ochre: #e0b35c; --green: #84c890; --band: rgba(255, 255, 255, 0.06); --focus: #7fb3dc; --hot: #ff9a4d; --cool: #4cc3bd;
     --d3: #c9d3df; --d2: #8696aa; --d1: #46505e; --d0: #34302b; --u1: #6b5410; --u2: #c08f14; --u3: #f2c84b;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #151311; --panel: #1f1c19; --ink: #efebe5; --mute: #a69e94; --rule: #3a352f; --soft: #26221e;
+  --page: #151311; --panel: #151311; --ink: #efebe5; --mute: #a69e94; --rule: #3a352f; --soft: #26221e;
   --brick: #ff6f52; --slate: #7fb3dc; --ochre: #e0b35c; --green: #84c890; --band: rgba(255, 255, 255, 0.06); --focus: #7fb3dc; --hot: #ff9a4d; --cool: #4cc3bd;
   --d3: #c9d3df; --d2: #8696aa; --d1: #46505e; --d0: #34302b; --u1: #6b5410; --u2: #c08f14; --u3: #f2c84b;
 }
@@ -273,3 +273,12 @@ footer .ask { margin-top: 6px; }
 .stepkey .sk-bar i { display: block; width: auto; height: 10px; margin: 0 0 4px; border-radius: 0; }
 .stepkey .sk-bar span { margin: 0; white-space: nowrap; font-size: 12px; }
 .stepkey .sk-ends { display: flex; justify-content: space-between; font-weight: 700; margin-top: 4px; gap: 10px; }
+/* small-state boxes and county numbers sit on fixed step colours: black or white by the fill, in either theme */
+.usmap .um-small g > text { fill: #111; }
+.usmap .um-small g.on-dark > text { fill: #fff; }
+.usmap .um-cnums text { fill: #111; stroke: rgba(255,255,255,.55); }
+.usmap .um-cnums text.on-dark { fill: #fff; stroke: rgba(0,0,0,.35); }
+@media (max-width: 560px) {
+  .stepkey .sk-bar span { white-space: normal; font-size: 10.5px; overflow-wrap: anywhere; }
+}
+.sk-county { margin: 12px 0 4px; font-size: 12.5px; font-weight: 700; }

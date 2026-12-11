@@ -76,6 +76,8 @@ const NOTE = history
     // each measure's newest month with a figure for nearly every state; the replay starts as the pandemic hit
     const spanOf = (m) => { const full = (i) => D.states.filter((s) => MEAS[m].v(s, i) != null).length >= 48; let b = M.length - 1; while (b > 0 && !full(b)) b--; let a = Math.max(0, iOf(HIST ? '2000-01' : '2020-01')); while (a < b && !full(a)) a++; return [a, b]; };
     let me, first, last, CAP;
+    // counties swing far more than states (Colorado's run from 3.4% to 8.8%), so their steps are 0.1, 1 and 2 points
+    const COUNTY_CAP = 5;
     const sg = (v, d = 1) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; };
     // within a tenth of a point of normal counts as about normal
     const side = (v) => (v == null ? null : v > 0.1 ? 'above' : v < -0.1 ? 'below' : 'near');
@@ -92,7 +94,7 @@ const NOTE = history
     const map = usMap($('usmap'), G, {
       base, label: 'Map of US states, shaded by the measure picked beside it',
       color: (v) => divColor(v, CAP, me.eps),
-      countyColor: (c) => (S.m !== 'ur' ? 'rgba(0,0,0,0)' : c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, MEAS.ur.cap, MEAS.ur.eps)),
+      countyColor: (c) => (S.m !== 'ur' ? 'rgba(0,0,0,0)' : c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, COUNTY_CAP, MEAS.ur.eps)),
       tip: (a) => { const x = by.get(a); return `<b>${esc(x.name)}</b>, ${monthName(M[t])}<br>${me.tip(x, t)}`; },
       countyValues: countyData,
       countyTip: (f, name, cv) => `<b>${esc(name)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
@@ -212,7 +214,7 @@ const NOTE = history
       $('say').textContent = headline();
       drawSide(animate);
     }
-    function drawKey() { $('key').innerHTML = `${stepKey(CAP, me.eps, me.unit, me.key)}${S.s && S.m === 'urn' ? '<span>Counties are colored only in the vs 2017-19 view; tap one for its numbers.</span>' : S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment vs 2017-19 to color counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; $('mhow').textContent = me.how || ''; }
+    function drawKey() { $('key').innerHTML = `${stepKey(CAP, me.eps, me.unit, me.key, S.m === 'post' ? 100 : undefined)}${S.s && S.m === 'ur' ? `<p class="sk-county">Counties vary more, so they use wider steps:</p>${stepKey(COUNTY_CAP, MEAS.ur.eps, 'pts', ['County higher than in 2017-19', 'Lower'])}` : ''}${S.s && S.m === 'urn' ? '<span>Counties are colored only in the vs 2017-19 view; tap one for its numbers.</span>' : S.s && S.m !== 'ur' ? '<span>County figures are published for unemployment only: pick Unemployment vs 2017-19 to color counties, or tap one for its numbers.</span>' : ''}`; $('msrc').textContent = me.src; $('mhow').textContent = me.how || ''; }
     drawKey();
 
     // first visit: a three-second sweep from the pandemic to today, then it stays put on today

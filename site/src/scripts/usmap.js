@@ -32,19 +32,24 @@ export function divColor(v, cap, eps) {
   return css(STEP_VAR[k]) || STEP_FALLBACK[k];
 }
 // light label text wherever the fill is dark, in either theme (read from the fill's own luminance)
-export function onDark(v, cap, eps) {
-  let c = divColor(v, cap, eps);
+export function onDark(v, cap, eps) { return darkFill(divColor(v, cap, eps)); }
+export function darkFill(fill) {
+  let c = fill || '';
   if (!c.startsWith('#')) c = css('--page') || '#ffffff'; // no figure: the label sits on the page colour
   const [r, g, b] = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
 }
 const fmtStep = (x, unit) => `${+x.toFixed(2)}${unit === '%' ? '%' : ''}`;
+const unitWord = (unit) => (unit === 'pts' ? ' (points)' : unit === '%' ? ' (%)' : '');
 // the key: seven swatches, lower on the left, higher on the right, each with its range
-export function stepKey(cap, eps, unit, words) {
+// index: print ranges on the measure's own scale where v = index - value (job postings: v = 100 - postings)
+export function stepKey(cap, eps, unit, words, index) {
   const [a, b, c] = steps(cap, eps), f = (x) => fmtStep(x, unit);
   const m = (x) => `−${f(x)}`, p = (x) => `+${f(x)}`;
-  const cells = [[-3, `below ${m(c)}`], [-2, `${m(b)} to ${m(c)}`], [-1, `${m(a)} to ${m(b)}`], [0, `within ${f(a)}`], [1, `${p(a)} to ${p(b)}`], [2, `${p(b)} to ${p(c)}`], [3, `above ${p(c)}`]];
-  return `<div class="stepkey"><div class="sk-bar">${cells.map(([k, t]) => `<span><i style="background:${css(STEP_VAR[k]) || STEP_FALLBACK[k]}"></i>${t}</span>`).join('')}</div><div class="sk-ends"><span>← ${esc(words[1])}</span><span>${esc(words[0])} →</span></div></div>`;
+  const cells = index != null
+    ? [[-3, `over ${index + c}`], [-2, `${index + b}–${index + c}`], [-1, `${index + a}–${index + b}`], [0, `${index - a}–${index + a}`], [1, `${index - b}–${index - a}`], [2, `${index - c}–${index - b}`], [3, `under ${index - c}`]]
+    : [[-3, `below ${m(c)}`], [-2, `${m(b)} to ${m(c)}`], [-1, `${m(a)} to ${m(b)}`], [0, `within ${f(a)}`], [1, `${p(a)} to ${p(b)}`], [2, `${p(b)} to ${p(c)}`], [3, `above ${p(c)}`]];
+  return `<div class="stepkey"><div class="sk-bar">${cells.map(([k, t]) => `<span><i style="background:${css(STEP_VAR[k]) || STEP_FALLBACK[k]}"></i>${t}</span>`).join('')}</div><div class="sk-ends"><span>← ${esc(words[1])}</span><span>${esc(words[0])}${index != null ? '' : unitWord(unit)} →</span></div></div>`;
 }
 
 export function usMap(box, geo, opts) {
@@ -89,7 +94,7 @@ export function usMap(box, geo, opts) {
 
   function paint() {
     for (const [a, p] of sp) { const v = vals.get(a); p.setAttribute('fill', opts.color(v)); }
-    for (const g of gSmall.querySelectorAll('g')) { g.querySelector('rect').setAttribute('fill', opts.color(vals.get(g.dataset.a))); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
+    for (const g of gSmall.querySelectorAll('g')) { const fill = opts.color(vals.get(g.dataset.a)); g.querySelector('rect').setAttribute('fill', fill); g.classList.toggle('on-dark', darkFill(fill)); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
     // the number on each state, like an election-night map; states too small to hold it use the boxes or hover
     const px = box.clientWidth / W, narrow = box.clientWidth < 560;
     // zoomed in on a measure with no county figures: one big number on the state itself
@@ -158,7 +163,8 @@ export function usMap(box, geo, opts) {
     const k = W / vb[2], px = (box.clientWidth / W) * k;
     gCN.innerHTML = countyGeo.map((c, i) => {
       const t = opts.countyLabel(countyVals.get(c.fips)); if (!t || c.w * px < 30) return '';
-      return `<text x="${c.c[0]}" y="${c.c[1]}" style="animation-delay:${reduced() ? 0 : 700 + (i % 20) * 15}ms">${esc(t)}</text>`;
+      const dk = opts.countyColor ? darkFill(opts.countyColor(countyVals.get(c.fips))) : false;
+      return `<text class="${dk ? 'on-dark' : ''}" x="${c.c[0]}" y="${c.c[1]}" style="animation-delay:${reduced() ? 0 : 700 + (i % 20) * 15}ms">${esc(t)}</text>`;
     }).join('');
   }
 

@@ -93,6 +93,8 @@ const the = abbr === 'DC' ? 'the ' : '';
     const sg = (v, d = 1) => { const r = +v.toFixed(d); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(d)}`; };
     // same 7 steps as the homepage map: 0.1, 0.5 and 1.0 points either side of the 2017-19 average
     const CAP = 2.5, EPS = 0.1;
+    // counties swing far more than states, so their steps are wider: 0.1, 1 and 2 points
+    const COUNTY_CAP = 5;
     const gap = (s) => (s.ur[t] == null || s.n.ur == null ? null : s.ur[t] - s.n.ur);
     const bands = D.eras.filter((e) => e.kind === 'recession' || e.kind === 'regime');
 
@@ -111,7 +113,7 @@ const the = abbr === 'DC' ? 'the ' : '';
     const map = usMap($('usmap'), G, {
       base, label: `Map of ${S.name}'s counties`, noBack: true,
       color: (x) => divColor(x, CAP, EPS),
-      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, CAP, EPS)),
+      countyColor: (c) => (c == null || c.ur_latest == null || c.ur_normal == null ? 'rgba(127,127,127,.12)' : divColor(c.ur_latest - c.ur_normal, COUNTY_CAP, EPS)),
       countyValues: async () => countyMap,
       countyTip: (f, nm, cv) => `<b>${esc(nm)}</b><br>${countyLines(cv?.get(f), monthName).join('<br>') || 'No figures published'}`,
       countyLabel: (c) => (c?.ur_latest == null ? null : c.ur_latest.toFixed(1)),
@@ -132,7 +134,7 @@ const the = abbr === 'DC' ? 'the ' : '';
       $('cpick').innerHTML += [...cnames].sort((a, b) => a[1].localeCompare(b[1])).map(([f, n]) => `<option value="${f}">${esc(n)}</option>`).join('');
       $('cpick').addEventListener('change', () => { const f = $('cpick').value; showCounty(f, cnames.find((c) => c[0] === f)?.[1] || ''); });
     }
-    $('key').innerHTML = stepKey(CAP, EPS, 'pts', ['Higher unemployment than in 2017-19', 'Lower']);
+    $('key').innerHTML = `<p class="sk-county">Counties, against the same month in 2017-19:</p>${stepKey(COUNTY_CAP, EPS, 'pts', ['Higher unemployment than in 2017-19', 'Lower'])}`;
     $('county-note').textContent = countyMap ? 'Hover or tap a county for its numbers. Click another state to go to its page.' : 'County rates will appear here once the county data is published. Click another state to go to its page.';
 
     // ---- side panel ----
