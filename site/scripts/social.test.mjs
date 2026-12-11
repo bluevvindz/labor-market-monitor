@@ -23,8 +23,8 @@ test('fits X and Bluesky even with the longest names, and keeps the caveat', () 
   const p = buildPost(fake((n) => (long.includes(n) ? 2 - long.indexOf(n) * 0.1 : -0.3)));
   assert.ok(p, 'post built');
   assert.ok(xLength(p.text) <= 280 && bskyLength(p.text) <= 300, `${xLength(p.text)} / ${bskyLength(p.text)}`);
-  assert.match(p.text, /Those were strong years/);
-  assert.match(p.text, /pre-pandemic average \(2017–19\)/);
+  assert.match(p.text, /Pre-pandemic 2017–19 unemployment was unusually low\. BLS; Oct\. preliminary\./);
+  assert.match(p.text, /within 0\.1 pt in \d+/);
   assert.doesNotMatch(p.text, /normal/i);
   assert.match(p.text, /jobs\.secondorderdata\.com$/);
   assert.deepEqual(lintHits(p.text + p.alt), []);
@@ -34,13 +34,18 @@ test('no post when a state is missing', () => {
   assert.equal(buildPost(fake(() => 0.5, ['Texas'])), null);
 });
 
-test('good months post too (no bias toward bad news)', () => {
-  const one = buildPost(fake((n) => (n === 'Ohio' ? 1 : -1)));
-  assert.match(one.text, /in 1 of 50 states plus DC, below in 50\./);
-  assert.match(one.text, /Furthest above: Ohio \+1\.0 pts\./);
-  const none = buildPost(fake(() => -1));
-  assert.match(none.text, /in none of the 50 states or DC, below in 51\./);
-  assert.doesNotMatch(none.text, /Furthest above/);
+test('good months post too (no bias toward bad news), and both ends are named', () => {
+  const one = buildPost(fake((n) => (n === 'Ohio' ? 1 : n === 'Utah' ? -1.5 : -1)));
+  assert.match(one.text, /in 1 of the 50 states and DC, below in 50, within 0\.1 pt in 0\./);
+  assert.match(one.text, /Range: Utah −1\.5 pts to Ohio \+1\.0\./);
+  const none = buildPost(fake((n) => (n === 'Utah' ? -1.5 : -1)));
+  assert.match(none.text, /in none of the 50 states or DC, below in 51/);
+  assert.match(none.text, /Furthest below: Utah −1\.5 pts\./);
+});
+
+test('a tie at one decimal names both states, never just one', () => {
+  const p = buildPost(fake((n) => (n === 'Alaska' ? -1.8 : n === 'Mississippi' ? -1.81 : n === 'Ohio' ? 1 : 0)));
+  assert.match(p.text, /Range: Mississippi and Alaska −1\.8 pts to Ohio \+1\.0\./);
 });
 
 test('X counts the bare site address as a 23-character link', () => {

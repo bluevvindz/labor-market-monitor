@@ -31,11 +31,11 @@ const path = geoPath();
 // stepped diverging scale, orange = above its 2017-19 average, teal = below (colour-blind safe), as on the site's share map
 const BINS = [
   { lo: 1.0, c: '#a6501a', t: '+1.0 or more' },
-  { lo: 0.5, c: '#dd8a3e', t: '+0.5 to +1.0' },
-  { lo: 0.1, c: '#f4c58f', t: '+0.1 to +0.5' },
-  { lo: -0.1, c: '#e4e2dc', t: 'Within 0.1' },
-  { lo: -0.5, c: '#8cc9c1', t: '−0.1 to −0.5' },
-  { lo: -1.0, c: '#3f9a90', t: '−0.5 to −1.0' },
+  { lo: 0.5, c: '#dd8a3e', t: '+0.5 to <+1.0' },
+  { lo: 0.1, c: '#f4c58f', t: '>+0.1 to <+0.5' },
+  { lo: -0.1, c: '#e4e2dc', t: '−0.1 to +0.1' },
+  { lo: -0.5, c: '#8cc9c1', t: '>−0.5 to <−0.1' },
+  { lo: -1.0, c: '#3f9a90', t: '>−1.0 to −0.5' },
   { lo: -Infinity, c: '#0d5c55', t: '−1.0 or less' },
 ];
 const bin = (d) => (d > 0.1 ? (d >= 1 ? BINS[0] : d >= 0.5 ? BINS[1] : BINS[2]) : d >= -0.1 ? BINS[3] : d > -0.5 ? BINS[4] : d > -1 ? BINS[5] : BINS[6]);
@@ -44,13 +44,14 @@ const sg = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`
 
 const shapes = geos.map((g) => { const s = byName.get(g.properties.name); return `<path d="${path(g)}" fill="${s.gap == null ? '#fff' : bin(s.gap).c}"/>`; }).join('');
 const borders = `<path d="${path({ type: 'GeometryCollection', geometries: geos.map((g) => g.geometry) })}" fill="none" stroke="#fff" stroke-width="0.9"/>`;
-const labels = c.top3.map((s) => { const g = geos.find((x) => x.properties.name === s.name); const [x, y] = path.centroid(g);
+const labels = [...c.top3.slice(0, 2), ...c.bottom.slice(0, 2)].map((s) => { const g = geos.find((x) => x.properties.name === s.name); const [x, y] = path.centroid(g);
   // east of ~x=760 a label would run off the edge, so it reads leftward from the dot
   const e = x > 760;
   return `<circle cx="${x}" cy="${y}" r="3" fill="#111"/><text x="${e ? x - 7 : x + 7}" y="${y - 6}" text-anchor="${e ? 'end' : 'start'}" class="cn">${s.name} ${sg(s.gap)}</text>`; }).join('');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const font = `data:font/woff2;base64,${fs.readFileSync(req.resolve('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')).toString('base64')}`;
 const where = c.above === 51 ? 'all 50 states and DC' : c.above === 0 ? 'none of the 50 states or DC' : `${c.above} of the 50 states and DC`;
+const rest = `It was below in ${c.below}, and within 0.1 point either way in ${c.near}.`;
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:SG;src:url(${font});font-weight:400 900}
@@ -67,12 +68,12 @@ h1{font-size:34px;hyphens:none;line-height:1.1;font-weight:800;letter-spacing:-.
 </style></head><body>
 <div class="top"><span>Second Order Data · Jobs</span><span>${esc(P.month_label)} · state unemployment</span></div>
 <div class="row"><div class="left">
-<h1>Unemployment was above its pre&#8209;pandemic average in ${where}</h1>
-<p class="dek">Each state's unemployment rate in ${esc(P.month_label)}, minus that same state's average for 2017 to 2019, in percentage points.</p>
-<div class="key"><p class="kt">Points above or below its own 2017–19 average</p>${BINS.map((b) => `<div><i style="background:${b.c}"></i><b>${b.n}</b>${b.t}</div>`).join('')}</div>
+<h1>In ${where}, unemployment was above the state's 2017–19 average</h1>
+<p class="dek">${rest} Each state's unemployment rate in ${esc(P.month_label)}, minus that same state's average for 2017 to 2019, in percentage points.</p>
+<div class="key"><p class="kt">Points above or below the state's own 2017–19 average</p>${BINS.map((b) => `<div><i style="background:${b.c}"></i><b>${b.n}</b>${b.t}</div>`).join('')}</div>
 </div>
 <svg viewBox="-10 -20 990 640" width="700" height="452">${shapes}${borders}${labels}</svg></div>
-<div class="foot"><span>Source: BLS Local Area Unemployment Statistics, seasonally adjusted; the newest month is preliminary. 2017 to 2019 had unusually low unemployment, so a little above it is common. State figures are estimates and can be off by a few tenths of a point.</span><b>jobs.secondorderdata.com</b></div>
+<div class="foot"><span>Source: BLS Local Area Unemployment Statistics, seasonally adjusted; the newest month is preliminary. 2017 to 2019 (before the pandemic) had unusually low unemployment. State figures are estimates and can be off by a few tenths of a point.</span><b>jobs.secondorderdata.com</b></div>
 </body></html>`;
 
 const { chromium } = req('playwright');
