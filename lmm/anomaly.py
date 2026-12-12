@@ -398,19 +398,136 @@ def active_holds() -> dict[str, list[dict]]:
 GOLDEN_KIND = {"bls_series": None, "claims_combined": "claims", "bfs": "bfs", "wage_tracker": "wgt", "qcew_areas": "qcew", "stalt": "stalt"}
 
 
+HOLD_COLUMNS = ["hold_id", "source_table", "kind", "column_name", "period", "value", "series_key", "place", "fips",
+                "measure", "measure_label", "previous", "ratio", "first_flagged", "publisher", "reason"]
+
+PUBLISHER = {"bls_series": "BLS", "sae": "BLS", "laus_state": "BLS", "laus_metro": "BLS", "laus_county": "BLS",
+             "qcew_areas": "BLS", "stalt": "BLS", "bfs": "Census Bureau", "claims_combined": "Labor Department",
+             "wage_tracker": "Atlanta Fed", "indeed_postings": "Indeed Hiring Lab", "indeed_sector": "Indeed Hiring Lab",
+             "indeed_state": "Indeed Hiring Lab", "indeed_metro": "Indeed Hiring Lab", "indeed_ai": "Indeed Hiring Lab"}
+
+
+def _g(v) -> str:
+    return f"{float(v):,.2f}".rstrip("0").rstrip(".") if v is not None else "n/a"
+
+
+def reason_text(h: dict) -> str:
+    """Why the value is held, in words. Automatic holds are not judged wrong: they await a check."""
+    return f"Moved from {_g(h.get('previous'))} to {_g(h.get('value'))}, about {_g(h.get('ratio'))} times the series' usual move."
+
+BLS_MEASURE = {"layoffs_rate": "layoffs and discharges per 100 jobs", "hires_rate": "hires per 100 jobs",
+               "openings_rate": "job openings rate", "quits_rate": "quits per 100 jobs", "employees": "payroll jobs",
+               "unemployment_rate": "unemployment rate"}
+LAUS_MEASURE = {"unemployment_rate": "unemployment rate", "participation_rate": "labor force participation rate",
+                "emp_pop_ratio": "employment-population ratio"}
+
+
+def _lookups() -> dict:
+    """Names for the codes a hold can carry. Any table missing (e.g. in a fixture) just gives no name."""
+    out: dict = {"series": {}, "industry": {}, "state_fips": {}, "state_abbr": {}, "area": {}, "metro": {}}
+    with open(SEEDS_DIR / "bls_series.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            out["series"][r["series_id"]] = r
+            if r["program"] == "ces":
+                out["industry"].setdefault(r["industry_code"], r["name"])
+    with open(SEEDS_DIR / "states.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            out["state_fips"][r["fips"]] = r["name"]
+            out["state_abbr"][r["abbr"]] = (r["fips"], r["name"])
+    for table, code, name in (("sae_areas", "code", "name"), ("laus_areas", "area_code", "area_name")):
+        df = _read(table)
+        if not df.empty and code in df and name in df:
+            out["area"].update({str(k): str(v) for k, v in zip(df[code], df[name], strict=True)})
+    df = _read("indeed_metro")
+    if not df.empty and "metro" in df:
+        out["metro"].update({str(k): str(v) for k, v in zip(df["cbsa_code"], df["metro"], strict=True)})
+    return out
+
+
+def describe(h: dict, lk: dict) -> dict:
+    """Plain place and measure names for one hold, so the public list says what is held, not just an id.
+    Where a name can't be found, the raw code is shown rather than nothing."""
+    t, key = h["table"], h.get("key") or {}
+    place, fips, measure, label = None, None, h["column"], h["column"]
+    if t == "bls_series":
+        sid = key.get("series_id", "")
+        r = lk["series"].get(sid)
+        if r:
+            measure = r["measure"]
+            label = BLS_MEASURE.get(r["measure"], r["measure"].replace("_", " "))
+            if r["program"].endswith("_state"):
+                fips, place = r["industry_code"], r["name"]
+            else:
+                place = "United States"
+                if r["program"] in ("ces", "jolts") and r["name"] not in ("Total nonfarm",):
+                    label = f"{label}, {r['name']}"
+        else:
+            place, label = "United States", f"BLS series {sid}"
+    elif t == "sae":
+        sf, area = key.get("state_fips", ""), key.get("area_code", "")
+        fips = sf
+        place = lk["state_fips"].get(sf, sf) if area == "00000" else lk["area"].get(area, f"area {area}")
+        label = f"payroll jobs in thousands, {lk['industry'].get(key.get('industry_code', ''), key.get('industry_code'))}"
+        measure = "employees"
+    elif t.startswith("laus_"):
+        area = key.get("area_code", "")
+        place = lk["area"].get(area) or lk["state_fips"].get(area[2:4] if t == "laus_state" else "", area)
+        if t == "laus_county" and len(area) == 5:
+            fips = area[:2]
+        measure = key.get("measure", h["column"])
+        label = LAUS_MEASURE.get(measure, measure.replace("_", " "))
+    elif t == "bfs":
+        geo = key.get("geo", "")
+        fips, place = lk["state_abbr"].get(geo, (None, "United States" if geo == "US" else geo))
+        label = "new business applications" if key.get("series") == "BA_BA" else f"business applications ({key.get('series')})"
+        measure = "business_applications"
+    elif t == "indeed_metro":
+        place = lk["metro"].get(key.get("cbsa_code", ""), f"metro {key.get('cbsa_code')}")
+        label, measure = "Indeed job postings index", "postings_index"
+    elif t == "indeed_state":
+        fips, place = lk["state_abbr"].get(key.get("state", ""), (None, key.get("state")))
+        label, measure = "Indeed job postings index", "postings_index"
+    elif t.startswith("indeed_"):
+        place = "United States"
+        label = "Indeed AI share of postings" if t == "indeed_ai" else "Indeed job postings index" + (
+            f", {key['sector']}" if key.get("sector") else "")
+    elif t == "claims_combined":
+        place = "United States"
+        label = "new jobless claims" if h["column"] == "ic_sa" else "continued jobless claims"
+    elif t == "wage_tracker":
+        place, label = "United States", f"wage growth, {key.get('series', '')}".rstrip(", ")
+    elif t == "qcew_areas":
+        area = key.get("area_fips", "")
+        fips = area[:2] if len(area) == 5 else None
+        place = lk["area"].get(area) or lk["state_fips"].get(area[:2], area)
+        label = "jobs, change over a year (QCEW)"
+    series_key = "|".join(f"{k}={v}" for k, v in sorted(key.items()))
+    return {"place": place, "fips": fips, "measure": measure, "measure_label": label, "series_key": f"{t}|{h['column']}|{series_key}"}
+
+
 def holds_table() -> pd.DataFrame:
-    """Current holds as a warehouse table, so tests can tell a held value from a missing one."""
+    """Current holds as a warehouse table, so tests can tell a held value from a missing one and the
+    public list of held values (fct_suppressed_values) can name each one."""
     rows = []
-    for h in load_state().get("holds", []):
+    holds = load_state().get("holds", [])
+    lk = _lookups() if holds else {}
+    for h in holds:
         kind = GOLDEN_KIND.get(h["table"])
         if h["table"] == "bls_series":
             sid = h["key"].get("series_id", "")
             kind = "ces" if sid.startswith("CE") else "jolts" if sid.startswith("JT") else "cps" if sid.startswith("LN") else "bls"
         elif h["table"] == "sae":  # golden kinds for State and Metro CES: statewide vs metro areas
             kind = "sae_state" if h["key"].get("area_code") == "00000" else "sae_metro"
+        try:
+            d = describe(h, lk)
+        except Exception as e:  # noqa: BLE001 - a naming problem must not stop the load; the id still lists it
+            log.error("could not name hold %s: %s", h.get("id"), e)
+            d = {"place": None, "fips": None, "measure": h["column"], "measure_label": h["column"], "series_key": h["id"]}
         rows.append({"hold_id": h["id"], "source_table": h["table"], "kind": kind or h["table"],
-                     "column_name": h["column"], "period": h["period"], "value": h["value"]})
-    return pd.DataFrame(rows, columns=["hold_id", "source_table", "kind", "column_name", "period", "value"])
+                     "column_name": h["column"], "period": h["period"], "value": h["value"], **d,
+                     "previous": h.get("previous"), "ratio": h.get("ratio"), "first_flagged": h.get("first_flagged"),
+                     "publisher": PUBLISHER.get(h["table"], h["table"]), "reason": reason_text(h)})
+    return pd.DataFrame(rows, columns=HOLD_COLUMNS)
 
 
 QCEW_EMP_COLS = ["oty_month3_emplvl_pct_chg", "month1_emplvl", "month2_emplvl", "month3_emplvl"]

@@ -18,7 +18,9 @@ const period = (d) => (d.latest_period == null ? 'n/a' : quarterly(d) ? quarter(
 const files = man.datasets.filter((d) => d.name !== 'data_dates');
 const latestOf = (k) => dates.find((d) => d.dataset === k)?.latest_period ?? null;
 const stJ = latestOf('jolts_state'), natJ = latestOf('jolts');
-const held = rows('suppressed_values');
+// every held value, automatic or reviewed (fct_suppressed_values), newest first
+const held = [...rows('suppressed_values')].sort((a, b) => String(b.month).localeCompare(String(a.month)) || String(a.place).localeCompare(String(b.place)));
+const weekly = (h) => /^(indeed|claims)/.test(String(h.source_table || ''));
 const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs end in ${monthLabel(stJ)}, while the national ones run to ${monthLabel(natJ)}: in 2026 BLS moved its state JOLTS release from monthly to once a year.` : '';
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
@@ -30,11 +32,11 @@ const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs 
   </table></div>
 
   {held.length > 0 && <>
-    <h2 class="band">Values we hold back</h2>
-    <p>These numbers were published by the source but sit far outside their usual range, so the site leaves them out. We can't confirm they are wrong. A person reviewed each one; if the source revises a value, the hold lapses and the new value is checked again.</p>
+    <h2 class="band" id="held">Values we hold back ({held.length})</h2>
+    <p>These numbers were published by the source but moved far more than that series usually does, so the site leaves them out of its charts and downloads. We can't confirm they are wrong. Each stays out until the next release confirms the new level, the source revises it, or a person reviews it; the list below is every value held right now. A held month also leaves a gap in any average that includes it: the state layoff and hiring maps use 3-month averages, so one held month blanks three of them.</p>
     <div class="scroll"><table>
-      <thead><tr><th>Where</th><th>Month</th><th class="n">Published value</th><th>Why</th></tr></thead>
-      <tbody>{held.map((h) => <tr><td>{h.place || h.fips}, {({ layoffs_rate: 'layoffs rate, % of jobs', hires_rate: 'hires rate, % of jobs', openings_rate: 'job openings rate, %' })[h.measure] || h.measure}</td><td>{monthLabel(h.month)}</td><td class="n">{h.value}</td><td>{h.reason}</td></tr>)}</tbody>
+      <thead><tr><th>Where</th><th>What</th><th>Period</th><th class="n">Published value</th><th class="n">Period before</th><th>Status and why</th></tr></thead>
+      <tbody>{held.map((h) => <tr><td>{h.place || h.fips || 'n/a'}</td><td>{h.measure_label || h.measure}</td><td>{weekly(h) ? dayLabel(h.month) : monthLabel(h.month)}</td><td class="n">{h.value}</td><td class="n">{h.previous ?? 'n/a'}</td><td><b>{h.status === 'held after review' ? `Held after review (${dayLabel(h.reviewed)})` : 'Held automatically, not yet reviewed'}.</b> {h.reason} Source: {h.publisher || 'BLS'}.</td></tr>)}</tbody>
     </table></div>
   </>}
 

@@ -154,6 +154,13 @@ def cmd_run(args) -> int:
         report["dbt"] = tr.build(golden=not args.offline, waiting=waiting_without_data(report["ingest"], report["load"]))
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
+    # A required (critical) source that failed this run blocks the publish too: the public files,
+    # the raw snapshot and each source's timestamps then stay at the last good run (the workflow
+    # commits only the run log), so a timeout can never be promoted as a fresh release (audit 03).
+    critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
+    if critical_failed and report["dbt"].get("ok"):
+        report["dbt"] = {**report["dbt"], "ok": False,
+                         "errors": [{"node": "ingest", "message": "required source failed: " + ", ".join(critical_failed)}]}
     if report["dbt"].get("ok"):
         if not args.no_publish:
             report["export"] = exp.export()
@@ -163,7 +170,6 @@ def cmd_run(args) -> int:
         report["gate"] = "blocked"
         log.error("publish gate BLOCKED: public data left at last good version")
     report["stale"] = stale_sources()
-    critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"
