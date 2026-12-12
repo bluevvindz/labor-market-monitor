@@ -99,7 +99,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
     if (!['jobs', 'lay', 'hire'].includes(S.h)) S.h = DEF.h;
     const $ = (id) => document.getElementById(id);
-    const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and firings' };
+    const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and discharges' };
 
     // eras that end before the data starts (the 1990-91 recession) get no chip
     const eras = [{ id: 'all', label: 'Since 2000', start: M[0], end: null }, { id: 'last3', label: 'Last 3 years', start: M[Math.max(0, last - 36)], end: null }, ...D.eras.filter((e) => !e.end || e.end >= M[0])];
@@ -230,7 +230,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
           const full = b >= 0 && jo.rates.layoffs_rate.slice(a, b + 1).every((v) => v != null);
           if (full && a >= M.indexOf(S.from)) {
             const lay = mean(jo.rates.layoffs_rate, M[a], M[b]), hir = mean(jo.rates.hires_rate || [], M[a], M[b]);
-            s += ` ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'It' : `Its wider group, ${jo.name},`} laid off ${lay.toFixed(1)}% of its workers a month over the six months to ${monthName(M[b])} (${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019).${hir != null && jo.normal.hires_rate != null ? ` It hired ${hir.toFixed(1)}% a month (${jo.normal.hires_rate.toFixed(1)}% in 2017 to 2019).` : ''}`;
+            s += ` ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'It' : `Its wider group, ${jo.name},`} had layoffs and discharges equal to ${lay.toFixed(1)}% of its payroll jobs a month over the six months to ${monthName(M[b])} (${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019).${hir != null && jo.normal.hires_rate != null ? ` Hires equalled ${hir.toFixed(1)}% a month (${jo.normal.hires_rate.toFixed(1)}% in 2017 to 2019).` : ''}`;
           }
         }
         $('summary').textContent = s;
@@ -257,7 +257,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         if (!jo.rates[k]) continue;
         const ss = [{ name: jo.name, color: css('--brick'), values: jo.rates[k] }];
         if (jy && jy !== jo && jy.rates[k]) ss.push({ name: jy.name, color: css('--slate'), values: jy.rates[k] });
-        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 average', label: '2017-19 average', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 average', label: '2017-19 average', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of workers each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
+        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 average', label: '2017-19 average', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 average', label: '2017-19 average', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of payroll jobs each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
       }
 
       // ranking: every industry at the chosen level, change over the window

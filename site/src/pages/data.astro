@@ -28,10 +28,10 @@ const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs 
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
   <h1>Data dates and downloads</h1>
-  <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it, and "Late" means its newest data is older than that source usually is when we check. "Last checked" is when we last fetched it successfully; the site itself may be rebuilt more often. {stateLag}</p>
+  <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it. "Late: nothing newer yet" means the newest data we have from that source is older than we allow for it; "Late: our fetch failing" means our recent downloads failed. "Last checked" is when we last fetched it successfully; the site itself may be rebuilt more often. {stateLag}</p>
   <div class="scroll band"><table>
     <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Last checked</th><th class="n">Series</th></tr></thead>
-    <tbody>{dates.map((d) => { const f = fresh(d); return <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}{f.late && <><br /><b class="small">{f.late.reason === 'data_age' ? 'Late: nothing newer yet' : 'Late: fetch failing'}</b></>}</td><td class="n">{f.lastChecked ? dayLabel(f.lastChecked) : 'n/a'}</td><td class="n">{d.series}</td></tr>; })}</tbody>
+    <tbody>{dates.map((d) => { const f = fresh(d); return <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}{f.late && <><br /><b class="small">{f.late.reason === 'data_age' ? 'Late: nothing newer yet' : 'Late: our fetch failing'}</b></>}</td><td class="n">{f.lastChecked ? dayLabel(f.lastChecked) : 'n/a'}</td><td class="n">{d.series}</td></tr>; })}</tbody>
   </table></div>
 
   {held.length > 0 && <>

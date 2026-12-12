@@ -40,9 +40,9 @@ export function lateNote(name, label) {
   const { late, lastChecked } = sourceFreshness(name);
   if (!late) return '';
   if (late.reason === 'data_age') {
-    return `${label}'s newest data is from ${dayLabel(late.last_data_date)}, ${late.data_age_days} days old at our last run, more than the ${late.max_data_age_days} days we allow before calling it late. Last fetched ${dayLabel(lastChecked)}.`;
+    return `The newest ${label} data we have is from ${dayLabel(late.last_data_date)}, ${late.data_age_days} days old at our last run, more than the ${late.max_data_age_days} days we allow before we flag it. Last fetched ${dayLabel(lastChecked)}.`;
   }
-  return `We could not fetch ${label} lately: last successful check ${lastChecked ? dayLabel(lastChecked) : 'never'}.`;
+  return `Our recent fetches of ${label} data failed; last successful fetch ${lastChecked ? dayLabel(lastChecked) : 'never'}.`;
 }
 
 export const ym = (iso) => String(iso).slice(0, 7);

@@ -45,7 +45,7 @@ export function GET({ site }) {
   const { late } = sourceFreshness('bls');
   if (stat && late) {
     stat.stale = true;
-    stat.stale_reason = late.reason === 'data_age' ? `BLS has published nothing newer than ${monthLabel(late.last_data_date)} yet.` : 'Our last BLS fetches failed; this is the last good reading.';
+    stat.stale_reason = late.reason === 'data_age' ? `Our newest BLS data is older than we allow; this reading runs to ${monthLabel(h.through)}.` : `Our recent BLS fetches failed; this is the last good reading, to ${monthLabel(h.through)}.`;
   }
   // checked_at moves only with a validated, published pipeline run (the manifest is written on export)
   const checked = manifest().generated_at || null;

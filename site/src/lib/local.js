@@ -1,6 +1,7 @@
 // Build-time shaping of the state, metro and county data (LAUS, State and Metro CES, Indeed, state
 // JOLTS) for the state profiles and the national maps. One shared month axis (2000-01 on); arrays
 // align with it and hold null where there is no estimate (e.g. October 2025, never published).
+import { stateJolts } from './statejolts.js';
 import { rows, ym } from './data.js';
 
 export const INDUSTRIES = [
@@ -87,7 +88,7 @@ export function local() {
       j.months.push(ym(r.month)); j.hires_rate.push(r1(r.hires_rate)); j.layoffs_rate.push(r1(r.layoffs_rate)); j.openings_rate.push(r1(r.openings_rate));
     }
   }
-  for (const [fips, j] of jolts) states.get(fips).jolts = { ...j, note: 'BLS moved state JOLTS to an annual release in 2026, so state rates stop at December 2025.' };
+  for (const [fips, j] of jolts) states.get(fips).jolts = { ...j, note: `BLS moved state JOLTS to an annual release in 2026, so state rates stop at ${stateJolts(j.months.at(-1)).label} until the next annual release.` };
 
   const info = new Map(rows('local_metros').map((m) => [m.cbsa, m]));
   const series = new Map();

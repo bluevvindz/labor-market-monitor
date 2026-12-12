@@ -4,6 +4,8 @@
 // annual release updates it, and a release that hasn't come out by the end of August is called late.
 // The latest month is always a December; claims.js blocks the build if it isn't.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// release dates we checked on the BLS schedule; add each new one when it lands
+export const RELEASED = { 2025: 'July 22, 2026' };
 export const DUE_MONTH = 7;      // July: when the 2025 annual release came out
 export const LATE_AFTER = '-08-31';
 
@@ -19,7 +21,7 @@ export function stateJolts(lastMonth, today = new Date().toISOString().slice(0, 
 export function stateJoltsNote(lastMonth, history, today) {
   const j = stateJolts(lastMonth, today);
   if (!j.last) return 'BLS publishes state layoff and hiring data once a year; none is loaded yet.';
-  const late = j.late ? ` The release covering ${j.nextYear} was expected by summer ${j.nextYear + 1} and is not out yet.` : ` The ${j.nextYear} months are due in mid ${j.nextYear + 1}.`;
+  const late = j.late ? ` We don't have the ${j.nextYear} months yet; the previous annual release came out in July, so we expected them by the end of August ${j.nextYear + 1}.` : ` The ${j.nextYear} months are expected around mid ${j.nextYear + 1}${RELEASED[j.year] ? ` (the ${j.year} months came out on ${RELEASED[j.year]})` : ''}.`;
   return history
     ? `BLS now publishes state layoff and hiring data once a year, for the year before, so those two end in ${j.label}.${late} Jobless claims and job postings carry on.`
     : `BLS now publishes state layoff and hiring data once a year (latest month ${j.label}), so the map uses jobless claims and job postings instead.`;

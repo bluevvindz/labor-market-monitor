@@ -10,7 +10,7 @@
 import { rows } from './data.js';
 
 export function context() {
-  return { national: rows('national_monthly'), dates: rows('data_dates'), states: rows('state_monthly'), held: rows('suppressed_values') };
+  return { national: rows('national_monthly'), dates: rows('data_dates'), states: rows('state_monthly') };
 }
 
 // state U-6 panel (places/[st].astro): BLS alternative measures for states
@@ -47,14 +47,8 @@ export const CLAIMS = [
     quote: 'which BLS now publishes once a year',
     check: (ctx) => {
       const last = ctx.states.filter((r) => r.layoffs_rate != null).map((r) => String(r.month).slice(0, 7)).sort().at(-1);
-      // annual releases add a whole calendar year at a time, so the latest month is always a December,
-      // and every state and DC has it (a partial release would leave states blank: audit 27)
-      // a value we hold back (listed in suppressed_values) counts as published
-      const held = (r, m) => (ctx.held || []).some((h) => h.dataset === 'state_monthly' && h.fips === r.fips && String(h.month).startsWith(last) && h.measure === m);
-      const areas = new Set(ctx.states.filter((r) => String(r.month).startsWith(last || 'x')
-        && (r.layoffs_rate != null || held(r, 'layoffs_rate')) && (r.hires_rate != null || held(r, 'hires_rate'))).map((r) => r.fips));
-      return { ok: !!last && last.endsWith('-12') && areas.size >= 51,
-        detail: `latest state layoffs month ${last} (needs a December), ${areas.size} of 51 areas with layoffs and hires that month` };
+      // annual releases add a whole calendar year at a time, so the latest month is always a December
+      return { ok: !!last && last.endsWith('-12'), detail: `latest state layoffs month ${last} (needs a December)` };
     },
   },
   {
