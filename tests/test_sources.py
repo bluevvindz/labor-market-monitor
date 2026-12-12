@@ -27,3 +27,18 @@ def test_weekly_keeps_last_day_of_each_iso_week():
     df = pd.DataFrame({"date": ["2026-11-02", "2026-11-05", "2026-11-08", "2026-11-09"], "g": "a", "v": [1, 2, 3, 4]})
     out = weekly(df, ["g"])
     assert list(out["date"]) == ["2026-11-08", "2026-11-09"]
+
+
+def test_admin_support_series_matches_its_bls_title():
+    """Audit 06 (Dec 2026): CES6056000001 is NAICS 56, the broad sector (9,058,700 jobs in Nov 2026),
+    not 'Administrative and support services' (NAICS 561, CES6056100001, 8,529,000)."""
+    import csv
+
+    from lmm.core import SEEDS_DIR
+    rows = {r["series_id"]: r for r in csv.DictReader(open(SEEDS_DIR / "bls_series.csv", encoding="utf-8"))}
+    assert rows["CES6056000001"]["industry_code"] == "60560000"
+    assert rows["CES6056000001"]["name"] == "Administrative and support and waste management and remediation services"
+    assert "CES6056100001" not in rows or rows["CES6056100001"]["name"] == "Administrative and support services"
+    gold = [r for r in csv.DictReader(open(SEEDS_DIR / "golden_figures.csv", encoding="utf-8"))
+            if r["kind"] == "ces" and r["code"] == "60560000"]
+    assert {r["month"]: float(r["value"]) for r in gold} == {"2026-11-01": 9058.7, "2025-11-01": 8973.9}

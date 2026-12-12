@@ -34,8 +34,8 @@ const the = abbr === 'DC' ? 'the ' : '';
   </section>
 
   <section class="band grid2">
-    <div class="panel"><h3>Layoffs, % of workers each month</h3><div class="fig short" id="f-lay"></div></div>
-    <div class="panel"><h3>Hiring, % of workers each month</h3><div class="fig short" id="f-hire"></div></div>
+    <div class="panel"><h3>Layoffs and discharges, % of jobs each month</h3><div class="fig short" id="f-lay"></div></div>
+    <div class="panel"><h3>Hires, % of jobs each month</h3><div class="fig short" id="f-hire"></div></div>
   </section>
   <p class="source">3-month averages. Dashed line: {name}'s 2017 to 2019 average. BLS state JOLTS, which BLS now publishes once a year, so these end in <span id="jolts-end">the latest year BLS has published</span>.<span id="jolts-held"></span></p>
 
@@ -160,7 +160,7 @@ const the = abbr === 'DC' ? 'the ' : '';
     for (const [k, id] of [['lay', 'f-lay'], ['hire', 'f-hire']]) {
       const e = lastOf(S[k]);
       if (e < 0) { $(id).textContent = 'No data published.'; continue; }
-      lineChart($(id), { months: M, from: '2001-01', to: M[e], eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of workers', direct: 'refs', label: `${k === 'lay' ? 'Layoffs' : 'Hiring'}, ${S.name}`,
+      lineChart($(id), { months: M, from: '2001-01', to: M[e], eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of jobs', direct: 'refs', label: `${k === 'lay' ? 'Layoffs' : 'Hiring'}, ${S.name}`,
         series: [{ name: S.name, color: css('--brick'), values: S[k].map((_, i) => avg3(S[k], i)) }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: S.n[k] }] });
     }
 
@@ -178,7 +178,7 @@ const the = abbr === 'DC' ? 'the ' : '';
         const pp = (v) => `${v.toFixed(1)}%`;
         const us = UU?.us;
         $('u6-say').textContent = `In ${yearTo}, U-6 in ${THE}${S.name} was ${pp(X.u6[k])}${n.u6 == null ? '' : `, ${sg(X.u6[k] - n.u6)} points vs its 2017-19 average of ${pp(n.u6)}`}.${us?.u6 != null && us?.u6_normal != null && String(UU.period).slice(0, 7) === Q[k] ? ` For the whole US it was ${pp(us.u6)} (${pp(us.u6_normal)} in 2017-19).` : ''}${X.partial?.[k] ? ' October 2025 is missing (federal shutdown), so this averages 11 months.' : ''}`;
-        lineChart($('f-u6'), { months: M, from: firstM, to: lastM, eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of the labor force (U-6)', direct: 'refs', label: `U-6, ${S.name}, 4-quarter averages`,
+        lineChart($('f-u6'), { months: M, from: firstM, to: lastM, eras: bands, fmt: (x) => `${x.toFixed(1)}%`, unit: '% of labor force plus marginally attached (U-6)', direct: 'refs', label: `U-6, ${S.name}, 4-quarter averages`,
           series: [{ name: S.name, color: css('--brick'), values: u6m }], refs: [{ name: '2017-19 average', label: '2017-19 avg', value: n.u6 }] });
         const row = (lab, key) => (X[key]?.[k] == null ? '' : `<tr><td>${lab}</td><td class="n">${pp(X[key][k])}</td><td class="n">${n[key] == null ? 'n/a' : pp(n[key])}</td><td class="n">${n[key] == null ? 'n/a' : sg(X[key][k] - n[key])}</td></tr>`);
         $('u6-tbl').innerHTML = `<caption class="small mute" style="text-align:left;caption-side:bottom;padding-top:6px">Four quarters to ${esc(monthName(Q[k]))}.</caption><thead><tr><th>Measure</th><th class="n">Rate</th><th class="n" style="white-space:normal">2017-19 avg</th><th class="n" style="white-space:normal">vs 2017-19, pts</th></tr></thead><tbody>`

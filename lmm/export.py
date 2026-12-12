@@ -292,5 +292,9 @@ def write_status(report: dict) -> None:
                "dbt": {k: report.get("dbt", {}).get(k) for k in ("models", "tests", "passed")}
                | {"errors": len(report.get("dbt", {}).get("errors", [])),
                   "warnings": len(report.get("dbt", {}).get("warnings", []))},
-               "sources": records(st)}
+               "sources": records(st),
+               # sources whose newest data is older than expected, or whose fetch keeps failing (cli.stale_sources):
+               # the site shows these as late next to the data date, instead of only alerting (audit 21)
+               "stale": [{k: s.get(k) for k in ("source", "reason", "last_data_date", "data_age_days", "max_data_age_days",
+                                                "hours_since_success", "stale_after_hours")} for s in report.get("stale", [])]}
     (public_dir() / "status.json").write_text(json.dumps(payload, indent=1, default=str))

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import StateMapHero from '../components/StateMapHero.astro';
-import { rows, metaOf, monthLabel, dayLabel, ym } from '../lib/data.js';
+import { rows, metaOf, monthLabel, dayLabel, ym, lateNote } from '../lib/data.js';
 import { u } from '../lib/url.js';
 import { sectorCodes } from '../lib/industries.js';
 
@@ -87,10 +87,10 @@ const reads = [read1, read2, read3].filter(Boolean);
   <section class="band grid4" aria-label="Latest readings">
     <div class="tile"><div class="k">Change in jobs over the past year</div><div class="v">{payChange == null ? 'n/a' : `${payChange < 0 ? '−' : '+'}${Math.round(Math.abs(payChange)).toLocaleString('en-US')},000`}</div><div class="d mute">To {pay ? monthLabel(pay.month) : 'n/a'}. The last two months are early estimates and will be revised.</div></div>
     <div class="tile"><div class="k">Unemployment rate</div><div class="v">{ur ? `${f1(ur.unemployment_rate)}%` : 'n/a'}</div><div class="d mute">{ur ? monthLabel(ur.month) : ''}{urYear != null ? `, ${f1(urYear)}% a year earlier` : ''}</div>{lf && <div class="d mute">Share of adults working or looking for work: {f1(lf.participation_rate)}%{lfYear != null ? `, ${f1(lfYear)}% a year earlier` : ''}{popNote ? '*' : ''}</div>}</div>
-    <div class="tile"><div class="k">Hiring each month, % of workers</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
-    <div class="tile"><div class="k">Layoffs each month, % of workers</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
+    <div class="tile"><div class="k">Hires a month, % of payroll jobs</div><div class="v">{hires6 == null ? 'n/a' : `${f1(hires6)}%`}</div><div class="d mute">Last 6 months, {word(hires6, hires?.rate_2017_19)} the 2017-19 level of {f1(hires?.rate_2017_19)}%</div></div>
+    <div class="tile"><div class="k">Layoffs and discharges a month, % of payroll jobs</div><div class="v">{lay6 == null ? 'n/a' : `${f1(lay6)}%`}</div><div class="d mute">Last 6 months, {word(lay6, lay?.rate_2017_19)} the 2017-19 level of {f1(lay?.rate_2017_19)}%</div></div>
   </section>
-  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}. Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.{popNote && <> *BLS updates its population estimates each January, which can move this share by itself, so changes over a year are not fully comparable (<a href="https://www.stlouisfed.org/on-the-economy/2026/aug/what-is-behind-sharp-drop-labor-force-participation">St. Louis Fed on the January 2026 update</a>).</>}</p>
+  <p class="source">Job postings on Indeed: {post ? `${f1(post.index_total)} on ${dayLabel(post.date)}, where 100 = the level on 1 Feb 2020` : 'n/a'}.{lateNote('indeed', 'Indeed') && <> <b>{lateNote('indeed', 'Indeed')}</b></>} Sources: BLS, Indeed Hiring Lab. Hiring and layoff data run to {hires ? monthLabel(hires.month) : 'n/a'}.{popNote && <> *BLS updates its population estimates each January, which can move this share by itself, so changes over a year are not fully comparable (<a href="https://www.stlouisfed.org/on-the-economy/2026/aug/what-is-behind-sharp-drop-labor-force-participation">St. Louis Fed on the January 2026 update</a>).</>}</p>
 
   <section class="band grid2">
     <div class="panel">
