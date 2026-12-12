@@ -16,7 +16,7 @@ const the = abbr === 'DC' ? 'the ' : '';
   <h1>{name}</h1>
   <p class="lede short-m" id="say"></p>
   <div class="mapwrap">
-    <div class="panel map-panel"><div id="usmap"></div><div class="legend-row" id="key"></div><p class="hint" id="county-note" style="margin:6px 0 0"></p></div>
+    <div class="panel map-panel"><div class="legend-row map-key" id="key"></div><div id="usmap"></div><p class="hint" id="county-note" style="margin:6px 0 0"></p></div>
     <div><aside class="panel side" id="side"></aside><aside class="panel side" id="cty" style="margin-top:12px" hidden><label class="field">Find a county <select id="cpick"><option value="">Pick a county</option></select></label><div id="ccard"></div></aside></div>
   </div>
 

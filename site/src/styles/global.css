@@ -282,3 +282,12 @@ footer .ask { margin-top: 6px; }
   .stepkey .sk-bar span { white-space: normal; font-size: 10.5px; overflow-wrap: anywhere; }
 }
 .sk-county { margin: 12px 0 4px; font-size: 12.5px; font-weight: 700; }
+.dotstrip { margin: 18px 0 0; }
+.dotstrip .ds-t { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; }
+.dotstrip svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dotstrip text { font-size: 15px; fill: var(--mute); }
+@media (max-width: 560px) { .dotstrip text { font-size: 24px; } }
+/* the key sits above the map everywhere (site and share image), so readers meet it before the colours */
+.map-key { display: block; margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.map-key .sk-county:first-child { margin-top: 0; }
+.mapwrap .map-foot { margin-top: 14px; padding-top: 0; border-top: 0; justify-content: flex-end; }
