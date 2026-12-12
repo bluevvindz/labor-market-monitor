@@ -99,7 +99,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     if (!['s', '1', '3'].includes(S.lvl)) S.lvl = DEF.lvl;
     if (!['jobs', 'lay', 'hire'].includes(S.h)) S.h = DEF.h;
     const $ = (id) => document.getElementById(id);
-    const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and firings' };
+    const LABEL = { openings_rate: 'Job openings', hires_rate: 'Hires', quits_rate: 'Quits', layoffs_rate: 'Layoffs and discharges' };
 
     // eras that end before the data starts (the 1990-91 recession) get no chip
     const eras = [{ id: 'all', label: 'Since 2000', start: M[0], end: null }, { id: 'last3', label: 'Last 3 years', start: M[Math.max(0, last - 36)], end: null }, ...D.eras.filter((e) => !e.end || e.end >= M[0])];
@@ -137,7 +137,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
     // (durable 31 and nondurable 32 goods both sit in Manufacturing 30)
     const sectorOf = (code) => { const c = /^3[12]/.test(code) ? `30${code.slice(2)}` : code; return D.industries.find((z) => z.sector && c.startsWith(z.code.replace(/0+$/, '').padEnd(2, '0')))?.code; };
     // shorter row names for phones
-    const SHORTN = { 'Health care and social assistance': 'Health care', 'Professional, scientific and technical services': 'Scientific and technical', 'Administrative and support services': 'Admin and support', 'Transportation and warehousing': 'Transport, warehousing', 'Management of companies and enterprises': 'Company management', 'Private educational services': 'Private education', 'Accommodation and food services': 'Hotels and restaurants', 'Arts, entertainment and recreation': 'Arts and recreation', 'Professional and business services': 'Business services', 'Transportation, warehousing and utilities': 'Transport, utilities', 'State and local government': 'State, local government', 'Management of companies': 'Company management' };
+    const SHORTN = { 'Health care and social assistance': 'Health care', 'Professional, scientific and technical services': 'Scientific and technical', 'Administrative and support and waste management and remediation services': 'Admin, support and waste services', 'Transportation and warehousing': 'Transport, warehousing', 'Management of companies and enterprises': 'Company management', 'Private educational services': 'Private education', 'Accommodation and food services': 'Hotels and restaurants', 'Arts, entertainment and recreation': 'Arts and recreation', 'Professional and business services': 'Business services', 'Transportation, warehousing and utilities': 'Transport, utilities', 'State and local government': 'State, local government', 'Management of companies': 'Company management' };
     function heatRows(m) {
       if (m === 'jobs') {
         return D.industries.filter((z) => z.sector).map((z) => ({ id: z.code, label: z.name, short: SHORTN[z.name], values: z.emp.map((v, i) => (i < 12 ? null : pct(v, z.emp[i - 12]))) }));
@@ -199,7 +199,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         : `In the three months to ${monthName(M[L])}, ${up} of ${rows.length} industry groups had ${m === 'lay' ? 'fewer layoffs' : 'more hiring'} than in 2017 to 2019. ${bot.label} ${m === 'lay' ? (bot.values[L] > 0 ? 'had layoffs furthest above its 2017-19 average' : 'came closest to its 2017-19 layoff rate') : (bot.values[L] < 0 ? 'had hiring furthest below its 2017-19 average' : 'came closest to its 2017-19 hiring rate')} (${bot.values[L] > 0 ? '+' : ''}${bot.values[L].toFixed(2)} points).`;
       $('heat-src').textContent = m === 'jobs'
         ? 'Each square: change in jobs from the same month a year before. Source: BLS survey of employers.'
-        : 'Each square: the share of workers laid off (or hired) that month, minus the 2017 to 2019 share, in points (4% against 3% is 1 point). Averaged over three months. Source: BLS job openings and turnover survey (JOLTS), which covers broad groups only.';
+        : 'Each square: layoffs and discharges (or hires) that month as a share of payroll jobs, minus the 2017 to 2019 share, in points (4% against 3% is 1 point). Averaged over three months. Source: BLS job openings and turnover survey (JOLTS), which covers broad groups only.';
     }
     $('heat-zoom').addEventListener('click', (ev) => { const b = ev.target.closest('[data-z]'); if (!b) return; S.z = b.dataset.z; render(); });
     $('heat-m').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; S.h = b.dataset.m; render(); });
@@ -230,7 +230,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
           const full = b >= 0 && jo.rates.layoffs_rate.slice(a, b + 1).every((v) => v != null);
           if (full && a >= M.indexOf(S.from)) {
             const lay = mean(jo.rates.layoffs_rate, M[a], M[b]), hir = mean(jo.rates.hires_rate || [], M[a], M[b]);
-            s += ` ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'It' : `Its wider group, ${jo.name},`} laid off ${lay.toFixed(1)}% of its workers a month over the six months to ${monthName(M[b])} (${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019).${hir != null && jo.normal.hires_rate != null ? ` It hired ${hir.toFixed(1)}% a month (${jo.normal.hires_rate.toFixed(1)}% in 2017 to 2019).` : ''}`;
+            s += ` ${jo.name.toLowerCase() === x.name.toLowerCase() ? 'It' : `Its wider group, ${jo.name},`} had layoffs and discharges equal to ${lay.toFixed(1)}% of its payroll jobs a month over the six months to ${monthName(M[b])} (${jo.normal.layoffs_rate.toFixed(1)}% in 2017 to 2019).${hir != null && jo.normal.hires_rate != null ? ` Hires equalled ${hir.toFixed(1)}% a month (${jo.normal.hires_rate.toFixed(1)}% in 2017 to 2019).` : ''}`;
           }
         }
         $('summary').textContent = s;
@@ -257,7 +257,7 @@ const count = new Set(rows('industry_jobs_monthly').map((r) => r.industry_code))
         if (!jo.rates[k]) continue;
         const ss = [{ name: jo.name, color: css('--brick'), values: jo.rates[k] }];
         if (jy && jy !== jo && jy.rates[k]) ss.push({ name: jy.name, color: css('--slate'), values: jy.rates[k] });
-        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 average', label: '2017-19 average', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 average', label: '2017-19 average', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of workers each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
+        charts.push(lineChart($(`j-${k}`), { months: M, from: S.from, to: S.to, series: ss, refs: [{ name: '2017-19 average', label: '2017-19 average', value: jo.normal[k], color: ss.length > 1 ? css('--brick') : undefined }, ...(ss.length > 1 ? [{ name: '2017-19 average', label: '2017-19 average', value: jy.normal[k], color: css('--slate') }] : [])], unit: k === 'openings_rate' ? '% of all jobs, filled or open' : '% of payroll jobs each month', direct: 'refs', eras: bands, fmt: (v) => `${v.toFixed(1)}%`, onBrush, label: `${LABEL[k]} rate` }));
       }
 
       // ranking: every industry at the chosen level, change over the window

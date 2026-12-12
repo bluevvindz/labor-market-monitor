@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { manifest, rows, dayLabel, monthLabel } from '../lib/data.js';
+import { manifest, rows, dayLabel, monthLabel, sourceFreshness } from '../lib/data.js';
 const man = manifest();
 const dates = rows('data_dates');
 const LABEL = { ces: 'Payroll jobs by industry (CES)', jolts: 'Openings, hires, quits, layoffs (JOLTS, national)', jolts_state: 'JOLTS state estimates',
@@ -10,6 +10,9 @@ const LABEL = { ces: 'Payroll jobs by industry (CES)', jolts: 'Openings, hires, 
   wage_tracker: 'Atlanta Fed wage growth tracker', ces_real: 'Pay after inflation (CES)', cpi: 'Consumer prices (CPI)',
   business_applications: 'New business applications (Census)', claims_national: 'Jobless claims, national (Labor Department)',
   claims_state: 'Jobless claims by state (Labor Department)', areas: 'Jobs and pay by metro area (QCEW)', counties: 'Jobs and pay by county (QCEW)' };
+// pipeline source behind each data_dates source (config/sources.yml)
+const SRC = { census: 'bfs', dol: 'claims', atlanta_fed: 'wage_tracker' };
+const fresh = (d) => sourceFreshness(SRC[d.source] || d.source);
 const monthly = (d) => ['bls', 'atlanta_fed', 'census'].includes(d.source);
 const quarterly = (d) => d.dataset === 'productivity' || d.source === 'qcew';
 // productivity is quarterly; its period is the first month of the quarter
@@ -25,10 +28,10 @@ const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs 
 ---
 <Base title="Data" description="How fresh each data source is, and every dataset on the site as JSON and CSV.">
   <h1>Data dates and downloads</h1>
-  <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it. {stateLag}</p>
+  <p class="lede">The latest period in each source. Federal releases can be delayed: the 2025 shutdown left no October 2025 household survey. When a source is late, its date here shows it. "Late: nothing newer yet" means the newest data we have from that source is older than we allow for it; "Late: our fetch failing" means our recent downloads failed. "Last checked" is when we last fetched it successfully; the site itself may be rebuilt more often. {stateLag}</p>
   <div class="scroll band"><table>
-    <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Series</th></tr></thead>
-    <tbody>{dates.map((d) => <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}</td><td class="n">{d.series}</td></tr>)}</tbody>
+    <thead><tr><th>Source</th><th class="n">Latest data</th><th class="n">Last checked</th><th class="n">Series</th></tr></thead>
+    <tbody>{dates.map((d) => { const f = fresh(d); return <tr><td>{LABEL[d.dataset] || d.dataset}</td><td class="n">{period(d)}{f.late && <><br /><b class="small">{f.late.reason === 'data_age' ? 'Late: nothing newer yet' : 'Late: our fetch failing'}</b></>}</td><td class="n">{f.lastChecked ? dayLabel(f.lastChecked) : 'n/a'}</td><td class="n">{d.series}</td></tr>; })}</tbody>
   </table></div>
 
   {held.length > 0 && <>
