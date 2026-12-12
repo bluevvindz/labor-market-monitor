@@ -23,7 +23,7 @@ const hasTotals = withTotals.length > 0;
 const ranked = hasTotals ? withTotals.filter((m) => m.coverage_pct >= COVER) : metros;
 const leftOut = hasTotals ? withTotals.length - ranked.length : 0;
 const top = [...ranked].sort((a, b) => b.pct_jobs_top_fifth - a.pct_jobs_top_fifth);
-const range = (m) => `${m.pct_top_fifth_low.toFixed(0)} to ${m.pct_top_fifth_high.toFixed(0)}%`;
+const range = (m) => `${m.pct_top_fifth_low.toFixed(0)}–${m.pct_top_fifth_high.toFixed(0)}%`;
 // AI postings: latest full month against the first month of the site's latest era (Aug 2023, from the eras table)
 const aiEra = rows('eras').find((e) => e.era_id === 'ai_era');
 const lastAi = ai.filter((r) => r.days == null || r.days >= 20).at(-1);
@@ -97,13 +97,13 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
     <p>Share of each metro's jobs that fall in the nation's most exposed group. Metros with at least 100,000 jobs counted.</p>
     {hasTotals && <p class="small">BLS hides some job counts in each metro, for privacy or because they are too unreliable, so we can only count the jobs it shows. We rank a metro only when those cover at least {COVER}% of its jobs. {leftOut === 1 ? '1 metro is' : `${leftOut} metros are`} left out for that reason.</p>}
     {top.length === 0 ? <p class="mute">Too few metros have counts covering {COVER}% of their jobs to rank them this year.</p> : (() => {
-      const table = (list) => <table>{hasTotals && <thead><tr><th>Metro</th><th class="n">Share</th><th class="n small">Jobs counted</th><th class="n small">If counting all jobs</th></tr></thead>}<tbody>{list.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td>{hasTotals && <><td class="n mute small">{m.coverage_pct.toFixed(0)}%</td><td class="n mute small">{range(m)}</td></>}</tr>)}</tbody></table>;
+      const table = (list) => <div class="scroll"><table>{hasTotals && <thead><tr><th>Metro</th><th class="n">Share</th><th class="n small">Counted</th><th class="n small">Range</th></tr></thead>}<tbody>{list.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td>{hasTotals && <><td class="n mute small">{m.coverage_pct.toFixed(0)}%</td><td class="n mute small">{range(m)}</td></>}</tr>)}</tbody></table></div>;
       return top.length >= 16 ? <div class="grid2">
         <div class="panel"><h3>Most exposed</h3>{table(top.slice(0, 8))}</div>
         <div class="panel"><h3>Least exposed</h3>{table(top.slice(-8).reverse())}</div>
       </div> : <div class="panel">{table(top)}</div>;
     })()}
-    <p class="source">BLS job and wage survey (OEWS), May {year}. Uses only the job counts BLS publishes for each occupation in each metro; hidden counts are left out, not counted as unexposed.{hasTotals && <> "Jobs counted": the share of the metro's jobs those counts cover. "If counting all jobs": the share could be anywhere in this range if the hidden jobs were all outside, or all inside, the most exposed group.</>}</p>
+    <p class="source">BLS job and wage survey (OEWS), May {year}. Uses only the job counts BLS publishes for each occupation in each metro; hidden counts are left out, not counted as unexposed.{hasTotals && <> "Counted": the share of the metro's jobs those counts cover. "Range": the share of all its jobs could be anywhere in this range if the hidden jobs were all outside, or all inside, the most exposed group.</>}</p>
   </section>}
 
   {lastAi && firstAi && firstAi !== lastAi && <section class="band">
