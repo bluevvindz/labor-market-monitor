@@ -279,6 +279,14 @@ def export() -> dict:
     (public_dir() / "manifest.json").write_text(json.dumps(
         {"generated_at": generated_at, "schema_version": SCHEMA_VERSION, "datasets": manifest}, indent=1))
     log.info("exported %s datasets", len(manifest))
+    # audit 19: how much of each big metro's jobs the detailed OEWS counts cover (the /ai ranking needs >= 95%)
+    try:
+        cov = q("select coverage_pct from marts.fct_metro_ai where employment >= 100000 and coverage_pct is not null")["coverage_pct"]
+        if len(cov):
+            log.info("metro_ai coverage, %s metros with 100k+ jobs counted: median %.1f%%, 10th pct %.1f%%, >=95%%: %s, >=90%%: %s",
+                     len(cov), cov.median(), cov.quantile(0.1), int((cov >= 95).sum()), int((cov >= 90).sum()))
+    except Exception as e:  # a log line only; never block the export
+        log.warning("metro_ai coverage summary skipped: %s", e)
     return {"datasets": len(manifest), "rows": sum(m["rows"] for m in manifest)}
 
 
