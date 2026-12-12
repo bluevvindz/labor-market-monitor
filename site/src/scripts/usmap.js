@@ -1,5 +1,5 @@
 // A real US map (Albers USA, shapes built at build time into /geo/*.json) that flies into a clicked state
-// and ripples its counties in. Colour is orange for worse than normal and teal for better: not the red and
+// and ripples its counties in. Colour is ochre for higher than the 2017-19 average and ink slate for lower: not the red and
 // blue of election maps, so a state's colour never reads as a party.
 import { esc } from './chart.js';
 
@@ -15,11 +15,41 @@ const LP = { FL: [790, 545], MI: [690, 182], LA: [562, 486], ID: [200, 165] };
 export function hot() { return css('--hot') || '#d06a1f'; }
 export function cool() { return css('--cool') || '#1f8a88'; }
 const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-// v: signed, positive = worse. cap: value at full colour.
-export function divColor(v, cap) {
-  if (v == null || Number.isNaN(v)) return 'rgba(127,127,127,.14)';
-  const f = Math.min(1, Math.abs(v) / cap) ** 0.8, c = rgb(v > 0 ? hot() : cool());
-  return `rgba(${c[0]},${c[1]},${c[2]},${(0.1 + 0.9 * f).toFixed(3)})`;
+// Seven fixed steps rather than a smooth ramp, so a colour always means the same range and can be read off
+// the key. steps(cap, eps) = [eps, cap/5, 2*cap/5]: for unemployment (cap 2.5, eps 0.1) that is 0.1, 0.5, 1.0 points.
+export const steps = (cap, eps) => [eps ?? cap / 25, cap / 5, (2 * cap) / 5];
+// step index: -3..3, 0 = within eps. v: signed, positive = worse.
+export function stepOf(v, cap, eps) {
+  if (v == null || Number.isNaN(v)) return null;
+  const [a, b, c] = steps(cap, eps), x = Math.abs(v), k = x <= a ? 0 : x <= b ? 1 : x <= c ? 2 : 3;
+  return v > 0 ? k : -k;
+}
+const STEP_VAR = { '-3': '--d3', '-2': '--d2', '-1': '--d1', 0: '--d0', 1: '--u1', 2: '--u2', 3: '--u3' };
+const STEP_FALLBACK = { '-3': '#1f2a3a', '-2': '#4f6075', '-1': '#a3afbd', 0: '#e6e3dc', 1: '#f0d27a', 2: '#d9a21b', 3: '#8a5a00' };
+export function divColor(v, cap, eps) {
+  const k = stepOf(v, cap, eps);
+  if (k == null) return 'rgba(127,127,127,.14)';
+  return css(STEP_VAR[k]) || STEP_FALLBACK[k];
+}
+// light label text wherever the fill is dark, in either theme (read from the fill's own luminance)
+export function onDark(v, cap, eps) { return darkFill(divColor(v, cap, eps)); }
+export function darkFill(fill) {
+  let c = fill || '';
+  if (!c.startsWith('#')) c = css('--page') || '#ffffff'; // no figure: the label sits on the page colour
+  const [r, g, b] = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
+}
+const fmtStep = (x, unit) => `${+x.toFixed(2)}${unit === '%' ? '%' : ''}`;
+const unitWord = (unit) => (unit === 'pts' ? ' (points)' : unit === '%' ? ' (%)' : '');
+// the key: seven swatches, lower on the left, higher on the right, each with its range
+// index: print ranges on the measure's own scale where v = index - value (job postings: v = 100 - postings)
+export function stepKey(cap, eps, unit, words, index) {
+  const [a, b, c] = steps(cap, eps), f = (x) => fmtStep(x, unit);
+  const m = (x) => `−${f(x)}`, p = (x) => `+${f(x)}`;
+  const cells = index != null
+    ? [[-3, `over ${index + c}`], [-2, `${index + b}–${index + c}`], [-1, `${index + a}–${index + b}`], [0, `${index - a}–${index + a}`], [1, `${index - b}–${index - a}`], [2, `${index - c}–${index - b}`], [3, `under ${index - c}`]]
+    : [[-3, `below ${m(c)}`], [-2, `${m(b)} to ${m(c)}`], [-1, `${m(a)} to ${m(b)}`], [0, `within ${f(a)}`], [1, `${p(a)} to ${p(b)}`], [2, `${p(b)} to ${p(c)}`], [3, `above ${p(c)}`]];
+  return `<div class="stepkey"><div class="sk-bar">${cells.map(([k, t]) => `<span><i style="background:${css(STEP_VAR[k]) || STEP_FALLBACK[k]}"></i>${t}</span>`).join('')}</div><div class="sk-ends"><span>← ${esc(words[1])}</span><span>${esc(words[0])}${index != null ? '' : unitWord(unit)} →</span></div></div>`;
 }
 
 export function usMap(box, geo, opts) {
@@ -64,7 +94,7 @@ export function usMap(box, geo, opts) {
 
   function paint() {
     for (const [a, p] of sp) { const v = vals.get(a); p.setAttribute('fill', opts.color(v)); }
-    for (const g of gSmall.querySelectorAll('g')) { g.querySelector('rect').setAttribute('fill', opts.color(vals.get(g.dataset.a))); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
+    for (const g of gSmall.querySelectorAll('g')) { const fill = opts.color(vals.get(g.dataset.a)); g.querySelector('rect').setAttribute('fill', fill); g.classList.toggle('on-dark', darkFill(fill)); const l = opts.stateLabel?.(g.dataset.a); g.querySelector('.um-bv').textContent = l ? l[0] : ''; }
     // the number on each state, like an election-night map; states too small to hold it use the boxes or hover
     const px = box.clientWidth / W, narrow = box.clientWidth < 560;
     // zoomed in on a measure with no county figures: one big number on the state itself
@@ -133,7 +163,8 @@ export function usMap(box, geo, opts) {
     const k = W / vb[2], px = (box.clientWidth / W) * k;
     gCN.innerHTML = countyGeo.map((c, i) => {
       const t = opts.countyLabel(countyVals.get(c.fips)); if (!t || c.w * px < 30) return '';
-      return `<text x="${c.c[0]}" y="${c.c[1]}" style="animation-delay:${reduced() ? 0 : 700 + (i % 20) * 15}ms">${esc(t)}</text>`;
+      const dk = opts.countyColor ? darkFill(opts.countyColor(countyVals.get(c.fips))) : false;
+      return `<text class="${dk ? 'on-dark' : ''}" x="${c.c[0]}" y="${c.c[1]}" style="animation-delay:${reduced() ? 0 : 700 + (i % 20) * 15}ms">${esc(t)}</text>`;
     }).join('');
   }
 
