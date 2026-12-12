@@ -1,0 +1,9 @@
+Labor Market Monitor (jobs.secondorderdata.com) builds this file wholly or partly from the sources below.
+Reuse of their parts is governed by their own terms.
+
+Source: Federal Reserve Bank of Atlanta, Wage Growth Tracker
+URL: https://www.atlantafed.org/en/research-and-data/data/wage-growth-tracker
+Licence or terms: Federal Reserve Bank of Atlanta terms of use: non-commercial reproduction with attribution
+Credit: Wage Growth Tracker: Federal Reserve Bank of Atlanta
+Terms: https://www.atlantafed.org/en/terms-of-use
+The Bank's terms also ask that a copy of reproduced material be sent to its Public Affairs department.

@@ -1,0 +1,299 @@
+{
+ "generated_at": "2026-12-12T18:58:59+00:00",
+ "holds": [
+  {
+   "id": "bls_series|value|series_id=JTS000000160000000LDR|2025-12-01",
+   "table": "bls_series",
+   "column": "value",
+   "key": {
+    "series_id": "JTS000000160000000LDR"
+   },
+   "period": "2025-12-01",
+   "value": 10.9,
+   "previous": 4.4,
+   "ratio": 43.3,
+   "first_flagged": "2026-12-09T14:39:08+00:00"
+  },
+  {
+   "id": "bls_series|value|series_id=JTS000000190000000LDR|2025-09-01",
+   "table": "bls_series",
+   "column": "value",
+   "key": {
+    "series_id": "JTS000000190000000LDR"
+   },
+   "period": "2025-09-01",
+   "value": 2.1,
+   "previous": 0.9,
+   "ratio": 12.0,
+   "first_flagged": "2026-12-09T14:39:08+00:00"
+  },
+  {
+   "id": "laus_county|value|area_code=19189|measure=unemployment_rate|2026-07-01",
+   "table": "laus_county",
+   "column": "value",
+   "key": {
+    "area_code": "19189",
+    "measure": "unemployment_rate"
+   },
+   "period": "2026-07-01",
+   "value": 8.4,
+   "previous": 2.9,
+   "ratio": 18.3,
+   "first_flagged": "2026-12-09T15:01:41+00:00"
+  },
+  {
+   "id": "laus_county|value|area_code=31047|measure=unemployment_rate|2026-07-01",
+   "table": "laus_county",
+   "column": "value",
+   "key": {
+    "area_code": "31047",
+    "measure": "unemployment_rate"
+   },
+   "period": "2026-07-01",
+   "value": 18.8,
+   "previous": 14.9,
+   "ratio": 16.5,
+   "first_flagged": "2026-12-09T15:01:46+00:00"
+  },
+  {
+   "id": "sae|value|area_code=22900|industry_code=90930000|seasonal=U|state_fips=05|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "05",
+    "area_code": "22900",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 7.6,
+   "previous": 9.4,
+   "ratio": 20.5,
+   "first_flagged": "2026-12-09T15:02:04+00:00"
+  },
+  {
+   "id": "sae|value|area_code=44700|industry_code=90930000|seasonal=U|state_fips=06|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "06",
+    "area_code": "44700",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 34.5,
+   "previous": 42.7,
+   "ratio": 12.1,
+   "first_flagged": "2026-12-09T15:02:07+00:00"
+  },
+  {
+   "id": "sae|value|area_code=26140|industry_code=90000000|seasonal=U|state_fips=12|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "12",
+    "area_code": "26140",
+    "industry_code": "90000000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 3.7,
+   "previous": 4.6,
+   "ratio": 10.3,
+   "first_flagged": "2026-12-09T15:02:10+00:00"
+  },
+  {
+   "id": "sae|value|area_code=30300|industry_code=50000000|seasonal=U|state_fips=16|2026-09-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "16",
+    "area_code": "30300",
+    "industry_code": "50000000",
+    "seasonal": "U"
+   },
+   "period": "2026-09-01",
+   "value": 0.3,
+   "previous": 0.4,
+   "ratio": 15.0,
+   "first_flagged": "2026-12-09T15:02:15+00:00"
+  },
+  {
+   "id": "sae|value|area_code=14540|industry_code=90930000|seasonal=U|state_fips=21|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "21",
+    "area_code": "14540",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 6.0,
+   "previous": 7.6,
+   "ratio": 16.4,
+   "first_flagged": "2026-12-09T15:02:19+00:00"
+  },
+  {
+   "id": "sae|value|area_code=16020|industry_code=90000000|seasonal=U|state_fips=29|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "29",
+    "area_code": "16020",
+    "industry_code": "90000000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 4.5,
+   "previous": 7.0,
+   "ratio": 15.5,
+   "first_flagged": "2026-12-09T15:02:25+00:00"
+  },
+  {
+   "id": "sae|value|area_code=41140|industry_code=90910000|seasonal=U|state_fips=29|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "29",
+    "area_code": "41140",
+    "industry_code": "90910000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 0.5,
+   "previous": 0.4,
+   "ratio": 11.8,
+   "first_flagged": "2026-12-09T15:02:26+00:00"
+  },
+  {
+   "id": "sae|value|area_code=41140|industry_code=90910000|seasonal=U|state_fips=29|2026-10-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "29",
+    "area_code": "41140",
+    "industry_code": "90910000",
+    "seasonal": "U"
+   },
+   "period": "2026-10-01",
+   "value": 0.5,
+   "previous": 0.4,
+   "ratio": 11.8,
+   "first_flagged": "2026-12-09T15:02:26+00:00"
+  },
+  {
+   "id": "sae|value|area_code=24660|industry_code=90930000|seasonal=U|state_fips=37|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "37",
+    "area_code": "24660",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 18.9,
+   "previous": 25.2,
+   "ratio": 16.1,
+   "first_flagged": "2026-12-09T15:02:31+00:00"
+  },
+  {
+   "id": "sae|value|area_code=27340|industry_code=90930000|seasonal=U|state_fips=37|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "37",
+    "area_code": "27340",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 4.8,
+   "previous": 7.0,
+   "ratio": 28.7,
+   "first_flagged": "2026-12-09T15:02:31+00:00"
+  },
+  {
+   "id": "sae|value|area_code=44220|industry_code=30000000|seasonal=U|state_fips=39|2026-10-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "39",
+    "area_code": "44220",
+    "industry_code": "30000000",
+    "seasonal": "U"
+   },
+   "period": "2026-10-01",
+   "value": 4.9,
+   "previous": 6.2,
+   "ratio": 17.8,
+   "first_flagged": "2026-12-09T15:02:33+00:00"
+  },
+  {
+   "id": "sae|value|area_code=44220|industry_code=90910000|seasonal=U|state_fips=39|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "39",
+    "area_code": "44220",
+    "industry_code": "90910000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 0.5,
+   "previous": 0.4,
+   "ratio": 12.0,
+   "first_flagged": "2026-12-09T15:02:33+00:00"
+  },
+  {
+   "id": "sae|value|area_code=43300|industry_code=90910000|seasonal=U|state_fips=48|2026-10-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "48",
+    "area_code": "43300",
+    "industry_code": "90910000",
+    "seasonal": "U"
+   },
+   "period": "2026-10-01",
+   "value": 0.4,
+   "previous": 0.3,
+   "ratio": 12.0,
+   "first_flagged": "2026-12-09T15:02:42+00:00"
+  },
+  {
+   "id": "sae|value|area_code=41100|industry_code=90000000|seasonal=U|state_fips=49|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "49",
+    "area_code": "41100",
+    "industry_code": "90000000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 8.6,
+   "previous": 11.0,
+   "ratio": 13.0,
+   "first_flagged": "2026-12-09T15:02:43+00:00"
+  },
+  {
+   "id": "sae|value|area_code=41100|industry_code=90930000|seasonal=U|state_fips=49|2026-07-01",
+   "table": "sae",
+   "column": "value",
+   "key": {
+    "state_fips": "49",
+    "area_code": "41100",
+    "industry_code": "90930000",
+    "seasonal": "U"
+   },
+   "period": "2026-07-01",
+   "value": 5.5,
+   "previous": 7.9,
+   "ratio": 26.6,
+   "first_flagged": "2026-12-09T15:02:43+00:00"
+  }
+ ]
+}

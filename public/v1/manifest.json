@@ -1,0 +1,235 @@
+{
+ "generated_at": "2026-12-12T18:58:59+00:00",
+ "schema_version": "1.0",
+ "datasets": [
+  {
+   "name": "industry_jobs_monthly",
+   "description": "Payroll jobs by industry (Current Employment Statistics, seasonally adjusted), thousands.",
+   "rows": 18407,
+   "latest_period": "2026-11-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "jolts_monthly",
+   "description": "Job openings, hires, quits and layoffs rates by industry (JOLTS, seasonally adjusted), percent.",
+   "rows": 29856,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "state_monthly",
+   "description": "By state: unemployment rate (LAUS), JOLTS state rates, Indeed postings index (Feb 2020 = 100).",
+   "rows": 16524,
+   "latest_period": "2026-12-01",
+   "source": "U.S. Bureau of Labor Statistics",
+   "notice_file": "state_monthly.NOTICE.txt"
+  },
+  {
+   "name": "suppressed_values",
+   "description": "Every published source value we hold back, one row per series, place and period, with its status and reason. Each is left out of its dataset.",
+   "rows": 19,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics",
+   "notice_file": "suppressed_values.NOTICE.txt"
+  },
+  {
+   "name": "postings_sector_weekly",
+   "description": "Indeed job postings index by occupational sector, Feb 1 2020 = 100, last reading of each week.",
+   "rows": 16826,
+   "latest_period": "2026-12-04",
+   "source": "Indeed Hiring Lab",
+   "notice_file": "postings_sector_weekly.NOTICE.txt"
+  },
+  {
+   "name": "postings_metro_weekly",
+   "description": "Indeed job postings index by metro area, Feb 1 2020 = 100, last reading of each week.",
+   "rows": 212294,
+   "latest_period": "2026-12-04",
+   "source": "Indeed Hiring Lab",
+   "notice_file": "postings_metro_weekly.NOTICE.txt"
+  },
+  {
+   "name": "postings_national_daily",
+   "description": "Indeed national job postings index, Feb 1 2020 = 100, daily.",
+   "rows": 2499,
+   "latest_period": "2026-12-04",
+   "source": "Indeed Hiring Lab",
+   "notice_file": "postings_national_daily.NOTICE.txt"
+  },
+  {
+   "name": "ai_postings_monthly",
+   "description": "Share of US job postings mentioning AI or GenAI terms, monthly mean.",
+   "rows": 94,
+   "latest_period": "2026-10-01",
+   "source": "Indeed Hiring Lab AI tracker",
+   "notice_file": "ai_postings_monthly.NOTICE.txt"
+  },
+  {
+   "name": "national_monthly",
+   "description": "National payrolls, JOLTS totals and CPS unemployment and participation rates.",
+   "rows": 443,
+   "latest_period": "2026-11-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "occupation_ai",
+   "description": "Every detailed occupation: employment and median wage (OEWS, newest May and the year before) and its AI exposure score.",
+   "rows": 830,
+   "latest_period": "2025-05-01",
+   "source": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics",
+   "notice_file": "occupation_ai.NOTICE.txt"
+  },
+  {
+   "name": "ai_exposure_groups",
+   "description": "Jobs grouped into fifths by AI exposure: employment and average median wage, newest OEWS year.",
+   "rows": 5,
+   "latest_period": "2025-05-01",
+   "source": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics",
+   "notice_file": "ai_exposure_groups.NOTICE.txt"
+  },
+  {
+   "name": "metro_ai",
+   "description": "Each metro area: jobs in detailed occupations and how exposed they are to AI (employment-weighted), with BLS's all-occupations total and the coverage of the detailed counts.",
+   "rows": 393,
+   "latest_period": "2025-05-01",
+   "source": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics",
+   "notice_file": "metro_ai.NOTICE.txt"
+  },
+  {
+   "name": "productivity_quarterly",
+   "description": "Nonfarm business output, hours worked and labor productivity (indexes, 2017 = 100).",
+   "rows": 315,
+   "latest_period": "2026-07-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "claims_weekly",
+   "description": "National unemployment insurance claims, weekly since 1967: new (initial) and continued claims, seasonally adjusted, with 4-week averages.",
+   "rows": 3127,
+   "latest_period": "2026-12-05",
+   "source": "U.S. Department of Labor, Office of Unemployment Insurance"
+  },
+  {
+   "name": "claims_state_weekly",
+   "description": "Weekly unemployment insurance claims by state since 2017 (not seasonally adjusted), with 13-week averages against the same weeks of 2017-19.",
+   "rows": 27454,
+   "latest_period": "2026-12-05",
+   "source": "U.S. Department of Labor, Office of Unemployment Insurance"
+  },
+  {
+   "name": "qcew_areas_quarterly",
+   "description": "Jobs and average weekly pay for the U.S., states and metro areas, quarterly since 2017 (QCEW).",
+   "rows": 20950,
+   "latest_period": "2026-04-01",
+   "source": "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages"
+  },
+  {
+   "name": "qcew_county_quarterly",
+   "description": "Jobs and average weekly pay for every county, quarterly since 2019 (QCEW).",
+   "rows": 96696,
+   "latest_period": "2026-04-01",
+   "source": "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages"
+  },
+  {
+   "name": "business_applications_monthly",
+   "description": "Applications to start a business (for an employer ID), seasonally adjusted, U.S. and states, monthly.",
+   "rows": 14257,
+   "latest_period": "2026-11-01",
+   "source": "U.S. Census Bureau, Business Formation Statistics"
+  },
+  {
+   "name": "wage_growth_monthly",
+   "description": "Median 12-month growth in hourly pay of the same workers a year apart, by group (Atlanta Fed Wage Growth Tracker), percent.",
+   "rows": 8568,
+   "latest_period": "2026-11-01",
+   "source": "Federal Reserve Bank of Atlanta, Wage Growth Tracker",
+   "notice_file": "wage_growth_monthly.NOTICE.txt"
+  },
+  {
+   "name": "labor_slack_monthly",
+   "description": "Slack and pay beyond the headline rate: U-6, part time for economic reasons, long-term unemployed share, prime-age participation and employment, real hourly pay, CPI.",
+   "rows": 442,
+   "latest_period": "2026-11-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_state_monthly",
+   "description": "By state: unemployment rate, labor force, employed, unemployed, participation and employment-population ratio (LAUS, seasonally adjusted), monthly since 2000.",
+   "rows": 16371,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_state_industry_monthly",
+   "description": "By state: payroll jobs by supersector, thousands (Current Employment Statistics, State and Metro Area), monthly since 2000.",
+   "rows": 16422,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_metro_monthly",
+   "description": "By metro area (CBSA code): unemployment rate and labor force (LAUS, NOT seasonally adjusted) and payroll jobs (State and Metro Area CES, thousands), monthly since 2000.",
+   "rows": 126546,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_metros",
+   "description": "One row per metro area: newest unemployment rate (vs a year earlier and its 2017-19 average for that month), payroll jobs and their change over a year, and the Indeed job postings index (Feb 1 2020 = 100).",
+   "rows": 393,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics",
+   "notice_file": "local_metros.NOTICE.txt"
+  },
+  {
+   "name": "local_metro_industries",
+   "description": "By metro area: payroll jobs by industry in the newest month (thousands, NOT seasonally adjusted), with the change from a year earlier and from the same month of 2019.",
+   "rows": 8418,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_county_latest",
+   "description": "By county (5-digit FIPS): newest monthly unemployment rate and labor force (LAUS, NOT seasonally adjusted), a year earlier, and the county's own 2017-19 average for the same calendar month.",
+   "rows": 3221,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "local_county_eras",
+   "description": "By county: average unemployment rate in each era (eras dataset) and over the last 12 months, from monthly LAUS estimates.",
+   "rows": 19242,
+   "latest_period": "2026-10-01",
+   "source": "U.S. Bureau of Labor Statistics"
+  },
+  {
+   "name": "state_underutilization",
+   "description": "Six measures of labor underutilization (U-1 to U-6) for every state, DC and the U.S., as 4-quarter averages ending in period_end, since 2003, with each area's 2017-19 average.",
+   "rows": 4784,
+   "latest_period": "2026-09-01",
+   "source": "U.S. Bureau of Labor Statistics, Alternative Measures of Labor Underutilization for States"
+  },
+  {
+   "name": "county_industry_latest",
+   "description": "Private jobs and average weekly pay by industry (supersector) for every county, each state and the U.S., newest quarter (QCEW), with each industry's share of the area's private jobs, BLS's location quotient (lq), and changes against a year earlier and the same quarter of 2019.",
+   "rows": 34859,
+   "latest_period": "2026-04-01",
+   "source": "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages"
+  },
+  {
+   "name": "eras",
+   "description": "The eras every chart and test is split by: recessions and labor-market regimes.",
+   "rows": 9,
+   "latest_period": "2023-08-01",
+   "source": "Labor Market Monitor (our definitions; recession dates from NBER)"
+  },
+  {
+   "name": "data_dates",
+   "description": "Latest period available in each dataset.",
+   "rows": 19,
+   "latest_period": "2026-12-05",
+   "source": "U.S. Bureau of Labor Statistics",
+   "notice_file": "data_dates.NOTICE.txt"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+era_id,label,kind,start_month,end_month,note
+early90s_recession,1990-91 recession,recession,1990-07-01,1991-03-01,NBER business-cycle peak to trough
+dotcom_recession,2001 recession,recession,2001-03-01,2001-11-01,NBER business-cycle peak to trough
+great_recession,2007-09 recession,recession,2007-12-01,2009-06-01,NBER business-cycle peak to trough
+pre_pandemic,Pre-pandemic,regime,2017-01-01,2019-12-01,Baseline years we compare against (an unusually tight job market)
+covid_recession,2020 recession,recession,2020-02-01,2020-04-01,NBER business-cycle peak to trough
+pandemic,Pandemic,regime,2020-03-01,2021-03-01,Lockdowns and reopening
+hot_market,Hot market,regime,2021-04-01,2022-07-01,Record openings and quits; openings stayed near their March 2022 peak through July 2022
+rate_hikes,Rate hikes,regime,2022-08-01,2023-07-01,"Job openings fell from their 2022 peak while the Fed kept raising rates; the hikes ran from March 2022 to July 2023, so they also cover the end of the hot market"
+ai_era,Since Aug 2023,regime,2023-08-01,,From the last Fed hike onward; a date range and not a claim about what AI did (ChatGPT launched Nov 2022)

@@ -1,0 +1,210 @@
+{
+  "sources": {
+    "bfs": {
+      "consecutive_failures": 0,
+      "detail": {
+        "last": "2026-11-01",
+        "rows": 57028
+      },
+      "last_attempt_at": "2026-12-12T08:52:38+00:00",
+      "last_data_date": "2026-11-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:38+00:00",
+      "rows": 57028,
+      "status": "ok"
+    },
+    "bls": {
+      "consecutive_failures": 0,
+      "detail": {
+        "queries": 8,
+        "series_never_seen": [],
+        "series_without_new_data": [],
+        "stored_rows": 121537
+      },
+      "last_attempt_at": "2026-12-12T08:52:18+00:00",
+      "last_data_date": "2026-11-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:23+00:00",
+      "rows": 25572,
+      "status": "ok"
+    },
+    "claims": {
+      "consecutive_failures": 0,
+      "detail": {
+        "claims_national": {
+          "last": "2026-11-14",
+          "rows": 3144
+        },
+        "claims_state": {
+          "last": "2026-12-05",
+          "rows": 74518
+        }
+      },
+      "last_attempt_at": "2026-12-12T08:52:37+00:00",
+      "last_data_date": "2026-12-05",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:38+00:00",
+      "rows": 77662,
+      "status": "ok"
+    },
+    "indeed": {
+      "consecutive_failures": 0,
+      "detail": {
+        "indeed_ai": {
+          "last": "2026-10-31",
+          "rows": 2861
+        },
+        "indeed_metro": {
+          "last": "2026-12-04",
+          "rows": 212294
+        },
+        "indeed_postings": {
+          "last": "2026-12-04",
+          "rows": 4998
+        },
+        "indeed_sector": {
+          "last": "2026-12-04",
+          "rows": 33652
+        },
+        "indeed_state": {
+          "last": "2026-12-04",
+          "rows": 18258
+        }
+      },
+      "last_attempt_at": "2026-12-12T08:52:23+00:00",
+      "last_data_date": "2026-12-04",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:37+00:00",
+      "rows": 272063,
+      "status": "ok"
+    },
+    "laus": {
+      "consecutive_failures": 0,
+      "detail": {
+        "file_stamps": {
+          "la.data.2.AllStatesU": "12/2/2026 10:00 AM",
+          "la.data.3.AllStatesS": "12/2/2026 10:00 AM",
+          "la.data.60.Metro": "12/2/2026 10:00 AM",
+          "la.data.64.County": "12/2/2026 10:00 AM"
+        },
+        "laus_areas": {
+          "rows": 3670
+        },
+        "laus_county": {
+          "skipped": "files unchanged since last download"
+        },
+        "laus_metro": {
+          "skipped": "files unchanged since last download"
+        },
+        "laus_state": {
+          "skipped": "files unchanged since last download"
+        }
+      },
+      "last_attempt_at": "2026-12-12T08:52:39+00:00",
+      "last_data_date": "2026-10-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:40+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "oews": {
+      "consecutive_failures": 0,
+      "detail": {
+        "latest_year": 2025,
+        "oews_metro": 141408,
+        "oews_national": 1663
+      },
+      "last_attempt_at": "2026-12-12T10:18:53+00:00",
+      "last_data_date": "2025-05-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T10:19:23+00:00",
+      "rows": 143071,
+      "status": "ok"
+    },
+    "qcew": {
+      "consecutive_failures": 0,
+      "detail": {
+        "latest": "2026Q2",
+        "quarters_read": [
+          "2025Q2",
+          "2025Q3",
+          "2025Q4",
+          "2026Q1",
+          "2026Q2"
+        ],
+        "rows": 228548
+      },
+      "last_attempt_at": "2026-12-12T16:18:55+00:00",
+      "last_data_date": "2026-04-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T16:19:00+00:00",
+      "rows": 228548,
+      "status": "ok"
+    },
+    "qcew_industry": {
+      "consecutive_failures": 0,
+      "detail": {
+        "latest": "2026Q2",
+        "quarters_read": [
+          "2025Q2",
+          "2025Q3",
+          "2025Q4",
+          "2026Q1",
+          "2026Q2"
+        ],
+        "rows": 653846
+      },
+      "last_attempt_at": "2026-12-12T16:19:00+00:00",
+      "last_data_date": "2026-04-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T16:19:22+00:00",
+      "rows": 653846,
+      "status": "ok"
+    },
+    "sae": {
+      "consecutive_failures": 0,
+      "detail": {
+        "file_stamps": {
+          "sm.data.1.AllData": "11/20/2026 10:00 AM"
+        },
+        "sae": {
+          "skipped": "file unchanged since last download"
+        }
+      },
+      "last_attempt_at": "2026-12-12T08:52:40+00:00",
+      "last_data_date": "2026-10-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:40+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "stalt": {
+      "consecutive_failures": 0,
+      "detail": {
+        "last_modified": "Fri, 23 Oct 2026 15:52:56 GMT",
+        "latest": "Oct. 2025 \u2013 Sept. 2026 (excluding Oct.)",
+        "rows": 4692,
+        "states": 51
+      },
+      "last_attempt_at": "2026-12-12T13:18:50+00:00",
+      "last_data_date": "2026-09-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T13:18:51+00:00",
+      "rows": 4692,
+      "status": "ok"
+    },
+    "wage_tracker": {
+      "consecutive_failures": 0,
+      "detail": {
+        "last": "2026-11-01",
+        "rows": 8211
+      },
+      "last_attempt_at": "2026-12-12T08:52:38+00:00",
+      "last_data_date": "2026-11-01",
+      "last_error": null,
+      "last_success_at": "2026-12-12T08:52:39+00:00",
+      "rows": 8211,
+      "status": "ok"
+    }
+  }
+}
