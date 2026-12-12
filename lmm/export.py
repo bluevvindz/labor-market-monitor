@@ -39,7 +39,8 @@ ATLANTA_FED = {"name": "Federal Reserve Bank of Atlanta, Wage Growth Tracker",
                "url": "https://www.atlantafed.org/en/research-and-data/data/wage-growth-tracker",
                "license": "Federal Reserve Bank of Atlanta terms of use: non-commercial reproduction with attribution",
                "attribution": "Wage Growth Tracker: Federal Reserve Bank of Atlanta",
-               "terms_url": "https://www.atlantafed.org/en/terms-of-use"}
+               "terms_url": "https://www.atlantafed.org/en/terms-of-use",
+               "terms_note": "The Bank's terms also ask that a copy of reproduced material be sent to its Public Affairs department."}
 INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
              "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
 
@@ -256,7 +257,7 @@ def notice_text(source: dict) -> str | None:
     parts = [s for s in (source, source.get("also")) if s and any(k in s.get("license", "") for k in NOT_PUBLIC_DOMAIN)]
     if not parts:
         return None
-    out = ["Labor Market Monitor (jobs.secondorderdata.com) builds this file partly from the sources below.",
+    out = ["Labor Market Monitor (jobs.secondorderdata.com) builds this file wholly or partly from the sources below.",
            "Reuse of their parts is governed by their own terms.", ""]
     for s in parts:
         out += [f"Source: {s['name']}", f"URL: {s['url']}", f"Licence or terms: {s['license']}"]
@@ -264,6 +265,8 @@ def notice_text(source: dict) -> str | None:
             out.append(f"Credit: {s['attribution']}")
         if s.get("terms_url"):
             out.append(f"Terms: {s['terms_url']}")
+        if s.get("terms_note"):
+            out.append(s["terms_note"])
         if s.get("license_file"):
             out += ["", (SEEDS / s["license_file"]).read_text().strip()]
         out.append("")

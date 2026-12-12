@@ -21,7 +21,7 @@ const COVER = 95;
 const withTotals = metros.filter((m) => m.coverage_pct != null);
 const hasTotals = withTotals.length > 0;
 const ranked = hasTotals ? withTotals.filter((m) => m.coverage_pct >= COVER) : metros;
-const leftOut = metros.length - ranked.length;
+const leftOut = hasTotals ? withTotals.length - ranked.length : 0;
 const top = [...ranked].sort((a, b) => b.pct_jobs_top_fifth - a.pct_jobs_top_fifth);
 const range = (m) => `${m.pct_top_fifth_low.toFixed(0)} to ${m.pct_top_fifth_high.toFixed(0)}%`;
 // AI postings: latest full month against the first month of the site's latest era (Aug 2023, from the eras table)
@@ -95,9 +95,9 @@ const listJoin = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
   {metros.length > 0 && <section class="band">
     <h2>Metro areas with the most exposed jobs</h2>
     <p>Share of each metro's jobs that fall in the nation's most exposed group. Metros with at least 100,000 jobs counted.</p>
-    {hasTotals && <p class="small">BLS hides some job counts in each metro to protect privacy, so we can only count the jobs it shows. We rank a metro only when those cover at least {COVER}% of its jobs. {leftOut === 1 ? '1 metro is' : `${leftOut} metros are`} left out for that reason.</p>}
+    {hasTotals && <p class="small">BLS hides some job counts in each metro, for privacy or because they are too unreliable, so we can only count the jobs it shows. We rank a metro only when those cover at least {COVER}% of its jobs. {leftOut === 1 ? '1 metro is' : `${leftOut} metros are`} left out for that reason.</p>}
     {top.length === 0 ? <p class="mute">Too few metros have counts covering {COVER}% of their jobs to rank them this year.</p> : (() => {
-      const table = (list) => <table>{hasTotals && <thead><tr><th></th><th class="n">Share</th><th class="n small">Jobs counted</th><th class="n small">If counting all jobs</th></tr></thead>}<tbody>{list.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td>{hasTotals && <><td class="n mute small">{m.coverage_pct.toFixed(0)}%</td><td class="n mute small">{range(m)}</td></>}</tr>)}</tbody></table>;
+      const table = (list) => <table>{hasTotals && <thead><tr><th>Metro</th><th class="n">Share</th><th class="n small">Jobs counted</th><th class="n small">If counting all jobs</th></tr></thead>}<tbody>{list.map((m) => <tr><td>{m.area_title}</td><td class="n">{m.pct_jobs_top_fifth.toFixed(0)}%</td>{hasTotals && <><td class="n mute small">{m.coverage_pct.toFixed(0)}%</td><td class="n mute small">{range(m)}</td></>}</tr>)}</tbody></table>;
       return top.length >= 16 ? <div class="grid2">
         <div class="panel"><h3>Most exposed</h3>{table(top.slice(0, 8))}</div>
         <div class="panel"><h3>Least exposed</h3>{table(top.slice(-8).reverse())}</div>
