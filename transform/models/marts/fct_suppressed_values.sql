@@ -27,7 +27,9 @@ with auto as (
      and abs(s.value - a.value) < 0.001
 ), seed_rows as (
     -- reviewed holds the anomaly check isn't also holding: still active while the source keeps that value
-    select h.dataset, h.fips, st.name as place, h.month, h.measure, h.measure as measure_label, b.value,
+    select h.dataset, h.fips, st.name as place, h.month, h.measure,
+           case h.measure when 'layoffs_rate' then 'layoffs and discharges per 100 jobs' when 'hires_rate' then 'hires per 100 jobs'
+                          when 'openings_rate' then 'job openings rate' else h.measure end as measure_label, b.value,
            cast(null as double precision) as previous, h.reviewed, h.note as reason, 'held after review' as status,
            'BLS' as publisher, 'bls_series' as source_table, cast(null as varchar) as series_key,
            cast(null as varchar) as hold_id, cast(null as timestamp with time zone) as first_flagged

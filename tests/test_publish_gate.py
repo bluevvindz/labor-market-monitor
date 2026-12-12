@@ -98,10 +98,21 @@ def test_not_due_source_keeps_its_timestamp(tmp_path, monkeypatch, good_run):
 
 # ------------------------------------------------------------------ the workflow's commit step
 
-def _commit_script() -> str:
+def _commit_step() -> dict:
     wf = yaml.safe_load((ROOT / ".github/workflows/pipeline.yml").read_text())
-    step = next(s for s in wf["jobs"]["run"]["steps"] if s.get("id") == "commit")
-    return step["run"]
+    return next(s for s in wf["jobs"]["run"]["steps"] if s.get("id") == "commit")
+
+
+def _commit_script() -> str:
+    return _commit_step()["run"]
+
+
+def _run_ok(run_outcome, claims_outcome) -> str:
+    """Evaluate the step's RUN_OK expression the way Actions does (only == and && are used)."""
+    expr = _commit_step()["env"]["RUN_OK"]
+    m = re.fullmatch(r"\$\{\{\s*steps\.run\.outcome == 'success' && steps\.claims\.outcome == 'success'\s*\}\}", expr)
+    assert m, f"RUN_OK changed shape, update this test: {expr}"
+    return "true" if run_outcome == "success" and claims_outcome == "success" else "false"
 
 
 def _git(cwd, *a):
@@ -137,8 +148,10 @@ def _setup_branch(tmp_path):
     return origin, work
 
 
-def _run_commit(tmp_path, run_outcome, claims_outcome):
+def _run_commit(tmp_path, run_outcome, claims_outcome, crashed=False):
     origin, work = _setup_branch(tmp_path)
+    if crashed:
+        (work / "run_report.json").unlink()   # the run step deletes it first; a crash writes none
     script = _commit_script()
     script = script.replace("${{ github.run_id }}", "42")
     script = script.replace("${{ steps.run.outcome }}", run_outcome).replace("${{ steps.claims.outcome }}", claims_outcome)
@@ -146,8 +159,7 @@ def _run_commit(tmp_path, run_outcome, claims_outcome):
     assert "${{" not in script, re.findall(r"\$\{\{[^}]*\}\}", script)
     runner = tmp_path / "runner"
     runner.mkdir()
-    env = {**os.environ, "RUNNER_TEMP": str(runner),
-           "RUN_OK": "true" if run_outcome == "success" and claims_outcome == "success" else "false"}
+    env = {**os.environ, "RUNNER_TEMP": str(runner), "RUN_OK": _run_ok(run_outcome, claims_outcome)}
     r = subprocess.run(["bash", "-e", "-c", script], cwd=work.parent, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
     # what reached the data branch
@@ -187,3 +199,35 @@ def test_site_dispatch_requires_published_snapshot():
     names = [s.get("name") for s in site["jobs"]["build"]["steps"]]
     assert "Require a validated snapshot" in names
     assert names.index("Require a validated snapshot") < names.index("Build")
+
+
+def test_crashed_run_keeps_last_good_report_and_alerts_as_crash(tmp_path):
+    out, work, runner = _run_commit(tmp_path, "failure", "skipped", crashed=True)
+    assert json.loads((out / "run_report.json").read_text())["run_at"] == "good"
+    assert json.loads((out / "public" / "x.json").read_text()) == {"v": "good"}
+    # no stale 'ok' report left for the alert step, which then reports a crash instead of 'recovered'
+    assert not (work / "run_report.json").exists()
+    assert not (runner / "published").exists()
+
+
+def test_run_step_clears_the_old_report():
+    wf = yaml.safe_load((ROOT / ".github/workflows/pipeline.yml").read_text())
+    step = next(s for s in wf["jobs"]["run"]["steps"] if s.get("id") == "run")
+    assert step["run"].index("rm -f data/run_report.json") < step["run"].index("python -m lmm run")
+
+
+def test_failed_first_run_publishes_nothing(tmp_path):
+    origin = tmp_path / "origin.git"
+    _git(tmp_path, "init", "-q", "--bare", str(origin))
+    work = tmp_path / "data"
+    _git(tmp_path, "init", "-q", "-b", "data-new", str(work))
+    (work / "run_report.json").write_text(json.dumps({"run_at": "first"}))
+    script = _commit_script().replace("${{ github.run_id }}", "1").replace("${{ steps.run.outcome }}", "failure")
+    script = script.replace("${{ steps.claims.outcome }}", "skipped").replace("git push -f origin", f"git push -f {origin}")
+    runner = tmp_path / "runner"
+    runner.mkdir()
+    r = subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, capture_output=True, text=True,
+                       env={**os.environ, "RUNNER_TEMP": str(runner), "RUN_OK": _run_ok("failure", "skipped")})
+    assert r.returncode == 0, r.stderr
+    assert not (runner / "published").exists()
+    assert _git(tmp_path, "--git-dir", str(origin), "branch", "--list") == ""

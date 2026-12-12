@@ -33,10 +33,10 @@ const stateLag = stJ && natJ && stJ < natJ ? `State openings, hires and layoffs 
 
   {held.length > 0 && <>
     <h2 class="band" id="held">Values we hold back ({held.length})</h2>
-    <p>These numbers were published by the source but moved far more than that series usually does, so the site leaves them out of its charts and downloads. We can't confirm they are wrong. Each stays out until the next release confirms the new level, the source revises it, or a person reviews it; the list below is every value held right now. A held month also leaves a gap in any average that includes it: the state layoff and hiring maps use 3-month averages, so one held month blanks three of them.</p>
+    <p>These numbers were published by the source but moved far more than that series usually does, so the site leaves them out of its charts and of the dataset they belong to. We can't confirm they are wrong. An automatic hold ends when the next release confirms the new level, the source revises the value, or a person accepts it. A value a person checked and kept out stays out until the source revises it. The list below is every value held right now. A held month can leave gaps in averages that need it: the state layoff and hiring maps use 3-month averages, so one held month can blank that state for up to three months.</p>
     <div class="scroll"><table>
       <thead><tr><th>Where</th><th>What</th><th>Period</th><th class="n">Published value</th><th class="n">Period before</th><th>Status and why</th></tr></thead>
-      <tbody>{held.map((h) => <tr><td>{h.place || h.fips || 'n/a'}</td><td>{h.measure_label || h.measure}</td><td>{weekly(h) ? dayLabel(h.month) : monthLabel(h.month)}</td><td class="n">{h.value}</td><td class="n">{h.previous ?? 'n/a'}</td><td><b>{h.status === 'held after review' ? `Held after review (${dayLabel(h.reviewed)})` : 'Held automatically, not yet reviewed'}.</b> {h.reason} Source: {h.publisher || 'BLS'}.</td></tr>)}</tbody>
+      <tbody>{held.map((h) => <tr><td>{h.place || h.fips || 'n/a'}</td><td>{h.measure_label || h.measure}</td><td>{weekly(h) ? dayLabel(h.month) : monthLabel(h.month)}</td><td class="n">{h.value}</td><td class="n">{h.previous ?? 'n/a'}</td><td><b>{h.status === 'held after review' ? `Held after review (${dayLabel(h.reviewed)})` : 'Held automatically, not yet reviewed'}.</b> {String(h.reason || '').replace(/([^.])$/, '$1.')} Source: {h.publisher || 'BLS'}.</td></tr>)}</tbody>
     </table></div>
   </>}
 

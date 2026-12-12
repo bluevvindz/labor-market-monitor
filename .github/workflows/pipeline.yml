@@ -78,6 +78,8 @@ jobs:
           ARGS=""
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          # a run that dies before writing its report must not be read as the last good run's report
+          rm -f data/run_report.json
           python -m lmm run $ARGS
 
       # Every fixed sentence on the site whose truth depends on the data is guarded
@@ -106,7 +108,10 @@ jobs:
           cd data
           tail -n 2000 run_log.jsonl > "$RUNNER_TEMP/run_log.jsonl" 2>/dev/null || true
           python -c "import json;print(json.dumps(json.load(open('run_report.json'))))" >> "$RUNNER_TEMP/run_log.jsonl" 2>/dev/null || true
-          if [ "$RUN_OK" != "true" ] && git rev-parse -q --verify HEAD >/dev/null; then
+          if [ "$RUN_OK" != "true" ] && ! git rev-parse -q --verify HEAD >/dev/null; then
+            echo "::error::first run not validated: nothing published"; cp run_report.json "$RUNNER_TEMP/run_report.json" 2>/dev/null || true; exit 0
+          fi
+          if [ "$RUN_OK" != "true" ]; then
             echo "::warning::run not validated (pipeline ${{ steps.run.outcome }}, claims ${{ steps.claims.outcome }}): keeping the last good snapshot, logging the run only"
             cp run_report.json "$RUNNER_TEMP/run_report.json" 2>/dev/null || true
             git checkout -q -- . && git clean -fdq
@@ -122,7 +127,10 @@ jobs:
           git commit -q -m "$MSG" || { [ -z "$HELD" ] && touch "$RUNNER_TEMP/published"; exit 0; }
           for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data 2> >(tee "$RUNNER_TEMP/push.err" >&2) && touch "$RUNNER_TEMP/pushed" && break || sleep $((i*5)); done
           # the alert step reads this run's report from the worktree; it stays uncommitted on a held run
-          if [ -n "$HELD" ] && [ -f "$RUNNER_TEMP/run_report.json" ]; then cp "$RUNNER_TEMP/run_report.json" run_report.json; fi
+          # (a crashed run wrote no report: remove the last good one from the worktree so the alert says "crashed")
+          if [ -n "$HELD" ]; then
+            if [ -f "$RUNNER_TEMP/run_report.json" ]; then cp "$RUNNER_TEMP/run_report.json" run_report.json; else rm -f run_report.json; fi
+          fi
           if [ -f "$RUNNER_TEMP/pushed" ] && [ -z "$HELD" ]; then touch "$RUNNER_TEMP/published"; fi
           # A refused push (e.g. a file over GitHub's 100 MB limit, Dec 9 2026) publishes nothing: fail this
           # step so the run fails, and leave the error for the alert step to put in the issue.
