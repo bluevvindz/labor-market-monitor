@@ -5,7 +5,7 @@ Published once a year (the May reference period, released the following spring) 
 files at bls.gov/oes/special-requests/oesm{YY}{nat,ma}.zip. Each run looks for the newest year
 (this year minus 1, then minus 2) and keeps the national file for it and the year before, so the
 site can show a one-year change, plus the metro file for the newest year. Only detailed
-occupations are kept. OEWS is not a time series: BLS warns against comparing years for some
+occupations are kept, plus the all-occupations total row. OEWS is not a time series: BLS warns against comparing years for some
 occupations (survey and classification changes), so the site shows the change as a guide only.
 
 Suppressed or capped cells ('*', '**', '#', '~') become null. '#' means the wage is above the top of
@@ -60,7 +60,10 @@ def fetch(http: Http, year: int, kind: str) -> pd.DataFrame | None:
     if missing:
         raise SourceError(f"OEWS {year} {kind}: columns changed, missing {missing}")
     df = df[list(KEEP)].rename(columns=KEEP)
-    df = df[df["o_group"].str.lower() == "detailed"].copy()
+    # detailed occupations, plus the all-occupations total (00-0000): the metro AI ranking needs the
+    # total to show how many of a metro's jobs have published detailed counts (audit 19); staging
+    # splits them again so nothing sums the total with its parts
+    df = df[df["o_group"].str.lower().isin(["detailed", "total"])].copy()
     for c in NUM:
         df[c] = pd.to_numeric(df[c].str.replace(",", "", regex=False), errors="coerce")
     df.insert(0, "year", year)

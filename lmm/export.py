@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -26,7 +27,8 @@ OEWS = {"name": "U.S. Bureau of Labor Statistics, Occupational Employment and Wa
         "url": "https://www.bls.gov/oes/", "license": "Public domain (U.S. government work)"}
 EXPOSURE = {"name": "Eloundou, Manning, Mishkin and Rock (2023), GPTs are GPTs",
             "url": "https://github.com/openai/GPTs-are-GPTs", "license": "MIT",
-            "attribution": "AI exposure scores: Eloundou et al. (2023), MIT licence"}
+            "attribution": "AI exposure scores: Eloundou et al. (2023), MIT licence",
+            "license_file": "ai_exposure_occupation.LICENSE"}
 DOL = {"name": "U.S. Department of Labor, Office of Unemployment Insurance", "url": "https://oui.doleta.gov/unemploy/claims.asp",
        "license": "Public domain (U.S. government work)"}
 QCEW = {"name": "U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages", "url": "https://www.bls.gov/cew/",
@@ -36,7 +38,9 @@ CENSUS_BFS = {"name": "U.S. Census Bureau, Business Formation Statistics", "url"
 ATLANTA_FED = {"name": "Federal Reserve Bank of Atlanta, Wage Growth Tracker",
                "url": "https://www.atlantafed.org/en/research-and-data/data/wage-growth-tracker",
                "license": "Federal Reserve Bank of Atlanta terms of use: non-commercial reproduction with attribution",
-               "attribution": "Wage Growth Tracker: Federal Reserve Bank of Atlanta"}
+               "attribution": "Wage Growth Tracker: Federal Reserve Bank of Atlanta",
+               "terms_url": "https://www.atlantafed.org/en/terms-of-use",
+               "terms_note": "The Bank's terms also ask that a copy of reproduced material be sent to its Public Affairs department."}
 INDEED_AI = {"name": "Indeed Hiring Lab AI tracker", "url": "https://github.com/hiring-lab/ai-tracker",
              "license": "CC BY 4.0", "attribution": "AI tracker: Indeed Hiring Lab"}
 
@@ -100,10 +104,11 @@ DATASETS: list[dict[str, Any]] = [
                "avg_median_wage leaves out jobs with no published median (pct_jobs_no_wage), such as performers paid by the hour."]},
     {"name": "metro_ai", "table": "fct_metro_ai", "order": "area",
      "source": {**OEWS, "also": EXPOSURE}, "date_col": None,
-     "description": "Each metro area: jobs in detailed occupations and how exposed they are to AI (employment-weighted).",
+     "description": "Each metro area: jobs in detailed occupations and how exposed they are to AI (employment-weighted), with BLS's all-occupations total and the coverage of the detailed counts.",
      "notes": ["exposure_human_beta: share of the occupation's tasks that people rated an LLM could speed up by at least half (Eloundou et al. 2023, 'beta'). It measures exposure, not job loss: an exposed task can be helped rather than replaced.",
                "The scores were made in 2023 for GPT-4-era models and do not update.",
                "OEWS covers wage and salary jobs; it leaves out the self-employed and farm workers.",
+               "employment and the exposure shares count only detailed occupations with published counts. employment_all is BLS's all-occupations total (OCC_CODE 00-0000); coverage_pct = jobs with a published count and a score / employment_all. pct_top_fifth_low and pct_top_fifth_high bound the most-exposed share of ALL jobs, assuming every unallocated job is outside (low) or inside (high) the most exposed fifth: a sensitivity range, not an estimate.",
                "Metro areas only; nonmetropolitan areas are left out.",
                "Employment counts only the cells BLS publishes; suppressed cells are missing, not zero."]},
     {"name": "productivity_quarterly", "table": "fct_productivity_quarterly", "order": "quarter_start",
@@ -242,6 +247,32 @@ def records(df: pd.DataFrame) -> list[dict]:
 
 MAX_FILE_BYTES = 90_000_000
 
+SEEDS = Path(__file__).resolve().parent.parent / "transform" / "seeds"
+NOT_PUBLIC_DOMAIN = ("CC BY", "MIT", "terms of use")
+
+
+def notice_text(source: dict) -> str | None:
+    """Credits and licence text that must travel with a file built from a non-public-domain source.
+    Lists what the source's terms ask for; it is not a statement that any permission was granted."""
+    parts = [s for s in (source, source.get("also")) if s and any(k in s.get("license", "") for k in NOT_PUBLIC_DOMAIN)]
+    if not parts:
+        return None
+    out = ["Labor Market Monitor (jobs.secondorderdata.com) builds this file wholly or partly from the sources below.",
+           "Reuse of their parts is governed by their own terms.", ""]
+    for s in parts:
+        out += [f"Source: {s['name']}", f"URL: {s['url']}", f"Licence or terms: {s['license']}"]
+        if s.get("attribution"):
+            out.append(f"Credit: {s['attribution']}")
+        if s.get("terms_url"):
+            out.append(f"Terms: {s['terms_url']}")
+        if s.get("terms_note"):
+            out.append(s["terms_note"])
+        if s.get("license_file"):
+            out += ["", (SEEDS / s["license_file"]).read_text().strip()]
+        out.append("")
+    return "\n".join(out)
+
+
 
 def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
     out = public_dir()
@@ -250,6 +281,13 @@ def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
     meta = {"name": spec["name"], "description": spec["description"], "source": spec["source"],
             "notes": spec.get("notes", []), "rows": len(df), "latest_period": latest,
             "generated_at": generated_at, "schema_version": SCHEMA_VERSION, "columns": list(df.columns)}
+    notice = notice_text(spec["source"])
+    if notice:
+        # audit 30: the CSV has no room for notices without breaking parsers, so a NOTICE file sits beside
+        # it and both files name it; the JSON carries the same text in meta
+        meta["notice_file"] = f"{spec['name']}.NOTICE.txt"
+        meta["notice"] = notice
+        (out / meta["notice_file"]).write_text(notice)
     (out / f"{spec['name']}.json").write_text(json.dumps({"meta": meta, "data": records(df)}, separators=(",", ":")))
     df.to_csv(out / f"{spec['name']}.csv", index=False)
     # GitHub refuses files over 100 MB, and a refused data-branch push publishes nothing (Dec 9 2026):
@@ -259,7 +297,8 @@ def write_dataset(spec: dict, df: pd.DataFrame, generated_at: str) -> dict:
         if size > MAX_FILE_BYTES:
             raise ValueError(f"export {spec['name']}.{ext} is {size / 1e6:.0f} MB, over the {MAX_FILE_BYTES / 1e6:.0f} MB limit "
                              "(GitHub rejects files over 100 MB); export less of it")
-    return {k: meta[k] for k in ("name", "description", "rows", "latest_period")} | {"source": spec["source"]["name"]}
+    return ({k: meta[k] for k in ("name", "description", "rows", "latest_period")} | {"source": spec["source"]["name"]}
+            | ({"notice_file": meta["notice_file"]} if "notice_file" in meta else {}))
 
 
 def export() -> dict:
@@ -278,6 +317,14 @@ def export() -> dict:
     (public_dir() / "manifest.json").write_text(json.dumps(
         {"generated_at": generated_at, "schema_version": SCHEMA_VERSION, "datasets": manifest}, indent=1))
     log.info("exported %s datasets", len(manifest))
+    # audit 19: how much of each big metro's jobs the detailed OEWS counts cover (the /ai ranking needs >= 95%)
+    try:
+        cov = q("select coverage_pct from marts.fct_metro_ai where employment >= 100000 and coverage_pct is not null")["coverage_pct"]
+        if len(cov):
+            log.info("metro_ai coverage, %s metros with 100k+ jobs counted: median %.1f%%, 10th pct %.1f%%, >=95%%: %s, >=90%%: %s",
+                     len(cov), cov.median(), cov.quantile(0.1), int((cov >= 95).sum()), int((cov >= 90).sum()))
+    except Exception as e:  # a log line only; never block the export
+        log.warning("metro_ai coverage summary skipped: %s", e)
     return {"datasets": len(manifest), "rows": sum(m["rows"] for m in manifest)}
 
 

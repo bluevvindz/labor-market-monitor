@@ -3,6 +3,7 @@
 // signals that lag, such as long-term unemployment, peaked after the recession ended in June 2009).
 // The page places every month between the two: 0% = normal, 100% = as bad as 2008-10 got.
 import { rows, ym } from '../../lib/data.js';
+import { sahm } from '../../lib/sahm.js';
 
 const num = (v) => (v == null || v === '' ? null : Number(v));
 
@@ -32,15 +33,10 @@ export function signals() {
     put('layoffs', m, num(r.layoffs_rate)); put('hires', m, num(r.hires_rate));
     put('quits', m, num(r.quits_rate)); put('openings', m, num(r.openings_rate));
   }
-  // Sahm-rule reading: the unemployment rate's 3-month average minus its lowest 3-month average of the
-  // previous 12 months. Built over the months that were published, so the missing October 2025 survey
-  // is skipped rather than breaking the averages.
-  const ur = nat.filter((r) => r.unemployment_rate != null).map((r) => [ym(r.month), Number(r.unemployment_rate)]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  const a3 = ur.map((_, i) => (i < 2 ? null : (ur[i][1] + ur[i - 1][1] + ur[i - 2][1]) / 3));
-  for (let i = 14; i < ur.length; i++) {
-    const prior = a3.slice(i - 12, i).filter((v) => v != null);
-    if (a3[i] != null && prior.length === 12) put('sahm', ur[i][0], a3[i] - Math.min(...prior));
-  }
+  // Sahm-rule reading on the calendar, as Claudia Sahm's published series does it (lib/sahm.js): the
+  // missing October 2025 survey is left out of the windows that span it, not skipped over.
+  const ur = new Map(nat.filter((r) => r.unemployment_rate != null).map((r) => [ym(r.month), Number(r.unemployment_rate)]));
+  for (const [m, v] of sahm(ur)) put('sahm', m, v);
   for (const r of rows('labor_slack_monthly')) { const m = ym(r.month); put('ltu', m, num(r.long_term_share)); put('u6', m, num(r.u6_rate)); }
   for (const r of rows('industry_jobs_monthly')) if (String(r.industry_code) === '60561320') put('temp', ym(r.month), num(r.pct_1y));
   const wg = rows('wage_growth_monthly').filter((r) => r.series === 'Switcher premium');
@@ -52,7 +48,7 @@ export function signals() {
     { id: 'claims', group: 'fire', worse: 'up', d: 0, name: 'New jobless claims', unit: 'per 100,000 jobs a week', su: ' per 100,000 jobs a week', what: 'New unemployment insurance claims per 100,000 jobs covered, 4-week average.' },
     { id: 'layoffs', group: 'fire', worse: 'up', d: 1, name: 'Layoffs', unit: '% of jobs a month', what: 'Layoffs and discharges as a share of all payroll jobs (JOLTS). It counts events, not people: someone laid off twice in a month counts twice.' },
     { id: 'temp', group: 'fire', worse: 'down', d: 1, name: 'Temp jobs', unit: '% change over a year', what: 'Jobs at temp agencies against a year earlier. Firms often cut temps first.' },
-    { id: 'sahm', group: 'fire', worse: 'up', d: 2, name: 'Unemployment rising', unit: 'points above its low of the past year', su: ' pts vs its low of the past year', what: 'The unemployment rate (3-month average) above its lowest 3-month average of the previous 12 months, the Sahm rule reading. Computed from today\'s revised data, so it can differ slightly from the reading published at the time.' },
+    { id: 'sahm', group: 'fire', worse: 'up', d: 2, name: 'Unemployment rising', unit: 'points above its low of the past year', su: ' pts vs its low of the past year', what: 'The unemployment rate (3-month average) above its lowest 3-month average of the previous 12 months, the Sahm rule reading, as in Claudia Sahm\'s published series (FRED SAHMCURRENT). Each 3-month average uses calendar months. October 2025 has no survey, so averages that include it use the other two months. Computed from today\'s revised data, so it can differ slightly from the reading published at the time.' },
     { id: 'hires', group: 'hire', worse: 'down', d: 1, name: 'Hiring', unit: '% of jobs a month', what: 'Hires, including rehires, as a share of all payroll jobs (JOLTS). It counts hires, not people.' },
     { id: 'quits', group: 'hire', worse: 'down', d: 1, name: 'Quitting', unit: '% of jobs a month', what: 'Quits as a share of all payroll jobs; it counts quits, not people. Quits tend to rise when workers expect to find another job easily.' },
     { id: 'openings', group: 'hire', worse: 'down', d: 1, name: 'Job openings', unit: '% of jobs plus openings', what: 'Open positions as a share of jobs plus openings (JOLTS).' },

@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { rows, metaOf, monthLabel } from '../lib/data.js';
+import { equalWindows } from '../lib/windows.js';
 const nat = rows('national_monthly');
 const ym = (m) => String(m).slice(0, 7);
 const months = nat.map((r) => ym(r.month));
 const col = (k) => nat.map((r) => (r[k] == null ? null : Number(r[k])));
-const S = { y2024: col('unemployment_rate_20_24'), y2534: col('unemployment_rate_25_34'), y1619: col('unemployment_rate_16_19'), prime: col('unemployment_rate_25_54') };
+const S = { y2024: col('unemployment_rate_20_24'), y1619: col('unemployment_rate_16_19'), prime: col('unemployment_rate_25_54') };
 const last = (() => { for (let i = months.length - 1; i >= 0; i--) if (S.y2024[i] != null && S.prime[i] != null) return i; return -1; })();
 
 // Era rows: the site's eras table (the 2020 recession folds into the pandemic row, which it overlaps),
@@ -23,8 +24,8 @@ for (const e of tbl) {
   cur = next(e.end) || e.end;
 }
 const avg = (arr, a, b) => { let s = 0, k = 0; for (let i = months.indexOf(a); i <= months.indexOf(b); i++) if (arr[i] != null) { s += arr[i]; k++; } return k ? s / k : null; };
-const stats = eras.filter((e) => months.includes(e.start) && months.includes(e.end)).map((e) => ({ ...e, prime: avg(S.prime, e.start, e.end), y2024: avg(S.y2024, e.start, e.end), y2534: avg(S.y2534, e.start, e.end), y1619: avg(S.y1619, e.start, e.end) }))
-  .filter((e) => e.prime != null && e.y2024 != null && e.y2534 != null && e.y1619 != null);
+const stats = eras.filter((e) => months.includes(e.start) && months.includes(e.end)).map((e) => ({ ...e, prime: avg(S.prime, e.start, e.end), y2024: avg(S.y2024, e.start, e.end), y1619: avg(S.y1619, e.start, e.end) }))
+  .filter((e) => e.prime != null && e.y2024 != null && e.y1619 != null);
 
 // Headline, generated from the data: the latest era's ratio (since Aug 2023) against the range of every earlier era.
 const ai = stats.find((e) => e.ai);
@@ -37,16 +38,24 @@ const where = r == null ? null : r > hi ? 'higher than in any earlier era since 
 const near = (v) => before.filter((e) => ratio(e) != null && ratio(e).toFixed(2) === v.toFixed(2)).map((e) => e.label.toLowerCase());
 const andJoin = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
 const loNames = rs.length ? andJoin(near(lo)) : '', hiNames = rs.length ? andJoin(near(hi)) : '';
+// Audit 28 (Dec 2026): equal-length windows. Every run of the same number of calendar months as the
+// latest era, starting each month since 1990 and ending before the era begins. Windows overlap, so they
+// are a description of the past, not independent tests. Each window is a ratio of averages over the
+// months both rates exist, like the era rows.
+const win = (() => {
+  if (!ai || r == null) return null;
+  const w = equalWindows(months, S.y2024, S.prime, ai.start, ai.end);
+  return w && w.count >= 24 ? w : null;
+})();
 const latest = monthLabel(metaOf('national_monthly').latest_period);
 const client = { months, S, stats, last };
 ---
 <Base title="Young workers" description="Is the gap between young and older workers growing? Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.">
   <section class="hero">
     <h1>Is the gap between young and older workers growing?</h1>
-    <p class="lede">Young people's unemployment always runs higher than older workers', and it swings more. Each row compares the two, era by era since 1990. If AI were taking entry-level jobs, the young rate would rise faster than the older one. Click a row to see its months below.</p>
+    <p class="lede">Young people's unemployment always runs higher than older workers', and it swings more. Each row compares the two, era by era since 1990. This page describes how the two have moved; it can't say why. Click a row to see its months below.</p>
     <div class="chips" id="age" role="group" aria-label="Which young age group" style="margin:12px 0 6px">
       <button class="chip" type="button" data-k="y2024" aria-pressed="true">Aged 20 to 24</button>
-      <button class="chip" type="button" data-k="y2534" aria-pressed="false">Aged 25 to 34</button>
       <button class="chip" type="button" data-k="y1619" aria-pressed="false">Aged 16 to 19</button>
     </div>
     <div class="chips" id="mode" role="group" aria-label="What to show" style="margin:0 0 10px">
@@ -55,8 +64,9 @@ const client = { months, S, stats, last };
     </div>
     <div class="panel"><div class="dumb" id="dumb" role="img" aria-label="Young and prime-age unemployment by era"></div><p class="hint" id="dumb-cap" style="margin:8px 0 0"></p></div>
     {where && <p class="lede short-m" style="margin-top:12px">From {monthLabel(ai.start + '-01')} to {monthLabel(ai.end + '-01')}, people aged 20 to 24 were unemployed at {r.toFixed(2)} times the rate of people aged 25 to 54. That is {where}{where.includes('inside') ? ', so this measure shows no clear break from the past' : ''}. It was lowest in the {loNames} {near(lo).length > 1 ? 'rows' : 'row'} and highest in the {hiNames} {near(hi).length > 1 ? 'rows' : 'row'}.</p>}
-    <p class="hint">This counts all young people, not just those in jobs AI can do, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as one from <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, found that employment for workers aged 22 to 25 in the jobs most exposed to AI fell behind young workers in less exposed jobs, mostly through less hiring, using ADP payroll data. This survey can't zoom in that far.</p>
-    <p class="source">Source: BLS household survey (Current Population Survey), seasonally adjusted, averaged over each era. Rows named by years fill the gaps between eras. No October 2025 survey was published. Latest: {latest}.</p>
+    {win && <p class="short-m">Another way to look at it: there are {win.count} stretches of {win.L} months in a row between {monthLabel(win.from + '-01')} and {monthLabel(win.to + '-01')} (one starting each month). In {win.higher} of them the ratio was higher than {win.r.toFixed(2)} times, the ratio since {monthLabel(ai.start + '-01')}, and they ranged from {win.lo.toFixed(2)} to {win.hi.toFixed(2)} times. The stretches overlap, so they are not {win.count} separate checks.{win.missing.length > 0 && <> The {win.L} months since {monthLabel(ai.start + '-01')} include {win.missing.length === 1 ? 'one month' : `${win.missing.length} months`} with no survey ({win.missing.map((m) => monthLabel(m + '-01')).join(', ')}).</>}</p>}
+    <p class="hint">This counts all young people, not just those in the jobs most exposed to AI, so an effect in a few jobs can hide inside it. Studies that look at specific jobs, such as one from <a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of/">Stanford's Digital Economy Lab</a>, found that employment for workers aged 22 to 25 in the jobs most exposed to AI fell behind young workers in less exposed jobs, mostly through less hiring, using ADP payroll data. This survey can't zoom in that far.</p>
+    <p class="source">Source: BLS household survey (Current Population Survey), seasonally adjusted, averaged over each era. Rows named by years fill the gaps between eras. No October 2025 survey was published. We don't show ages 25 to 34 here: they are part of the 25 to 54 group, so the two rates partly measure the same people, and we don't load the population counts needed to build a separate 35 to 54 rate. Latest: {latest}.</p>
   </section>
 
   <section class="band">
@@ -82,7 +92,7 @@ const client = { months, S, stats, last };
     const ok = Y.stats.length >= 3;
     if (!ok) document.querySelectorAll('.hero .chips, .hero .panel, .band').forEach((el) => { el.hidden = true; });
     const $ = (id) => document.getElementById(id);
-    const NAME = { y2024: 'Aged 20 to 24', y2534: 'Aged 25 to 34', y1619: 'Aged 16 to 19' };
+    const NAME = { y2024: 'Aged 20 to 24', y1619: 'Aged 16 to 19' };
     const DEF = { k: 'y2024', m: 'rates', e: '' };
     const St = readState(DEF);
     if (!NAME[St.k]) St.k = DEF.k;

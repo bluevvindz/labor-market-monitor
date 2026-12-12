@@ -14,6 +14,12 @@ def test_offline_run_publishes(tmp_path, monkeypatch):
     assert {d["name"] for d in manifest["datasets"]} >= {"industry_jobs_monthly", "jolts_monthly", "state_monthly"}
     text = (pub / "jolts_monthly.json").read_text()
     assert "NaN" not in text and "Infinity" not in text
+    # audit 30: notice beside files built from non-public-domain sources; the CSV itself is unchanged
+    occ = json.loads((pub / "occupation_ai.json").read_text())["meta"]
+    assert occ["notice_file"] == "occupation_ai.NOTICE.txt" and "MIT License" in (pub / occ["notice_file"]).read_text()
+    assert (pub / "occupation_ai.csv").read_text().startswith("occ_code,")
+    assert not (pub / "jolts_monthly.NOTICE.txt").exists()
+    assert {d["name"]: d.get("notice_file") for d in manifest["datasets"]}["wage_growth_monthly"] == "wage_growth_monthly.NOTICE.txt"
     # the fixture's Idaho Dec 2025 layoffs rate (10.9 after ~1.4, a series that rarely moves) is held
     holds = json.loads((pub / "anomaly_holds.json").read_text())["holds"]
     assert any(h["key"] == {"series_id": "JTS000000160000000LDR"} and h["period"] == "2025-12-01" for h in holds)
@@ -61,3 +67,26 @@ def test_every_hold_is_listed_once(tmp_path, monkeypatch):
     idaho = [r for r in listed if r["fips"] == "16" and r["month"].startswith("2025-12") and r["measure"] == "layoffs_rate"]
     assert len(idaho) == 1 and idaho[0]["status"] == "held after review" and idaho[0]["value"] == 10.9
     assert all(r["reason"] and r["status"] and r["place"] for r in listed)
+
+
+def test_metro_ai_coverage_uses_total_row(tmp_path, monkeypatch):
+    """Audit 19 (Dec 2026): metro shares were ranked among published detailed counts only, with no sign
+    of how many jobs those counts miss (Durham: 299,900 of 344,020). The all-occupations total row is
+    kept, never summed with its parts, and gives coverage plus a range for the share of all jobs."""
+    import duckdb
+
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("LMM_WAREHOUSE", str(tmp_path / "wh.duckdb"))
+    assert main(["run", "--offline", "--force"]) == 0
+    con = duckdb.connect(str(tmp_path / "wh.duckdb"), read_only=True)
+    # staging keeps the total out of the detailed views
+    assert con.execute("select count(*) from staging.stg_oews_metro where occ_code = '00-0000'").fetchone()[0] == 0
+    assert con.execute("select count(*) from staging.stg_oews_national where occ_code = '00-0000'").fetchone()[0] == 0
+    rows = json.loads((tmp_path / "data" / "public" / "v1" / "metro_ai.json").read_text())["data"]
+    assert rows
+    for r in rows:
+        assert r["employment_all"] >= r["employment"]
+        assert 0 < r["coverage_pct"] <= 100
+        # low bound = top-fifth jobs over all jobs = share among counted jobs x coverage
+        assert abs(r["pct_top_fifth_low"] - r["pct_jobs_top_fifth"] * r["coverage_pct"] / 100) < 0.01
+        assert r["pct_top_fifth_low"] <= r["pct_top_fifth_high"]
