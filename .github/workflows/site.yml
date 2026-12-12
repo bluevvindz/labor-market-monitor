@@ -38,6 +38,12 @@ jobs:
       - name: Require published data
         run: test -f data/public/v1/manifest.json
 
+      # Build only from a snapshot the pipeline validated and published (gate passed, exported). The
+      # pipeline commits a held run's log on top of the last good snapshot, whose report this is.
+      - name: Require a validated snapshot
+        run: |
+          python3 -c "import json,sys; r=json.load(open('data/run_report.json')); ok=r.get('published') is True and r.get('gate')=='passed' and r.get('status')!='failed'; print('data run', r.get('run_at'), 'published', r.get('published'), 'gate', r.get('gate'), 'status', r.get('status')); sys.exit(0 if ok else 1)"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -44,3 +44,20 @@ def test_waiting_without_data():
     ing = {"oews": {"status": "waiting_for_secret"}, "bls": {"status": "ok"}}
     assert waiting_without_data(ing, {"oews_national": 0, "oews_metro": 0, "bls_series": 5}) == ("oews",)
     assert waiting_without_data(ing, {"oews_national": 10, "oews_metro": 0}) == ()
+
+
+def test_every_hold_is_listed_once(tmp_path, monkeypatch):
+    """Audit 04 (Dec 2026): suppressed_values listed 0 values while anomaly_holds held 21. Every hold
+    must be listed exactly once, a reviewed one (Idaho Dec 2025, also held automatically) as reviewed."""
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("LMM_WAREHOUSE", str(tmp_path / "wh.duckdb"))
+    assert main(["run", "--offline", "--force"]) == 0
+    pub = tmp_path / "data" / "public" / "v1"
+    holds = json.loads((pub / "anomaly_holds.json").read_text())["holds"]
+    listed = json.loads((pub / "suppressed_values.json").read_text())["data"]
+    assert holds and len(listed) >= len(holds)
+    ids = [r["hold_id"] for r in listed if r["hold_id"]]
+    assert sorted(ids) == sorted(h["id"] for h in holds)
+    idaho = [r for r in listed if r["fips"] == "16" and r["month"].startswith("2025-12") and r["measure"] == "layoffs_rate"]
+    assert len(idaho) == 1 and idaho[0]["status"] == "held after review" and idaho[0]["value"] == 10.9
+    assert all(r["reason"] and r["status"] and r["place"] for r in listed)

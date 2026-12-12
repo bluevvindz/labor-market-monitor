@@ -39,7 +39,9 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "qcew_titles": {"area_fips": T, "area_title": T, "fetched_at": TS},
     "bfs": {"series": T, "geo": T, "month": DATE, "value": D, "fetched_at": TS},
     "wage_tracker": {"series": T, "smoothing": T, "month": DATE, "value": D, "fetched_at": TS},
-    "anomaly_holds": {"hold_id": T, "source_table": T, "kind": T, "column_name": T, "period": DATE, "value": D},
+    "anomaly_holds": {"hold_id": T, "source_table": T, "kind": T, "column_name": T, "period": DATE, "value": D,
+                      "series_key": T, "place": T, "fips": T, "measure": T, "measure_label": T, "previous": D, "ratio": D,
+                      "first_flagged": TS, "publisher": T, "reason": T},
     **{t: {"area_code": T, "measure": T, "seasonal": T, "month": DATE, "value": D, "preliminary": T, "fetched_at": TS}
        for t in ("laus_state", "laus_metro", "laus_county")},
     "laus_areas": {"area_type": T, "area_code": T, "area_name": T, "fetched_at": TS},
