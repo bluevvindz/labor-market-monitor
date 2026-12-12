@@ -17,7 +17,7 @@ test('matches the published series on both sides of the October 2025 gap', () =>
 test('the old skip-the-gap version read April 2026 as 0.20; the calendar one reads 0.13', () => {
   const s = sahm(new Map(Object.entries(UR)));
   assert.equal(Math.round(s.get('2026-04') * 100) / 100, 0.13);
-  // position on the Signals scale with the existing anchors (normal -0.02037, worst 3.96667): below the 5% "about normal" band
+  // position on the Signals scale with the existing anchors (normal -0.02037, worst 3.96667): within 5% of the 2017-19 average end of the scale
   const p = (s.get('2026-04') + 0.02037) / (3.96667 + 0.02037);
   assert.ok(p < 0.05 && p > 0.03, `position ${p}`);
 });
