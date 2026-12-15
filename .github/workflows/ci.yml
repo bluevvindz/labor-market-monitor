@@ -24,6 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: node --test site/scripts/copy-lint.test.mjs
+      - run: node --test site/scripts/check-dist.test.mjs
       - run: node site/scripts/sectors.test.mjs
       - run: node --test site/scripts/social.test.mjs
       - run: node --test site/scripts/rank.test.mjs site/scripts/statejolts.test.mjs site/scripts/hub.test.mjs
@@ -33,6 +34,9 @@ jobs:
       - name: Claim guards, build and copy lint
         working-directory: site
         run: npm ci && node scripts/check-claims.mjs && npm run build && node scripts/check-fetch-targets.mjs && node scripts/copy-lint.mjs --ci
+      - name: No broken values in the built pages
+        working-directory: site
+        run: node scripts/check-dist.mjs dist
 
   test-duckdb:
     runs-on: ubuntu-latest
