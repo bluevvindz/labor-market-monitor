@@ -8,7 +8,7 @@ const cards = {
   industries: ['Industries', 'Every industry, every month since 2001', 'Hiring and layoffs against the 2017 to 2019 average, jobs against a year earlier. Compare any two.'],
   ai: ['Your job and AI', 'How exposed is your job to AI?', 'Look up any occupation: its AI exposure score, how many people do it, and what it pays.'],
   places: ['States', 'Every state, every month since 2000', 'Unemployment, layoffs and hiring against each state\'s own 2017 to 2019 average, plus job postings.'],
-  young: ['Young workers', 'Are young people being shut out of work?', 'Unemployment for young people against everyone aged 25 to 54, era by era since 1990.'],
+  young: ['Young workers', 'Is the gap between young and older workers growing?', 'Unemployment for 20 to 24 year olds against 25 to 54 year olds, era by era since 1990.'],
   data: ['Data', 'Data dates and downloads', 'How current each source is, and every dataset as CSV and JSON.'],
 };
 const html = ([eyebrow, title, sub]) => `<!doctype html><html><head><style>
