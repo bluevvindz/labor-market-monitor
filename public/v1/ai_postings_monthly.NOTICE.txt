@@ -1,0 +1,7 @@
+Labor Market Monitor (jobs.secondorderdata.com) builds this file wholly or partly from the sources below.
+Reuse of their parts is governed by their own terms.
+
+Source: Indeed Hiring Lab AI tracker
+URL: https://github.com/hiring-lab/ai-tracker
+Licence or terms: CC BY 4.0
+Credit: AI tracker: Indeed Hiring Lab
