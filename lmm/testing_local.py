@@ -11,6 +11,7 @@ import math
 from lmm.core import read_csv_config
 
 LAST = (2026, 10)
+EARLY = (2026, 11)  # a month only the directly modelled counties have published yet
 METROS = {"41940": ("06", "San Jose-Sunnyvale-Santa Clara, CA Metropolitan Statistical Area", 1.0e6),
           "47900": ("11", "Washington-Arlington-Alexandria, DC-VA-MD-WV Metropolitan Statistical Area", 3.4e6),
           "12420": ("48", "Austin-Round Rock-San Marcos, TX Metropolitan Statistical Area", 1.4e6)}
@@ -108,7 +109,12 @@ def la_file(name: str) -> str:
     if name == "la.data.60.Metro":
         return _data(sum((_laus(f"MT{st}{cbsa}000000", "U", lf, -0.5) for cbsa, (st, _, lf) in METROS.items()), []))
     if name == "la.data.64.County":
-        return _data(sum((_laus(f"CN{f}00000000", "U", lf, 0.3 * (i - 2)) for i, (f, (_, lf)) in enumerate(COUNTIES.items())), []))
+        lines = sum((_laus(f"CN{f}00000000", "U", lf, 0.3 * (i - 2)) for i, (f, (_, lf)) in enumerate(COUNTIES.items())), [])
+        # State-release day (Dec 18 2026): the county file already holds the next month for the counties BLS
+        # models directly (Los Angeles County, Miami-Dade), two weeks before the rest of the counties.
+        lines += [f"{'LAUCN0603700000000' + c:<30}\t{EARLY[0]}\tM{EARLY[1]:02d}\t{v:>12}\tP"
+                  for c, v in (("03", "4.8"), ("04", "243506"), ("05", "4773234"), ("06", "5016740"))]
+        return _data(lines)
     if name == "la.area":
         rows = ["area_type_code\tarea_code\tarea_text\tdisplay_level\tselectable\tsort_sequence"]
         rows += [f"A\tST{s['fips']}00000000000\t{s['name']}\t0\tT\t{i}" for i, s in enumerate(states)]

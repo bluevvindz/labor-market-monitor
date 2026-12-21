@@ -24,7 +24,8 @@ def test_read_data_drops_annual_averages_old_years_and_other_series():
     df = bls_bulk.read_data(FixtureHttp(), "la", "la.data.64.County", laus.keep_fn("CN", "U", ("03",)), 2010)
     assert df["series_id"].str.endswith("03").all()
     assert pd.to_datetime(df["month"]).min() >= pd.Timestamp("2010-01-01")
-    assert len(df) == 6 * (12 * 16 + 10 - 1)  # six fixture counties, Jan 2010 - Oct 2026 less Oct 2025, no M13 rows
+    # six fixture counties, Jan 2010 - Oct 2026 less Oct 2025, no M13 rows, plus Los Angeles County's early Nov 2026
+    assert len(df) == 6 * (12 * 16 + 10 - 1) + 1
 
 
 def test_laus_tidy_keys_and_preliminary():
