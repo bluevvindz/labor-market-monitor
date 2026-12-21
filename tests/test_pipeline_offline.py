@@ -90,3 +90,26 @@ def test_metro_ai_coverage_uses_total_row(tmp_path, monkeypatch):
         # low bound = top-fifth jobs over all jobs = share among counted jobs x coverage
         assert abs(r["pct_top_fifth_low"] - r["pct_jobs_top_fifth"] * r["coverage_pct"] / 100) < 0.01
         assert r["pct_top_fifth_low"] <= r["pct_top_fifth_high"]
+
+
+def test_early_county_month_waits_for_the_full_release(tmp_path, monkeypatch):
+    """Dec 18 2026: on state-release day the county file held November for Los Angeles County and
+    Miami-Dade only. County sums then missed the state totals by 75-90% and the publish gate held the
+    site for days; unblocked, the county map would have shown 2 counties. A month newer than the
+    newest complete month waits for the full county release."""
+    import duckdb
+
+    from lmm.testing_local import COUNTIES, EARLY, LAST
+
+    monkeypatch.setenv("LMM_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("LMM_WAREHOUSE", str(tmp_path / "wh.duckdb"))
+    assert main(["run", "--offline", "--force"]) == 0
+    con = duckdb.connect(str(tmp_path / "wh.duckdb"), read_only=True)
+    early, last = f"{EARLY[0]}-{EARLY[1]:02d}-01", f"{LAST[0]}-{LAST[1]:02d}-01"
+    assert con.execute(f"select count(*) from raw.laus_county where month = date '{early}'").fetchone()[0] == 3
+    assert str(con.execute("select max(month) from staging.stg_laus_county").fetchone()[0]) == last
+    # history gaps stay: Oct 2025 has no county estimates in the fixture, older months are all kept
+    assert con.execute("select count(distinct month) from staging.stg_laus_county").fetchone()[0] == \
+        con.execute(f"select count(distinct month) from raw.laus_county where month <= date '{last}'").fetchone()[0]
+    rows = con.execute("select fips, month from marts.fct_local_county_latest").fetchall()
+    assert {f for f, _ in rows} == set(COUNTIES) and {str(m) for _, m in rows} == {last}
