@@ -49,7 +49,7 @@ export function GET({ site }) {
   }
   // checked_at moves only with a validated, published pipeline run (the manifest is written on export)
   const checked = manifest().generated_at || null;
-  const body = { version: 2, name: 'Labor Market Monitor', url: base + '/', updated: new Date().toISOString(), checked_at: checked, expect_every_hours: 12, stat };
+  const body = { version: 2, name: 'Labor Market Monitor', url: base + '/', updated: new Date().toISOString(), checked_at: checked, expect_every_hours: 24, stat };
   return new Response(JSON.stringify(body, null, 2), {
     headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
   });
