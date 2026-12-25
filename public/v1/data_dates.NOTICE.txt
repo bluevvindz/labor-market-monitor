@@ -1,0 +1,7 @@
+Labor Market Monitor (jobs.secondorderdata.com) builds this file wholly or partly from the sources below.
+Reuse of their parts is governed by their own terms.
+
+Source: Indeed Hiring Lab
+URL: https://github.com/hiring-lab/data
+Licence or terms: CC BY 4.0
+Credit: Job postings data: Indeed Hiring Lab
